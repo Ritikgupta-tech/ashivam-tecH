@@ -288,6 +288,9 @@
   padding: 1.5rem;
   box-shadow: 0 2px 8px rgba(11, 31, 58, 0.04);
   margin-bottom: 1.75rem;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .emp-card--featured {
@@ -883,22 +886,27 @@
 /* Profile Dossier */
 .emp-profile-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 1.5rem;
 }
 
 .emp-profile-rows {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .emp-profile-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.75rem;
   padding: 0.75rem 0;
   border-bottom: 1px solid var(--clr-border, #E2E8F0);
   font-size: 0.85rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .emp-profile-label {
@@ -909,11 +917,16 @@
 .emp-profile-val {
   font-weight: 600;
   color: var(--clr-navy, #0B1F3A);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
 }
 
 .emp-profile-val code {
   font-family: var(--font-mono, monospace);
   color: var(--clr-sky-d, #1B6FA0);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .emp-guidelines-list {
@@ -926,6 +939,14 @@
   display: flex;
   gap: 0.75rem;
   font-size: 0.85rem;
+  min-width: 0;
+}
+
+.emp-guideline-item > div:last-child {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .emp-guideline-num {

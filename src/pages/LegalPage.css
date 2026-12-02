@@ -235,14 +235,16 @@
 }
 
 .legal-contact-callout a {
-  color: var(--clr-gold);
+  color: var(--clr-gold-dark, #785200);
   text-decoration: underline;
   text-underline-offset: 3px;
   font-weight: 600;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .legal-contact-callout a:hover {
-  color: var(--clr-gold-light);
+  color: var(--clr-navy, #0B1F3A);
 }
 
 /* Footer Action */

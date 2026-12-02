@@ -96,8 +96,7 @@
 .form-field__input:focus {
   border-color: var(--clr-sky-d);
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(135, 206, 235, 0.4);
-  box-shadow: 0 0 0 3px rgba(197, 155, 39, 0.18);
+  box-shadow: 0 0 0 3px rgba(27, 111, 160, 0.16);
 }
 
 .form-field__select {
@@ -198,18 +197,13 @@
 
 .contact-info-card:hover {
   transform: translateX(4px);
-  border-color: rgba(197, 155, 39, 0.4);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  border-color: rgba(197, 155, 39, 0.45);
+  box-shadow: 0 14px 32px -12px rgba(11, 31, 58, 0.14);
 }
 
-.contact-info-card__value {
-  color: var(--clr-text);
-  font-weight: 550;
-  font-size: 0.9375rem;
-  text-decoration: none;
-  transition: color var(--dur-fast) ease;
-  word-break: break-word;
-  overflow-wrap: break-word;
+.contact-info-card > div:last-child {
+  min-width: 0;
+  flex: 1;
 }
 
 .contact-info-card__icon {
@@ -221,7 +215,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--clr-gold);
+  color: var(--clr-gold-dark, #785200);
   flex-shrink: 0;
 }
 
@@ -240,10 +234,14 @@
   font-size: 0.9375rem;
   text-decoration: none;
   transition: color var(--dur-fast) ease;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  display: inline-block;
+  max-width: 100%;
 }
 
 a.contact-info-card__value:hover {
-  color: var(--clr-gold-light);
+  color: var(--clr-gold-dark, #785200);
 }
 
 .contact__privacy-assurance {

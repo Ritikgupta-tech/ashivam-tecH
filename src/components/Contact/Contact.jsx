@@ -49,7 +49,7 @@ const CONTACT_INFO = [
       </svg>
     ),
     label: 'GitHub',
-    value: 'ashivam-tecH',
+    value: 'AshivamTechnologies',
     href: COMPANY.github,
     ariaLabel: 'Ashivam Technologies on GitHub',
   },
@@ -120,7 +120,7 @@ function SelectField({ id, name, label, value, onChange, error, required, option
 
 export default function Contact() {
   const [form, setForm] = useState({
-    name: '', email: '', phone: '', company: '', projectType: '', budget: '', message: '',
+    name: '', email: '', phone: '', company: '', projectType: '', budget: '', message: '', website: '',
   });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle');
@@ -163,6 +163,7 @@ export default function Contact() {
         phone: form.phone.trim() || undefined,
         subject,
         message,
+        ...(form.website ? { website: form.website } : {}),
       });
       trackInquirySubmit(form.projectType, form.budget);
       setStatus('success');
@@ -186,7 +187,7 @@ export default function Contact() {
               className="btn btn-outline"
               onClick={() => {
                 setStatus('idle');
-                setForm({ name: '', email: '', phone: '', company: '', projectType: '', budget: '', message: '' });
+                setForm({ name: '', email: '', phone: '', company: '', projectType: '', budget: '', message: '', website: '' });
               }}
             >
               Send Another Inquiry
@@ -218,6 +219,18 @@ export default function Contact() {
             noValidate
             aria-label="Contact and inquiry form"
           >
+            <div aria-hidden="true" style={{ position: 'fixed', top: 0, left: 0, width: '1px', height: '1px', opacity: 0, pointerEvents: 'none', overflow: 'hidden', clipPath: 'inset(50%)' }}>
+              <label htmlFor="contact-website-trap">Website</label>
+              <input
+                id="contact-website-trap"
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={form.website}
+                onChange={set('website')}
+              />
+            </div>
             <div className="contact__form-row">
               <FloatingField id="contact-name" name="name" label="Full Name" value={form.name} onChange={set('name')} error={errors.name} required />
               <FloatingField id="contact-email" name="email" label="Business Email" type="email" value={form.email} onChange={set('email')} error={errors.email} required />

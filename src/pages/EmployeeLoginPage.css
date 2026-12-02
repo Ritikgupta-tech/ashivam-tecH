@@ -67,6 +67,8 @@
   color: #0284c7;
   font-weight: 600;
   text-decoration: underline;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   transition: color 0.2s ease;
 }
 

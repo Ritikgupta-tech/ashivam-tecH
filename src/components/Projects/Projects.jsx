@@ -1,20 +1,22 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { PROJECTS } from '../../data/content';
 import { StarIcon, ArrowRightIcon, TECH_ICON_MAP, SoftwareIcon } from '../icons';
 import './Projects.css';
 
-const CATEGORIES = ['All', 'Web', 'Mobile', 'Software', 'Experiments'];
+const CATEGORIES = ['All', 'Web', 'Software', 'Experiments'];
 
 const STATUS_CONFIG = {
-  'Active': { label: 'Active', color: '#047857', bg: 'rgba(16, 185, 129, 0.14)' },
+  'Live': { label: 'Live', color: '#047857', bg: 'rgba(16, 185, 129, 0.14)' },
+  'Active': { label: 'Active', color: '#0369a1', bg: 'rgba(14, 165, 233, 0.14)' },
   'In Development': { label: 'In Development', color: '#b45309', bg: 'rgba(245, 158, 11, 0.14)' },
   'Planning': { label: 'Planning', color: '#1d4ed8', bg: 'rgba(59, 130, 246, 0.14)' },
   'Experiment': { label: 'Experiment', color: '#6d28d9', bg: 'rgba(147, 51, 234, 0.14)' },
 };
 
 function ProjectCard({ project, index }) {
-  const primaryTag = project.tags[0];
-  const PrimaryTagIcon = TECH_ICON_MAP[primaryTag] || SoftwareIcon;
+  const iconKey = project.tags.find((t) => TECH_ICON_MAP[t]);
+  const PrimaryTagIcon = (iconKey && TECH_ICON_MAP[iconKey]) || SoftwareIcon;
   const statusInfo = STATUS_CONFIG[project.status] || { label: project.status, color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.1)' };
 
   return (
@@ -32,10 +34,23 @@ function ProjectCard({ project, index }) {
           </div>
         </div>
         <div className="project-card__overlay">
-          <a href="#contact" className="project-card__view-btn btn btn-primary" aria-label={`Inquire about ${project.name}`}>
-            <span>Project Inquiry</span>
-            <ArrowRightIcon size={14} />
-          </a>
+          {project.liveUrl ? (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="project-card__view-btn btn btn-primary"
+              aria-label={`Visit live deployment for ${project.name}`}
+            >
+              <span>Visit Live Site</span>
+              <ArrowRightIcon size={14} />
+            </a>
+          ) : (
+            <Link to="/contact" className="project-card__view-btn btn btn-primary" aria-label={`Inquire about ${project.name}`}>
+              <span>Request Walkthrough</span>
+              <ArrowRightIcon size={14} />
+            </Link>
+          )}
         </div>
         {project.featured && (
           <span className="project-card__featured" aria-label="Featured project">
@@ -71,6 +86,33 @@ function ProjectCard({ project, index }) {
             );
           })}
         </div>
+
+        <div className="project-card__actions">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="project-card__action-link project-card__action-link--primary"
+            >
+              <span>Live Site</span>
+              <ArrowRightIcon size={13} />
+            </a>
+          )}
+          {project.githubUrl && (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="project-card__action-link"
+            >
+              <span>Source Code</span>
+            </a>
+          )}
+          <Link to="/contact" className="project-card__action-link">
+            <span>Inquire</span>
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -98,7 +140,7 @@ export default function Projects() {
         </div>
 
         {/* Category Filters */}
-        <div className="projects__filters reveal reveal--delay-3" role="group" aria-label="Project category filters">
+        <div className="projects__filters" role="group" aria-label="Project category filters">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}

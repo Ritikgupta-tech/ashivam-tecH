@@ -25,6 +25,13 @@
   transform: translateX(32px);
 }
 
+@media (max-width: 1024px) {
+  .has-scroll-reveal .reveal.reveal--left:not(.is-visible),
+  .has-scroll-reveal .reveal.reveal--right:not(.is-visible) {
+    transform: translateY(20px);
+  }
+}
+
 .has-scroll-reveal .reveal.reveal--scale:not(.is-visible) {
   transform: scale(0.94) translateY(16px);
 }

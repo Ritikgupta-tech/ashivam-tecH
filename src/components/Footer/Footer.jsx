@@ -1,39 +1,12 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { COMPANY, SERVICES } from '../../data/content';
-import { CheckIcon, ArrowRightIcon } from '../icons';
+import { ArrowRightIcon } from '../icons';
 import Logo from '../ui/Logo';
 import './Footer.css';
 
 export default function Footer() {
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-  const [error, setError] = useState('');
-
-  const handleSubscribe = (e) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim()) {
-      setError('Please enter your email.');
-      return;
-    }
-    if (!/\S+@\S+\.\S+/.test(newsletterEmail)) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-    setError('');
-    setSubscribed(true);
-  };
-
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleNavClick = (href) => {
-    const id = href.replace('#', '');
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
   };
 
   return (
@@ -42,50 +15,25 @@ export default function Footer() {
       <div className="footer__grid-pattern" aria-hidden="true" />
 
       <div className="container">
-        {/* Top Newsletter & Insights Banner */}
+        {/* Executive Engagement Callout */}
         <div className="footer__newsletter-card reveal">
           <div className="footer__newsletter-content">
             <h3 className="footer__newsletter-title">
-              Stay ahead with <span className="gradient-text-gold">Ashivam Tech Insights</span>
+              Build with <span className="gradient-text-gold">Ashivam Technologies</span>
             </h3>
             <p className="footer__newsletter-desc">
-              Subscribe for periodic product updates, engineering articles, and enterprise architecture breakthroughs.
+              Partner with our engineering team for custom web platforms, mobile apps, enterprise ERPs, and AI workflows engineered for production.
             </p>
           </div>
 
-          <div className="footer__newsletter-action">
-            {subscribed ? (
-              <div className="footer__newsletter-success" role="status">
-                <span className="footer__newsletter-check">
-                  <CheckIcon size={14} />
-                </span>
-                <span>You're on the list. Thank you for subscribing.</span>
-              </div>
-            ) : (
-              <form className="footer__newsletter-form" onSubmit={handleSubscribe} noValidate>
-                <div className="footer__input-wrap">
-                  <label htmlFor="footer-newsletter-email" className="footer__sr-only">
-                    Business email address
-                  </label>
-                  <input
-                    id="footer-newsletter-email"
-                    name="email"
-                    type="email"
-                    placeholder="Enter your business email"
-                    value={newsletterEmail}
-                    onChange={(e) => { setNewsletterEmail(e.target.value); setError(''); }}
-                    className={`footer__input${error ? ' footer__input--error' : ''}`}
-                    aria-label="Newsletter email address"
-                    autoComplete="email"
-                  />
-                  <button type="submit" className="footer__subscribe-btn" aria-label="Subscribe to newsletter">
-                    <span>Subscribe</span>
-                    <ArrowRightIcon size={14} />
-                  </button>
-                </div>
-                {error && <span className="footer__error-msg">{error}</span>}
-              </form>
-            )}
+          <div className="footer__cta-actions">
+            <Link to="/contact" className="footer__subscribe-btn">
+              <span>Discuss Your Project</span>
+              <ArrowRightIcon size={14} />
+            </Link>
+            <Link to="/careers" className="footer__secondary-cta">
+              <span>Explore Careers</span>
+            </Link>
           </div>
         </div>
 
