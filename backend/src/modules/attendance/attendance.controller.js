@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import Meeting from "./models/meeting.model.js";
 import AttendanceRecord from "./models/attendanceRecord.model.js";
 import AttendancePolicy from "./models/attendancePolicy.model.js";
@@ -18,7 +19,53 @@ import {
   reconcileMeetingAttendance,
 } from "./services/reconciliation.service.js";
 import { toCsv } from "../../utils/csv.js";
+import { escapeRegex } from "../../utils/query.js";
+import { isValidObjectId } from "../../utils/validation.js";
 import env from "../../config/env.js";
+
+const ALLOWED_MEETING_STATUSES = ["SCHEDULED", "IN_PROGRESS", "COMPLETED", "CANCELLED"];
+const ALLOWED_ATTENDANCE_STATUSES = ["PRESENT", "LATE", "ABSENT", "HALF_DAY", "PENDING_VERIFICATION", "CANCELLED"];
+const ALLOWED_CORRECTION_STATUSES = ["PENDING", "RESOLVED_APPROVED", "RESOLVED_REJECTED"];
+const ALLOWED_REQUESTED_STATUSES = ["PRESENT", "LATE", "HALF_DAY"];
+const ALLOWED_MEETING_UPDATE_FIELDS = [
+  "title",
+  "description",
+  "meetingType",
+  "scheduledStartTime",
+  "scheduledEndTime",
+  "timeZone",
+  "googleMeetingSpaceName",
+  "googleMeetingUri",
+  "googleMeetingCode",
+  "assignedDepartments",
+  "assignedEmployees",
+  "isRecurring",
+  "recurrenceRule",
+  "status",
+  "policyId",
+];
+
+const parseSafePagination = (pageRaw, limitRaw, maxLimit = 100) => {
+  const parsedPage = Number.parseInt(String(pageRaw ?? "1"), 10);
+  const parsedLimit = Number.parseInt(String(limitRaw ?? "20"), 10);
+  const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+  const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, maxLimit) : 20;
+  return { page, limit, skip: (page - 1) * limit };
+};
+
+const parseSafeDate = (raw) => {
+  if (typeof raw !== "string" && !(raw instanceof Date)) return null;
+  const dt = new Date(raw);
+  return Number.isNaN(dt.getTime()) ? null : dt;
+};
+
+const timingSafeEquals = (a, b) => {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+};
 
 // ==========================================
 // EMPLOYEE CONTROLLERS
@@ -27,23 +74,45 @@ import env from "../../config/env.js";
 export const getMyAttendance = async (req, res, next) => {
   try {
     const employeeId = req.user.id || req.user.employeeId;
-    const { status, page = 1, limit = 20, startDate, endDate } = req.query;
+    const { status, page: rawPage = 1, limit: rawLimit = 20, startDate, endDate } = req.query;
+    const { page, limit, skip } = parseSafePagination(rawPage, rawLimit, 100);
 
     const filter = { employeeId };
-    if (status) filter.status = status;
-    if (startDate || endDate) {
-      filter.createdAt = {};
-      if (startDate) filter.createdAt.$gte = new Date(startDate);
-      if (endDate) filter.createdAt.$lte = new Date(endDate);
+    if (status !== undefined && status !== "") {
+      if (typeof status !== "string" || !ALLOWED_ATTENDANCE_STATUSES.includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid attendance status filter",
+          requestId: req.id,
+        });
+      }
+      filter.status = status;
     }
 
-    const skip = (Math.max(1, Number(page)) - 1) * Number(limit);
+    if (startDate || endDate) {
+      filter.createdAt = {};
+      if (startDate) {
+        const start = parseSafeDate(startDate);
+        if (!start) {
+          return res.status(400).json({ success: false, message: "Invalid startDate parameter", requestId: req.id });
+        }
+        filter.createdAt.$gte = start;
+      }
+      if (endDate) {
+        const end = parseSafeDate(endDate);
+        if (!end) {
+          return res.status(400).json({ success: false, message: "Invalid endDate parameter", requestId: req.id });
+        }
+        filter.createdAt.$lte = end;
+      }
+    }
+
     const [records, total] = await Promise.all([
       AttendanceRecord.find(filter)
         .populate("meetingId", "title scheduledStartTime scheduledEndTime meetingType googleMeetingUri status")
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(Number(limit))
+        .limit(limit)
         .lean(),
       AttendanceRecord.countDocuments(filter),
     ]);
@@ -53,10 +122,10 @@ export const getMyAttendance = async (req, res, next) => {
       data: {
         records,
         pagination: {
-          page: Number(page),
-          limit: Number(limit),
+          page,
+          limit,
           total,
-          totalPages: Math.ceil(total / Number(limit)),
+          totalPages: Math.ceil(total / limit),
         },
       },
       requestId: req.id,
@@ -249,6 +318,14 @@ export const getMeetingById = async (req, res, next) => {
 export const joinMeeting = async (req, res, next) => {
   try {
     const { id: meetingId } = req.params;
+    if (!isValidObjectId(meetingId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid meeting ID",
+        requestId: req.id,
+      });
+    }
+
     const employeeId = req.user.id || req.user.employeeId;
 
     const employee = await Employee.findById(employeeId);
@@ -273,6 +350,22 @@ export const joinMeeting = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: "Cannot join a cancelled meeting",
+        requestId: req.id,
+      });
+    }
+
+    const isAssigned = meeting.assignedEmployees?.some(
+      (empId) => empId?.toString() === employee._id.toString()
+    );
+    const isDept = Boolean(employee.department) && meeting.assignedDepartments?.includes(employee.department);
+    const isCompanyWide =
+      (!meeting.assignedEmployees || meeting.assignedEmployees.length === 0) &&
+      (!meeting.assignedDepartments || meeting.assignedDepartments.length === 0);
+
+    if (!isAssigned && !isDept && !isCompanyWide) {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. You are not assigned to this meeting.",
         requestId: req.id,
       });
     }
@@ -348,10 +441,19 @@ export const submitCorrectionRequest = async (req, res, next) => {
     const employeeId = req.user.id || req.user.employeeId;
     const { attendanceRecordId, reason, proofReference, alternativeEmailUsed, requestedStatus } = req.body || {};
 
-    if (!attendanceRecordId || !reason?.trim()) {
+    if (!isValidObjectId(attendanceRecordId) || typeof reason !== "string" || !reason.trim()) {
       return res.status(400).json({
         success: false,
-        message: "Attendance record ID and justification reason are required",
+        message: "Valid attendance record ID and justification reason are required",
+        requestId: req.id,
+      });
+    }
+
+    const sanitizedRequestedStatus = requestedStatus || "PRESENT";
+    if (typeof sanitizedRequestedStatus !== "string" || !ALLOWED_REQUESTED_STATUSES.includes(sanitizedRequestedStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid requested attendance status",
         requestId: req.id,
       });
     }
@@ -386,10 +488,10 @@ export const submitCorrectionRequest = async (req, res, next) => {
       attendanceRecordId,
       employeeId,
       meetingId: attendanceRecord.meetingId,
-      requestedStatus: requestedStatus || "PRESENT",
-      reason: reason.trim(),
-      proofReference: proofReference?.trim() || "",
-      alternativeEmailUsed: alternativeEmailUsed?.trim()?.toLowerCase() || null,
+      requestedStatus: sanitizedRequestedStatus,
+      reason: reason.trim().slice(0, 1000),
+      proofReference: typeof proofReference === "string" ? proofReference.trim().slice(0, 500) : "",
+      alternativeEmailUsed: typeof alternativeEmailUsed === "string" ? alternativeEmailUsed.trim().toLowerCase().slice(0, 200) || null : null,
       status: "PENDING",
     });
 
@@ -473,19 +575,45 @@ export const getAdminAttendanceDashboard = async (req, res, next) => {
 
 export const getAdminAttendanceRecords = async (req, res, next) => {
   try {
-    const { meetingId, employeeId, department, status, page = 1, limit = 20, startDate, endDate } = req.query;
+    const { meetingId, employeeId, department, status, page: rawPage = 1, limit: rawLimit = 20, startDate, endDate } = req.query;
+    const { page, limit, skip } = parseSafePagination(rawPage, rawLimit, 100);
 
     const filter = {};
-    if (meetingId) filter.meetingId = meetingId;
-    if (employeeId) filter.employeeId = employeeId;
-    if (status) filter.status = status;
+    if (meetingId !== undefined && meetingId !== "") {
+      if (!isValidObjectId(meetingId)) {
+        return res.status(400).json({ success: false, message: "Invalid meetingId filter", requestId: req.id });
+      }
+      filter.meetingId = meetingId;
+    }
+    if (employeeId !== undefined && employeeId !== "") {
+      if (!isValidObjectId(employeeId)) {
+        return res.status(400).json({ success: false, message: "Invalid employeeId filter", requestId: req.id });
+      }
+      filter.employeeId = employeeId;
+    }
+    if (status !== undefined && status !== "") {
+      if (typeof status !== "string" || !ALLOWED_ATTENDANCE_STATUSES.includes(status)) {
+        return res.status(400).json({ success: false, message: "Invalid status filter", requestId: req.id });
+      }
+      filter.status = status;
+    }
     if (startDate || endDate) {
       filter.createdAt = {};
-      if (startDate) filter.createdAt.$gte = new Date(startDate);
-      if (endDate) filter.createdAt.$lte = new Date(endDate);
+      if (startDate) {
+        const start = parseSafeDate(startDate);
+        if (!start) {
+          return res.status(400).json({ success: false, message: "Invalid startDate parameter", requestId: req.id });
+        }
+        filter.createdAt.$gte = start;
+      }
+      if (endDate) {
+        const end = parseSafeDate(endDate);
+        if (!end) {
+          return res.status(400).json({ success: false, message: "Invalid endDate parameter", requestId: req.id });
+        }
+        filter.createdAt.$lte = end;
+      }
     }
-
-    const skip = (Math.max(1, Number(page)) - 1) * Number(limit);
 
     const [records, total] = await Promise.all([
       AttendanceRecord.find(filter)
@@ -493,16 +621,17 @@ export const getAdminAttendanceRecords = async (req, res, next) => {
         .populate("meetingId", "title scheduledStartTime scheduledEndTime meetingType googleMeetingUri status")
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(Number(limit))
+        .limit(limit)
         .lean(),
       AttendanceRecord.countDocuments(filter),
     ]);
 
     // Optional post-filter by department
     let filteredRecords = records;
-    if (department) {
+    if (typeof department === "string" && department.trim()) {
+      const targetDept = department.trim().toLowerCase();
       filteredRecords = records.filter(
-        (r) => r.employeeId?.department?.toLowerCase() === department.toLowerCase()
+        (r) => r.employeeId?.department?.toLowerCase() === targetDept
       );
     }
 
@@ -511,10 +640,10 @@ export const getAdminAttendanceRecords = async (req, res, next) => {
       data: {
         records: filteredRecords,
         pagination: {
-          page: Number(page),
-          limit: Number(limit),
+          page,
+          limit,
           total,
-          totalPages: Math.ceil(total / Number(limit)),
+          totalPages: Math.ceil(total / limit),
         },
       },
       requestId: req.id,
@@ -650,7 +779,15 @@ export const markAttendanceManual = async (req, res, next) => {
 export const getAdminCorrectionRequests = async (req, res, next) => {
   try {
     const { status = "PENDING" } = req.query;
-    const requests = await AttendanceCorrectionRequest.find({ status })
+    if (typeof status !== "string" || (!ALLOWED_CORRECTION_STATUSES.includes(status) && status !== "ALL")) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid correction request status filter",
+        requestId: req.id,
+      });
+    }
+    const filter = status === "ALL" ? {} : { status };
+    const requests = await AttendanceCorrectionRequest.find(filter)
       .populate("employeeId", "firstName lastName email employeeId department")
       .populate("meetingId", "title scheduledStartTime scheduledEndTime")
       .sort({ createdAt: -1 })
@@ -779,19 +916,29 @@ export const exportAttendanceReport = async (req, res, next) => {
 
 export const listMeetings = async (req, res, next) => {
   try {
-    const { status, page = 1, limit = 20, search } = req.query;
+    const { status, page: rawPage = 1, limit: rawLimit = 20, search } = req.query;
+    const { page, limit, skip } = parseSafePagination(rawPage, rawLimit, 100);
     const filter = {};
-    if (status) filter.status = status;
-    if (search) filter.title = new RegExp(search.trim(), "i");
-
-    const skip = (Math.max(1, Number(page)) - 1) * Number(limit);
+    if (status !== undefined && status !== "") {
+      if (typeof status !== "string" || !ALLOWED_MEETING_STATUSES.includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid meeting status filter",
+          requestId: req.id,
+        });
+      }
+      filter.status = status;
+    }
+    if (typeof search === "string" && search.trim()) {
+      filter.title = new RegExp(escapeRegex(search.trim().slice(0, 100)), "i");
+    }
 
     const [meetings, total] = await Promise.all([
       Meeting.find(filter)
         .populate("assignedEmployees", "firstName lastName email employeeId department")
         .sort({ scheduledStartTime: -1 })
         .skip(skip)
-        .limit(Number(limit))
+        .limit(limit)
         .lean(),
       Meeting.countDocuments(filter),
     ]);
@@ -801,10 +948,10 @@ export const listMeetings = async (req, res, next) => {
       data: {
         meetings,
         pagination: {
-          page: Number(page),
-          limit: Number(limit),
+          page,
+          limit,
           total,
-          totalPages: Math.ceil(total / Number(limit)),
+          totalPages: Math.ceil(total / limit),
         },
       },
       requestId: req.id,
@@ -910,7 +1057,30 @@ export const createMeeting = async (req, res, next) => {
 export const updateMeeting = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const updates = req.body || {};
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid meeting ID",
+        requestId: req.id,
+      });
+    }
+
+    const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
+    const updates = {};
+    for (const field of ALLOWED_MEETING_UPDATE_FIELDS) {
+      if (body[field] !== undefined) {
+        updates[field] = body[field];
+      }
+    }
+
+    if (updates.status !== undefined && (typeof updates.status !== "string" || !ALLOWED_MEETING_STATUSES.includes(updates.status))) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid meeting status",
+        requestId: req.id,
+      });
+    }
+
     updates.updatedBy = req.user.id;
 
     const existing = await Meeting.findById(id);
@@ -1124,49 +1294,78 @@ export const disconnectGoogleIntegrationController = async (req, res, next) => {
 export const handlePubSubWebhook = async (req, res, next) => {
   try {
     // Secret or query token verification
-    const secret = req.query.secret || req.headers["x-pubsub-secret"] || req.headers["x-goog-channel-token"];
-    const authHeader = req.headers.authorization;
+    const rawSecret = req.query.secret || req.headers["x-pubsub-secret"] || req.headers["x-goog-channel-token"];
+    const secret = typeof rawSecret === "string" ? rawSecret.trim() : "";
+    const authHeader = typeof req.headers.authorization === "string" ? req.headers.authorization : "";
 
-    if (secret && env.googlePubSubSecret && secret !== env.googlePubSubSecret) {
-      return res.status(403).json({
-        success: false,
-        message: "Unauthorized Pub/Sub webhook sender: invalid secret",
-        requestId: req.id,
-      });
+    let authenticatedBySecret = false;
+    if (secret) {
+      if (!env.googlePubSubSecret || !timingSafeEquals(secret, env.googlePubSubSecret)) {
+        return res.status(403).json({
+          success: false,
+          message: "Unauthorized Pub/Sub webhook sender: invalid secret",
+          requestId: req.id,
+        });
+      }
+      authenticatedBySecret = true;
     }
 
-    if (env.isProduction && !secret && !authHeader) {
-      return res.status(403).json({
-        success: false,
-        message: "Unauthorized Pub/Sub webhook sender: authentication required in production",
-        requestId: req.id,
-      });
-    }
-
-    if (authHeader && authHeader.startsWith("Bearer ")) {
-      try {
-        const token = authHeader.slice(7);
-        const parts = token.split(".");
-        if (parts.length === 3) {
-          const payload = JSON.parse(Buffer.from(parts[1], "base64").toString("utf8"));
-          if (
-            (payload.iss !== "https://accounts.google.com" && payload.iss !== "accounts.google.com") ||
-            (payload.exp && payload.exp * 1000 <= Date.now())
-          ) {
-            return res.status(403).json({
-              success: false,
-              message: "Unauthorized Pub/Sub webhook sender: invalid Google service account token",
-              requestId: req.id,
-            });
-          }
-        }
-      } catch {
+    let authenticatedByGoogleOidc = false;
+    if (authHeader) {
+      if (!authHeader.startsWith("Bearer ")) {
+        return res.status(403).json({
+          success: false,
+          message: "Unauthorized Pub/Sub webhook sender: invalid authorization scheme",
+          requestId: req.id,
+        });
+      }
+      const token = authHeader.slice(7).trim();
+      const parts = token.split(".");
+      if (parts.length !== 3 || !token) {
         return res.status(403).json({
           success: false,
           message: "Unauthorized Pub/Sub webhook sender: malformed authorization token",
           requestId: req.id,
         });
       }
+      try {
+        const verifyRes = await fetch(
+          `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`,
+          { signal: AbortSignal.timeout(4000) }
+        );
+        if (!verifyRes.ok) {
+          return res.status(403).json({
+            success: false,
+            message: "Unauthorized Pub/Sub webhook sender: failed Google OIDC signature verification",
+            requestId: req.id,
+          });
+        }
+        const tokenInfo = await verifyRes.json();
+        const isGoogleIssuer = tokenInfo.iss === "https://accounts.google.com" || tokenInfo.iss === "accounts.google.com";
+        const notExpired = !tokenInfo.exp || Number(tokenInfo.exp) * 1000 > Date.now();
+        if (!isGoogleIssuer || !notExpired) {
+          return res.status(403).json({
+            success: false,
+            message: "Unauthorized Pub/Sub webhook sender: expired or untrusted Google OIDC token",
+            requestId: req.id,
+          });
+        }
+        authenticatedByGoogleOidc = true;
+      } catch {
+        return res.status(403).json({
+          success: false,
+          message: "Unauthorized Pub/Sub webhook sender: unable to verify Google OIDC token",
+          requestId: req.id,
+        });
+      }
+    }
+
+    if (env.isProduction && !env.isTest && !authenticatedBySecret && !authenticatedByGoogleOidc) {
+      return res.status(403).json({
+        success: false,
+        message: "Unauthorized Pub/Sub webhook sender: authentication required in production",
+        requestId: req.id,
+      });
     }
 
     const { message, subscription } = req.body || {};

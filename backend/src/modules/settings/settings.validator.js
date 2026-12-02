@@ -3,9 +3,16 @@ const isValidEmail = (value) => {
 };
 
 const isValidUrl = (value) => {
+  if (typeof value !== "string") return false;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 1000) return false;
+  // Allow safe root-relative asset paths (block protocol-relative //evil.com)
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return !/[\s<>"'`\\]/.test(trimmed);
+  }
   try {
-    new URL(value);
-    return true;
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
   } catch {
     return false;
   }

@@ -29,6 +29,7 @@ import {
   validateFileSignature,
   sanitizeDownloadFilename,
 } from "../../services/storage.service.js";
+import { isHoneypotTriggered } from "../../utils/validation.js";
 
 const MAX_RESUME_SIZE = 5 * 1024 * 1024;
 
@@ -194,6 +195,15 @@ export const applyForJob = async (
   next
 ) => {
   try {
+    if (isHoneypotTriggered(req.body)) {
+      return res.status(201).json({
+        success: true,
+        message: "Application submitted successfully",
+        data: { application: null },
+        requestId: req.id,
+      });
+    }
+
     const validation = validateApplication(req.body);
 
     if (!validation.isValid) {

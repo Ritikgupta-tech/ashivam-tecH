@@ -6,6 +6,7 @@ const router = Router();
 
 router.get("/", (req, res) => {
   const databaseConnected = mongoose.connection.readyState === 1;
+  const exposeDiagnostics = !env.isProduction || env.isTest;
 
   return res.status(databaseConnected ? 200 : 503).json({
     success: databaseConnected,
@@ -15,15 +16,20 @@ router.get("/", (req, res) => {
     service: "ashivam-website-backend",
     environment: env.nodeEnv,
     database: databaseConnected ? "connected" : "disconnected",
-    email: {
-      provider: env.emailProvider,
-      configured: Boolean(env.isEmailConfigured),
-      host: env.smtpHost,
-      port: env.smtpPort,
-      secure: Boolean(env.smtpSecure),
-      from: env.smtpFrom,
-      companyRecipient: env.companyNotificationEmail,
-    },
+    email: exposeDiagnostics
+      ? {
+          provider: env.emailProvider,
+          configured: Boolean(env.isEmailConfigured),
+          host: env.smtpHost,
+          port: env.smtpPort,
+          secure: Boolean(env.smtpSecure),
+          from: env.smtpFrom,
+          companyRecipient: env.companyNotificationEmail,
+        }
+      : {
+          provider: env.emailProvider,
+          configured: Boolean(env.isEmailConfigured),
+        },
     uptimeSeconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
     requestId: req.id,

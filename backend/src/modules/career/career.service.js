@@ -215,14 +215,10 @@ export const createApplication = async (
   inFlightApplications.add(appKey);
 
   try {
-    let job = await Job.findOne({
+    const job = await Job.findOne({
       _id: jobId,
       isActive: true,
     });
-
-    if (!job) {
-      job = await Job.findOne({ isActive: true });
-    }
 
     if (!job) {
       const error = new Error("Job is not available");
@@ -321,7 +317,7 @@ export const createApplication = async (
 
       const outboxJobs = [];
 
-      // Workflow 2: Career Application Notification (Company Alert - strictly ritik95061@gmail.com)
+      // Workflow 2: Career Application Notification (Company Alert - strictly ashivamtechnologies@gmail.com)
       const safeJobTitle = sanitizeEmailHeader(job.title);
       const safeCandidateName = `${sanitizeEmailHeader(data.firstName)} ${sanitizeEmailHeader(data.lastName)}`.trim();
 

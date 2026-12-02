@@ -77,17 +77,50 @@ export const getSettings = async () => {
   return settings;
 };
 
+const SETTINGS_ALLOWED_FIELDS = {
+  company: ["name", "tagline", "description", "email", "phone", "address", "city", "state", "country", "postalCode"],
+  social: ["linkedin", "github", "instagram", "facebook", "twitter", "youtube"],
+  seo: ["title", "description", "keywords", "ogImage", "favicon"],
+  branding: ["logo", "darkLogo", "favicon"],
+  businessHours: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+  maintenance: ["enabled", "message"],
+  features: ["contactForm", "careerApplications", "notifications", "publicContent"],
+};
+
+const pickAllowedSettingsPayload = (payload = {}) => {
+  const sanitized = {};
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return sanitized;
+  }
+  for (const [section, keys] of Object.entries(SETTINGS_ALLOWED_FIELDS)) {
+    const sectionVal = payload[section];
+    if (sectionVal && typeof sectionVal === "object" && !Array.isArray(sectionVal)) {
+      const cleanSection = {};
+      for (const k of keys) {
+        if (sectionVal[k] !== undefined) {
+          cleanSection[k] = sectionVal[k];
+        }
+      }
+      if (Object.keys(cleanSection).length > 0) {
+        sanitized[section] = cleanSection;
+      }
+    }
+  }
+  return sanitized;
+};
+
 export const updateSettings = async (
   payload,
   adminId
 ) => {
+  const safePayload = pickAllowedSettingsPayload(payload);
   const settings = await Settings.findOneAndUpdate(
     {
       key: SETTINGS_KEY,
     },
     {
       $set: {
-        ...payload,
+        ...safePayload,
         key: SETTINGS_KEY,
         updatedBy: adminId,
       },

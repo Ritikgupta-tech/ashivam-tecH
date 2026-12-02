@@ -5,7 +5,16 @@ const ALGORITHM = "aes-256-gcm";
 const IV_LENGTH = 12; // 96 bits for GCM
 
 const getEncryptionKey = () => {
-  const rawKey = env.googleTokenEncryptionKey || "ashivam_default_key_32_characters_min!";
+  let rawKey = env.googleTokenEncryptionKey;
+  if (!rawKey) {
+    if (env.isProduction && !env.isTest && env.jwtSecret) {
+      rawKey = crypto.createHmac("sha256", env.jwtSecret).update("google-oauth-token-key").digest("hex");
+    } else if (!env.isProduction || env.isTest) {
+      rawKey = "ashivam_dev_test_token_encryption_key_32b!";
+    } else {
+      throw new Error("GOOGLE_TOKEN_ENCRYPTION_KEY is required in production");
+    }
+  }
   return crypto.createHash("sha256").update(String(rawKey)).digest();
 };
 

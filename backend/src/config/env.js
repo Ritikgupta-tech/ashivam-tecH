@@ -108,8 +108,9 @@ const resolveAdminUrl = (clientBaseUrl) => {
 const resolvedClientUrl = resolveClientUrl();
 const resolvedAdminUrl = resolveAdminUrl(resolvedClientUrl);
 
-export const MANDATED_COMPANY_NOTIFICATION_EMAIL = "ritik95061@gmail.com";
+export const MANDATED_COMPANY_NOTIFICATION_EMAIL = "ashivamtechnologies@gmail.com";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const LEGACY_UNAUTHORIZED_COMPANY_EMAIL_RE = /(?:ritik95061@gmail\.com|teamashivam@gmail\.com|team\.ashivam@gmail\.com|@(?:ashivam|ashivamtechnologies)\.com(?:\s|>|$))/i;
 
 const resolveCompanyNotificationEmail = () => {
   const candidate = (
@@ -129,6 +130,10 @@ const resolveCompanyNotificationEmail = () => {
     console.error(
       `[Config Error] Invalid COMPANY_NOTIFICATION_EMAIL format: "${clean.replace(/[\r\n\t]/g, "")}". Defaulting to authorized company recipient: ${MANDATED_COMPANY_NOTIFICATION_EMAIL}`
     );
+    return MANDATED_COMPANY_NOTIFICATION_EMAIL;
+  }
+
+  if (LEGACY_UNAUTHORIZED_COMPANY_EMAIL_RE.test(clean)) {
     return MANDATED_COMPANY_NOTIFICATION_EMAIL;
   }
 
@@ -211,10 +216,10 @@ const env = {
   resendFrom: (process.env.RESEND_FROM || "").trim(),
   brevoApiKey: (process.env.BREVO_API_KEY || "").trim(),
   brevoSender:
-    (/teamashivam@gmail\.com/i.test(process.env.BREVO_SENDER || process.env.BREVO_FROM || process.env.BREVO_VERIFIED_SENDER || "")
-      ? "Ashivam Technologies <ritik95061@gmail.com>"
+    (LEGACY_UNAUTHORIZED_COMPANY_EMAIL_RE.test(process.env.BREVO_SENDER || process.env.BREVO_FROM || process.env.BREVO_VERIFIED_SENDER || "")
+      ? `Ashivam Technologies <${MANDATED_COMPANY_NOTIFICATION_EMAIL}>`
       : (process.env.BREVO_SENDER || process.env.BREVO_FROM || process.env.BREVO_VERIFIED_SENDER || "").trim()) ||
-    "Ashivam Technologies <ritik95061@gmail.com>",
+    `Ashivam Technologies <${MANDATED_COMPANY_NOTIFICATION_EMAIL}>`,
 
   // SMTP Settings
   smtpHost: (process.env.SMTP_HOST || "smtp.gmail.com").trim(),
@@ -228,30 +233,36 @@ const env = {
   smtpFrom:
     ((process.env.BREVO_VERIFIED_SENDER || process.env.BREVO_SENDER) &&
     (process.env.SMTP_HOST || "").toLowerCase().match(/(brevo|mailin|sendinblue)/)
-      ? `Ashivam Technologies <${(process.env.BREVO_VERIFIED_SENDER || process.env.BREVO_SENDER).trim()}>`
+      ? `Ashivam Technologies <${
+          LEGACY_UNAUTHORIZED_COMPANY_EMAIL_RE.test((process.env.BREVO_VERIFIED_SENDER || process.env.BREVO_SENDER).trim())
+            ? MANDATED_COMPANY_NOTIFICATION_EMAIL
+            : (process.env.BREVO_VERIFIED_SENDER || process.env.BREVO_SENDER).trim()
+        }>`
       : null) ||
-    ((process.env.SMTP_HOST || "").toLowerCase().match(/(brevo|mailin|sendinblue)/) &&
-    /teamashivam@gmail\.com/i.test(process.env.SMTP_FROM || process.env.EMAIL_FROM || process.env.COMPANY_EMAIL || "")
-      ? "Ashivam Technologies <ritik95061@gmail.com>"
+    (LEGACY_UNAUTHORIZED_COMPANY_EMAIL_RE.test(process.env.SMTP_FROM || process.env.EMAIL_FROM || process.env.COMPANY_EMAIL || "")
+      ? `Ashivam Technologies <${MANDATED_COMPANY_NOTIFICATION_EMAIL}>`
       : null) ||
     (process.env.SMTP_FROM || process.env.CONTACT_FROM_EMAIL || process.env.EMAIL_FROM || "").trim() ||
     (process.env.COMPANY_EMAIL
       ? `Ashivam Technologies <${process.env.COMPANY_EMAIL.trim()}>`
-      : "Ashivam Technologies <ritik95061@gmail.com>"),
+      : `Ashivam Technologies <${MANDATED_COMPANY_NOTIFICATION_EMAIL}>`),
   emailFrom:
     ((process.env.BREVO_VERIFIED_SENDER || process.env.BREVO_SENDER) &&
     (process.env.SMTP_HOST || "").toLowerCase().match(/(brevo|mailin|sendinblue)/)
-      ? `Ashivam Technologies <${(process.env.BREVO_VERIFIED_SENDER || process.env.BREVO_SENDER).trim()}>`
+      ? `Ashivam Technologies <${
+          LEGACY_UNAUTHORIZED_COMPANY_EMAIL_RE.test((process.env.BREVO_VERIFIED_SENDER || process.env.BREVO_SENDER).trim())
+            ? MANDATED_COMPANY_NOTIFICATION_EMAIL
+            : (process.env.BREVO_VERIFIED_SENDER || process.env.BREVO_SENDER).trim()
+        }>`
       : null) ||
-    ((process.env.SMTP_HOST || "").toLowerCase().match(/(brevo|mailin|sendinblue)/) &&
-    /teamashivam@gmail\.com/i.test(process.env.SMTP_FROM || process.env.EMAIL_FROM || process.env.COMPANY_EMAIL || "")
-      ? "Ashivam Technologies <ritik95061@gmail.com>"
+    (LEGACY_UNAUTHORIZED_COMPANY_EMAIL_RE.test(process.env.SMTP_FROM || process.env.EMAIL_FROM || process.env.COMPANY_EMAIL || "")
+      ? `Ashivam Technologies <${MANDATED_COMPANY_NOTIFICATION_EMAIL}>`
       : null) ||
     (process.env.SMTP_FROM || process.env.CONTACT_FROM_EMAIL || process.env.EMAIL_FROM || "").trim() ||
     (process.env.COMPANY_EMAIL
       ? `Ashivam Technologies <${process.env.COMPANY_EMAIL.trim()}>`
-      : "Ashivam Technologies <ritik95061@gmail.com>"),
-  // Centralized Authorized Company Notification Recipient (Mandated: ritik95061@gmail.com)
+      : `Ashivam Technologies <${MANDATED_COMPANY_NOTIFICATION_EMAIL}>`),
+  // Centralized Authorized Company Notification Recipient (Mandated: ashivamtechnologies@gmail.com)
   companyNotificationEmail: companyNotificationRecipient,
   alertEmail: companyNotificationRecipient,
   notificationRecipient: companyNotificationRecipient,
@@ -289,7 +300,13 @@ const env = {
 
   // Service-to-Service Integration Configuration (Phase 6)
   internshipServiceUrl: (process.env.INTERNSHIP_SERVICE_URL || "http://localhost:5001").replace(/\/$/, ""),
-  internshipServiceSecret: (process.env.INTERNSHIP_SERVICE_SECRET || "ashivam_sec_svc_internship_handover_2026_xyz987").trim(),
+  get internshipServiceSecret() {
+    const raw = (process.env.INTERNSHIP_SERVICE_SECRET || "").trim();
+    if (raw) return raw;
+    return (!isProd || isTestRunner)
+      ? "ashivam_sec_svc_internship_handover_2026_xyz987"
+      : "";
+  },
 
   // Google Workspace & Meet Attendance Configuration
   get googleClientId() {
@@ -323,10 +340,18 @@ const env = {
     return (process.env.GOOGLE_PUBSUB_SUBSCRIPTION || "projects/ashivam-meet-attendance/subscriptions/ashivam-meet-events-sub").trim();
   },
   get googlePubSubSecret() {
-    return (process.env.GOOGLE_PUBSUB_SECRET || process.env.PUBSUB_VERIFICATION_TOKEN || "ashivam_pubsub_sec_key_2026").trim();
+    const raw = (process.env.GOOGLE_PUBSUB_SECRET || process.env.PUBSUB_VERIFICATION_TOKEN || "").trim();
+    if (raw) return raw;
+    return (!isProd || isTestRunner)
+      ? "ashivam_pubsub_sec_key_2026"
+      : "";
   },
   get googleTokenEncryptionKey() {
-    return (process.env.GOOGLE_TOKEN_ENCRYPTION_KEY || "ashivam_meet_token_encryption_key_32b!").trim();
+    const raw = (process.env.GOOGLE_TOKEN_ENCRYPTION_KEY || "").trim();
+    if (raw) return raw;
+    return (!isProd || isTestRunner)
+      ? "ashivam_meet_token_encryption_key_32b!"
+      : "";
   },
 };
 
@@ -382,6 +407,17 @@ if (env.isProduction) {
       console.warn(
         "[Storage] Notice: Running with local filesystem storage. For multi-instance persistent object storage, configure S3_BUCKET, S3_ACCESS_KEY_ID, and S3_SECRET_ACCESS_KEY."
       );
+    }
+  }
+  if (!env.isTest) {
+    if (!env.googlePubSubSecret) {
+      console.warn("[Security] Notice: GOOGLE_PUBSUB_SECRET is not set in production; Pub/Sub webhook requests require verified Google OIDC tokens.");
+    }
+    if (!env.googleTokenEncryptionKey) {
+      console.warn("[Security] Notice: GOOGLE_TOKEN_ENCRYPTION_KEY is not explicitly set in production; configure a dedicated 32+ char key.");
+    }
+    if (!env.internshipServiceSecret) {
+      console.warn("[Security] Notice: INTERNSHIP_SERVICE_SECRET is not set in production; service-to-service internship handoffs should configure a dedicated secret.");
     }
   }
 }

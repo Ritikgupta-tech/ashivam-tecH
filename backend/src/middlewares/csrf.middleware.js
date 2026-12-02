@@ -17,10 +17,12 @@ export const csrfProtection = (req, res, next) => {
   }
 
   // Server-to-server webhooks (e.g. Google Cloud Pub/Sub) are exempt from browser CSRF
+  const reqPath = String(req.path || "").toLowerCase();
   if (
-    req.path.includes("/events/pubsub") ||
-    req.path.includes("/google/events/pubsub") ||
-    Boolean(req.body && req.body.message && req.body.message.messageId)
+    reqPath === "/events/pubsub" ||
+    reqPath === "/google/events/pubsub" ||
+    reqPath.endsWith("/events/pubsub") ||
+    reqPath.endsWith("/google/events/pubsub")
   ) {
     return next();
   }

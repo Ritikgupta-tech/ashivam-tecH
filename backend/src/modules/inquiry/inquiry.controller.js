@@ -11,9 +11,19 @@ import {
   validateCreateInquiry,
   validateInquiryUpdate,
 } from "./inquiry.validator.js";
+import { isHoneypotTriggered } from "../../utils/validation.js";
 
 export const create = async (req, res, next) => {
   try {
+    if (isHoneypotTriggered(req.body)) {
+      return res.status(201).json({
+        success: true,
+        message: "Inquiry submitted successfully",
+        data: { inquiry: null },
+        requestId: req.id,
+      });
+    }
+
     const validation = validateCreateInquiry(req.body);
 
     if (!validation.isValid) {
