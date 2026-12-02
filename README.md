@@ -5,7 +5,8 @@
 > - **Official Contact & Notification Email:** [`ashivamtechnologies@gmail.com`](mailto:ashivamtechnologies@gmail.com)
 > - **Production Web Platform:** [ashivam-tec-h.vercel.app](https://ashivam-tec-h.vercel.app)
 > - **Production Backend API:** [ashivam-tech.onrender.com](https://ashivam-tech.onrender.com)
-> - **Organization Repository:** [github.com/AshivamTechnologies/Official-Websites](https://github.com/AshivamTechnologies/Official-Websites)
+> - **Primary Deployment Repository:** [github.com/Ritikgupta-tech/ashivam-tecH](https://github.com/Ritikgupta-tech/ashivam-tecH)
+> - **Organization GitHub Profile:** [github.com/AshivamTechnologies](https://github.com/AshivamTechnologies) ([Official-Websites mirror](https://github.com/AshivamTechnologies/Official-Websites))
 
 ---
 

@@ -211,7 +211,7 @@ export default function SettingsTab() {
                   className="admin-form-input"
                   value={social.linkedin || ''}
                   onChange={(e) => handleFieldChange('social', 'linkedin', e.target.value)}
-                  placeholder="https://linkedin.com/company/ashivam-technologies"
+                  placeholder="https://www.linkedin.com/company/ashivam/"
                 />
               </div>
 
@@ -225,7 +225,7 @@ export default function SettingsTab() {
                   className="admin-form-input"
                   value={social.github || ''}
                   onChange={(e) => handleFieldChange('social', 'github', e.target.value)}
-                  placeholder="https://github.com/ashivam-technologies"
+                  placeholder="https://github.com/AshivamTechnologies"
                 />
               </div>
             </div>

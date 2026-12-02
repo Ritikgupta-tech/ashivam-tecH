@@ -295,47 +295,46 @@ export function DataTable({
   isLoading = false,
 }) {
   return (
-    <div className="admin-table-wrapper">
-      <table className="admin-table">
-        {caption && <caption className="sr-only">{caption}</caption>}
-        <thead>
-          <tr>
-            {columns.map((col) => (
-              <th
-                key={col.key || col.label}
-                className={col.className || ''}
-                style={col.style}
-              >
-                {col.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {isLoading ? (
+    <div className="admin-data-table">
+      <div className="admin-table-wrapper">
+        <table className="admin-table">
+          {caption && <caption className="sr-only">{caption}</caption>}
+          <thead>
             <tr>
-              <td colSpan={columns.length} style={{ textAlign: 'center', padding: '2rem' }}>
-                <div className="admin-spinner" style={{ margin: '0 auto 0.75rem' }} />
-                <span style={{ fontSize: '0.85rem', color: '#64748B' }}>
-                  Loading table data...
-                </span>
-              </td>
+              {columns.map((col) => (
+                <th
+                  key={col.key || col.label}
+                  className={col.className || ''}
+                  style={col.style}
+                >
+                  {col.label}
+                </th>
+              ))}
             </tr>
-          ) : data.length === 0 ? (
-            <tr>
-              <td colSpan={columns.length}>
-                {typeof emptyMessage === 'string' ? (
-                  <EmptyState description={emptyMessage} />
-                ) : (
-                  emptyMessage
-                )}
-              </td>
-            </tr>
-          ) : (
-            data.map((item, idx) => renderRow(item, idx, keyExtractor(item, idx)))
+          </thead>
+          {!isLoading && data.length > 0 && (
+            <tbody>
+              {data.map((item, idx) => renderRow(item, idx, keyExtractor(item, idx)))}
+            </tbody>
           )}
-        </tbody>
-      </table>
+        </table>
+      </div>
+      {isLoading ? (
+        <div className="admin-table-state" style={{ textAlign: 'center', padding: '2rem 1rem' }}>
+          <div className="admin-spinner" style={{ margin: '0 auto 0.75rem' }} />
+          <span style={{ fontSize: '0.85rem', color: '#64748B' }}>
+            Loading table data...
+          </span>
+        </div>
+      ) : data.length === 0 ? (
+        <div className="admin-table-state">
+          {typeof emptyMessage === 'string' ? (
+            <EmptyState description={emptyMessage} />
+          ) : (
+            emptyMessage
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

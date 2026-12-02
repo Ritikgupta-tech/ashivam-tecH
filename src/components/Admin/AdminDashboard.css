@@ -1655,6 +1655,17 @@
 }
 
 /* Tables */
+.admin-data-table {
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-table-state {
+  width: 100%;
+  box-sizing: border-box;
+  border-bottom: 1px solid #F1F5F9;
+}
+
 .admin-table-wrapper {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -2136,7 +2147,7 @@ body.admin-modal-open {
 /* Form Controls */
 .admin-form-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 1rem;
 }
 

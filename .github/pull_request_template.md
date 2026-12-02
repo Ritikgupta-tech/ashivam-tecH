@@ -6,7 +6,7 @@
 - [ ] Source branch is `release/github-readiness` or a verified feature branch.
 - [ ] Target branch is `main`.
 - [ ] Commits follow Conventional Commits specification (`feat:`, `fix:`, `test:`, `chore:`).
-- [ ] Target repository is verified as `AshivamTechnologies/Official-Websites`.
+- [ ] Target repository is verified (`Ritikgupta-tech/ashivam-tecH` / `AshivamTechnologies/Official-Websites`).
 
 ### 2. Automated Testing & Verification
 - [ ] All automated frontend tests pass locally (`npm test`).

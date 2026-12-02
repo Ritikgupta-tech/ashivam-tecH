@@ -1291,7 +1291,7 @@ export default function AttendanceTab() {
             </div>
 
             {/* Policies: Grace period & minimum attendance */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="admin-form-row">
               <div className="admin-form-group">
                 <label className="admin-form-label" htmlFor="grace-period">
                   Grace Period (Minutes)
@@ -1387,7 +1387,7 @@ export default function AttendanceTab() {
               />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="admin-form-row">
               <div className="admin-form-group">
                 <label className="admin-form-label">Meeting Type</label>
                 <select
@@ -1418,7 +1418,7 @@ export default function AttendanceTab() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="admin-form-row">
               <div className="admin-form-group">
                 <label className="admin-form-label">Start Time *</label>
                 <input
