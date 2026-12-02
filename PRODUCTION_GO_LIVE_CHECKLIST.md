@@ -68,7 +68,7 @@ Expected output: `{ "success": true, "status": "ok" }`
 1. Log in as Superadmin at `https://ashivam.tech/employee-login/admin`.
 2. Navigate to **Google Integration** tab.
 3. Click **Connect / Reauthorize Google**.
-4. Log into the company Google organizer account (`ritik95061@gmail.com` or Google Workspace Admin).
+4. Log into the company Google organizer account (`ashivamtechnologies@gmail.com` or Google Workspace Admin).
 5. Review requested permissions and click **Allow**.
 6. Verify redirect back to Admin Dashboard with **OAuth Connection: CONNECTED** (Green).
 

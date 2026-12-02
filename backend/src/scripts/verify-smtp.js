@@ -14,7 +14,7 @@ const run = async () => {
   console.log("==================================================");
 
   const safeFrom = env.smtpFrom || env.emailFrom;
-  const safeCompanyNotification = env.companyNotificationEmail || env.alertEmail || "ritik95061@gmail.com";
+  const safeCompanyNotification = env.companyNotificationEmail || env.alertEmail || "ashivamtechnologies@gmail.com";
   const emailStatus = getSafeSmtpStatus();
 
   console.log(`Environment:           ${env.nodeEnv}`);
@@ -49,10 +49,10 @@ const run = async () => {
     console.log("  - SMTP_HOST                   (e.g., smtp.gmail.com)");
     console.log("  - SMTP_PORT                   (e.g., 465)");
     console.log("  - SMTP_SECURE                 (e.g., true)");
-    console.log("  - SMTP_USER                   (e.g., ritik95061@gmail.com)");
+    console.log("  - SMTP_USER                   (e.g., ashivamtechnologies@gmail.com)");
     console.log("  - SMTP_PASS / SMTP_PASSWORD   (16-char Google App Password)");
-    console.log("  - SMTP_FROM                   (e.g., Ashivam Technologies <ritik95061@gmail.com>)");
-    console.log("  - COMPANY_NOTIFICATION_EMAIL  (e.g., ritik95061@gmail.com)");
+    console.log("  - SMTP_FROM                   (e.g., Ashivam Technologies <ashivamtechnologies@gmail.com>)");
+    console.log("  - COMPANY_NOTIFICATION_EMAIL  (e.g., ashivamtechnologies@gmail.com)");
     console.log("\n[Notice] The application operates safely in SIMULATED mode until configured.");
     return;
   }
@@ -74,7 +74,7 @@ const run = async () => {
 
   // Parse test recipient from:
   // 1. --send-test <recipient>
-  // 2. positional argument (e.g. node verify-smtp.js ritik95061@gmail.com)
+  // 2. positional argument (e.g. node verify-smtp.js ashivamtechnologies@gmail.com)
   // 3. environment variable TEST_EMAIL_RECIPIENT
   let testRecipient = null;
   const sendTestArgIndex = process.argv.indexOf("--send-test");
@@ -138,7 +138,7 @@ const run = async () => {
     console.log("--------------------------------------------------");
     console.log("[Test Email Dispatch] Skipped (No test recipient specified).");
     console.log("To send a live test message to an inbox, run:");
-    console.log("  npm run verify:smtp -- --send-test ritik95061@gmail.com");
+    console.log("  npm run verify:smtp -- --send-test ashivamtechnologies@gmail.com");
   }
 };
 

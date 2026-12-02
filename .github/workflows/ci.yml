@@ -47,7 +47,7 @@ jobs:
       MONGODB_URI: mongodb://127.0.0.1:27017/ashivam_technologies_test?replicaSet=rs0&directConnection=true
       JWT_SECRET: ashivam-ci-test-jwt-secret-key-32-chars-minimum!
       JWT_REFRESH_SECRET: ashivam-ci-test-jwt-refresh-secret-key-32-chars-minimum!
-      COMPANY_NOTIFICATION_EMAIL: ritik95061@gmail.com
+      COMPANY_NOTIFICATION_EMAIL: ashivamtechnologies@gmail.com
       GOOGLE_CLIENT_ID: 950533040414-testci00000000000000000000000.apps.googleusercontent.com
       GOOGLE_CLIENT_SECRET: test-ci-google-client-secret-mock-value
       GOOGLE_REDIRECT_URI: https://ashivam-tech.onrender.com/api/v1/google/oauth/callback
@@ -55,7 +55,7 @@ jobs:
       SMTP_HOST: smtp.gmail.com
       SMTP_PORT: 465
       SMTP_SECURE: "true"
-      SMTP_USER: ritik95061@gmail.com
+      SMTP_USER: ashivamtechnologies@gmail.com
       SMTP_PASS: test_ci_smtp_app_password_mock
     steps:
       - name: Checkout Code

@@ -193,7 +193,7 @@ export default function EmployeeLoginPage() {
               autoFocus
               disabled={loading}
               className={`admin-form-input ${fieldErrors.identifier ? 'has-error' : ''}`}
-              placeholder="e.g. ritik95061@gmail.com"
+              placeholder="e.g. ashivamtechnologies@gmail.com"
               value={identifier}
               onChange={(e) => {
                 setIdentifier(e.target.value);
@@ -314,7 +314,7 @@ export default function EmployeeLoginPage() {
           </p>
           <p style={{ marginTop: '6px' }}>
             <strong>Need access assistance?</strong> Credentials are managed by Ashivam IT Administration. Contact your coordinator or email{' '}
-            <a href="mailto:ritik95061@gmail.com">ritik95061@gmail.com</a>.
+            <a href="mailto:ashivamtechnologies@gmail.com">ashivamtechnologies@gmail.com</a>.
           </p>
         </div>
 

@@ -69,7 +69,7 @@ test("Email Templates - inquiry templates properly escape untrusted user input",
 
   const alert = inquiryAdminAlertTemplate({
     name: "Attacker <svg onload=alert(1)>",
-    email: "ritik95061@gmail.com",
+    email: "ashivamtechnologies@gmail.com",
     phone: "123-456-7890",
     subject: "Evil Subject",
     message: "Line 1\n<script>hack()</script>",
@@ -90,7 +90,7 @@ test("Email Templates - career templates properly escape candidate data", () => 
 
   const alert = careerAdminAlertTemplate({
     candidateName: "Jane Doe <test>",
-    email: "ritik95061@gmail.com",
+    email: "ashivamtechnologies@gmail.com",
     phone: "+1234567890",
     jobTitle: "Backend Dev",
     resumeFileName: "resume<hack>.pdf",
@@ -109,7 +109,7 @@ test("Email Templates - internship templates properly escape student input", () 
 
   const alert = internshipAdminAlertTemplate({
     name: "Bob Student",
-    email: "ritik95061@gmail.com",
+    email: "ashivamtechnologies@gmail.com",
     phone: "9876543210",
     college: "Tech University <i>Best</i>",
     domain: "Web Development",
@@ -140,7 +140,7 @@ test("Email Service - sendEmail rejects invalid parameters", async () => {
 
   await assert.rejects(
     async () => {
-      await sendEmail({ to: "ritik95061@gmail.com", subject: "" });
+      await sendEmail({ to: "ashivamtechnologies@gmail.com", subject: "" });
     },
     { message: "Email subject is required" }
   );
@@ -148,7 +148,7 @@ test("Email Service - sendEmail rejects invalid parameters", async () => {
   await assert.rejects(
     async () => {
       await sendEmail({
-        to: "ritik95061@gmail.com",
+        to: "ashivamtechnologies@gmail.com",
         subject: "Subject",
         replyTo: "invalid-reply-to-email",
       });
@@ -169,7 +169,7 @@ test("Email Service - sendEmail handles unconfigured SMTP in simulated mode", as
 
   try {
     const result = await sendEmail({
-      to: "ritik95061@gmail.com",
+      to: "ashivamtechnologies@gmail.com",
       subject: "Simulated Test",
       text: "Testing simulation fallback",
     });
@@ -193,7 +193,7 @@ test("Email Service - sendEmail with mocked transporter dispatches real message"
     sendMail: async (mailOptions) => {
       sentMailLog.push(mailOptions);
       return {
-        messageId: "<ritik95061@gmail.com>",
+        messageId: "<ashivamtechnologies@gmail.com>",
         response: "250 2.0.0 OK: message queued",
       };
     },
@@ -210,8 +210,8 @@ test("Email Service - sendEmail with mocked transporter dispatches real message"
 
   try {
     const result = await sendEmail({
-      to: "ritik95061@gmail.com",
-      replyTo: "ritik95061@gmail.com",
+      to: "ashivamtechnologies@gmail.com",
+      replyTo: "ashivamtechnologies@gmail.com",
       subject: "Mocked Delivery Test",
       text: "Plain text content",
       html: "<p>HTML content</p>",
@@ -220,10 +220,10 @@ test("Email Service - sendEmail with mocked transporter dispatches real message"
     assert.equal(result.delivered, true);
     assert.equal(result.simulated, false);
     assert.equal(result.accepted, true);
-    assert.equal(result.messageId, "<ritik95061@gmail.com>");
+    assert.equal(result.messageId, "<ashivamtechnologies@gmail.com>");
     assert.equal(sentMailLog.length, 1);
-    assert.equal(sentMailLog[0].to, "ritik95061@gmail.com");
-    assert.equal(sentMailLog[0].replyTo, "ritik95061@gmail.com");
+    assert.equal(sentMailLog[0].to, "ashivamtechnologies@gmail.com");
+    assert.equal(sentMailLog[0].replyTo, "ashivamtechnologies@gmail.com");
     assert.equal(sentMailLog[0].subject, "Mocked Delivery Test");
   } finally {
     resetTransporter();
@@ -247,7 +247,7 @@ test("Email Service - sendEmail gracefully handles transporter failure without t
 
   try {
     const result = await sendEmail({
-      to: "ritik95061@gmail.com",
+      to: "ashivamtechnologies@gmail.com",
       subject: "Failing Delivery Test",
       text: "Content",
     });
@@ -349,10 +349,10 @@ test("Email Service - sendEmail dispatches via Resend HTTPS API when configured"
 
   try {
     const result = await sendEmail({
-      to: "ritik95061@gmail.com",
+      to: "ashivamtechnologies@gmail.com",
       subject: "Resend HTTPS Test",
       text: "Content via Resend HTTPS API",
-      replyTo: "ritik95061@gmail.com",
+      replyTo: "ashivamtechnologies@gmail.com",
     });
 
     assert.equal(result.delivered, true);
@@ -363,8 +363,8 @@ test("Email Service - sendEmail dispatches via Resend HTTPS API when configured"
     assert.equal(capturedUrl, "https://api.resend.com/emails");
 
     const sentBody = JSON.parse(capturedOptions.body);
-    assert.deepEqual(sentBody.to, ["ritik95061@gmail.com"]);
-    assert.equal(sentBody.reply_to, "ritik95061@gmail.com");
+    assert.deepEqual(sentBody.to, ["ashivamtechnologies@gmail.com"]);
+    assert.equal(sentBody.reply_to, "ashivamtechnologies@gmail.com");
     assert.equal(sentBody.subject, "Resend HTTPS Test");
     assert.equal(capturedOptions.headers["Authorization"], "Bearer re_test_mock_secret_key");
   } finally {
@@ -392,7 +392,7 @@ test("Email Service - sendEmail handles Resend HTTP error gracefully without thr
 
   try {
     const result = await sendEmail({
-      to: "ritik95061@gmail.com",
+      to: "ashivamtechnologies@gmail.com",
       subject: "Failing Resend Test",
       text: "Content",
     });
@@ -427,26 +427,26 @@ test("Email Service - sendEmail dispatches via Brevo HTTPS API when configured",
     return {
       ok: true,
       status: 201,
-      json: async () => ({ messageId: "<ritik95061@gmail.com>" }),
+      json: async () => ({ messageId: "<ashivamtechnologies@gmail.com>" }),
     };
   };
 
   try {
     const result = await sendEmail({
-      to: "ritik95061@gmail.com",
+      to: "ashivamtechnologies@gmail.com",
       subject: "Brevo Test",
       html: "<p>Brevo body</p>",
-      replyTo: "ritik95061@gmail.com",
+      replyTo: "ashivamtechnologies@gmail.com",
     });
 
     assert.equal(result.delivered, true);
     assert.equal(result.provider, "brevo");
-    assert.equal(result.messageId, "<ritik95061@gmail.com>");
+    assert.equal(result.messageId, "<ashivamtechnologies@gmail.com>");
     assert.equal(capturedUrl, "https://api.brevo.com/v3/smtp/email");
 
     const sentBody = JSON.parse(capturedOptions.body);
-    assert.deepEqual(sentBody.to, [{ email: "ritik95061@gmail.com" }]);
-    assert.deepEqual(sentBody.replyTo, { email: "ritik95061@gmail.com" });
+    assert.deepEqual(sentBody.to, [{ email: "ashivamtechnologies@gmail.com" }]);
+    assert.deepEqual(sentBody.replyTo, { email: "ashivamtechnologies@gmail.com" });
     assert.equal(capturedOptions.headers["api-key"], "xkeysib-mock-12345");
   } finally {
     globalThis.fetch = originalFetch;
@@ -501,7 +501,7 @@ test("Email Templates - all templates render bulletproof action buttons with val
   // 2. Inquiry Admin Alert
   const inqAlert = inquiryAdminAlertTemplate({
     name: "Aarav",
-    email: "ritik95061@gmail.com",
+    email: "ashivamtechnologies@gmail.com",
     subject: "Consulting",
     message: "Need help",
     referenceNumber: "INQ-100",
@@ -523,7 +523,7 @@ test("Email Templates - all templates render bulletproof action buttons with val
   // 4. Career Admin Alert
   const carAlert = careerAdminAlertTemplate({
     candidateName: "Priya Sharma",
-    email: "ritik95061@gmail.com",
+    email: "ashivamtechnologies@gmail.com",
     phone: "9876543210",
     jobTitle: "Senior Architect",
     resumeFileName: "priya_resume.pdf",
@@ -545,7 +545,7 @@ test("Email Templates - all templates render bulletproof action buttons with val
   // 6. Internship Admin Alert
   const intAlert = internshipAdminAlertTemplate({
     name: "Rohan",
-    email: "ritik95061@gmail.com",
+    email: "ashivamtechnologies@gmail.com",
     phone: "9876543210",
     college: "Tech University",
     domain: "Cloud Computing",
@@ -568,12 +568,12 @@ test("Email Templates - all templates render bulletproof action buttons with val
   assert.ok(secAlert.includes(`href="${adminBase}"`));
 });
 
-test("Company Notification: getCompanyNotificationEmail strictly returns ritik95061@gmail.com", () => {
-  assert.equal(MANDATED_COMPANY_NOTIFICATION_EMAIL, "ritik95061@gmail.com");
-  assert.equal(getCompanyNotificationEmail(), "ritik95061@gmail.com");
+test("Company Notification: getCompanyNotificationEmail strictly returns ashivamtechnologies@gmail.com", () => {
+  assert.equal(MANDATED_COMPANY_NOTIFICATION_EMAIL, "ashivamtechnologies@gmail.com");
+  assert.equal(getCompanyNotificationEmail(), "ashivamtechnologies@gmail.com");
 });
 
-test("Company Notification: sendCompanyNotification routes strictly to ritik95061@gmail.com and strips overrides", async () => {
+test("Company Notification: sendCompanyNotification routes strictly to ashivamtechnologies@gmail.com and strips overrides", async () => {
   const sent = [];
   setTransporter({
     sendMail: async (opts) => {
@@ -585,19 +585,19 @@ test("Company Notification: sendCompanyNotification routes strictly to ritik9506
 
   try {
     const result = await sendCompanyNotification({
-      to: "ritik95061@gmail.com",
-      cc: "ritik95061@gmail.com",
-      bcc: "ritik95061@gmail.com",
+      to: "ashivamtechnologies@gmail.com",
+      cc: "ashivamtechnologies@gmail.com",
+      bcc: "ashivamtechnologies@gmail.com",
       subject: "Test Company Notification",
       text: "Hello Team",
       html: "<p>Hello Team</p>",
-      replyTo: "ritik95061@gmail.com",
+      replyTo: "ashivamtechnologies@gmail.com",
     });
 
     assert.equal(result.accepted, true);
     assert.equal(sent.length, 1);
-    assert.equal(sent[0].to, "ritik95061@gmail.com", "to must be ritik95061@gmail.com");
-    assert.equal(sent[0].replyTo, "ritik95061@gmail.com", "replyTo must be preserved");
+    assert.equal(sent[0].to, "ashivamtechnologies@gmail.com", "to must be ashivamtechnologies@gmail.com");
+    assert.equal(sent[0].replyTo, "ashivamtechnologies@gmail.com", "replyTo must be preserved");
     assert.equal(sent[0].cc, undefined, "cc must be stripped");
     assert.equal(sent[0].bcc, undefined, "bcc must be stripped");
   } finally {

@@ -56,15 +56,15 @@ services:
       - key: SMTP_PASS
         sync: false
       - key: SMTP_FROM
-        value: Ashivam Technologies <ritik95061@gmail.com>
+        value: Ashivam Technologies <ashivamtechnologies@gmail.com>
       - key: COMPANY_NOTIFICATION_EMAIL
-        value: ritik95061@gmail.com
+        value: ashivamtechnologies@gmail.com
       - key: ALERT_EMAIL
-        value: ritik95061@gmail.com
+        value: ashivamtechnologies@gmail.com
       - key: EMAIL_FROM
-        value: Ashivam Technologies <ritik95061@gmail.com>
+        value: Ashivam Technologies <ashivamtechnologies@gmail.com>
       - key: NOTIFICATION_RECIPIENT
-        value: ritik95061@gmail.com
+        value: ashivamtechnologies@gmail.com
       - key: RESEND_API_KEY
         sync: false
       - key: BREVO_API_KEY
@@ -83,5 +83,9 @@ services:
         value: projects/ashivam-meet-attendance/topics/ashivam-meet-events
       - key: GOOGLE_PUBSUB_SUBSCRIPTION
         value: projects/ashivam-meet-attendance/subscriptions/ashivam-meet-events-sub
+      - key: GOOGLE_PUBSUB_SECRET
+        sync: false
       - key: GOOGLE_TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: INTERNSHIP_SERVICE_SECRET
         sync: false

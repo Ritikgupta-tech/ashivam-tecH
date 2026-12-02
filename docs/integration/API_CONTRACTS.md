@@ -31,7 +31,7 @@ All service-to-service communication requires the following mandatory HTTP heade
 ```json
 {
   "candidateName": "Aarav Sharma",
-  "candidateEmail": "ritik95061@gmail.com",
+  "candidateEmail": "ashivamtechnologies@gmail.com",
   "candidatePhone": "+91 98765 43210",
   "track": "Full Stack Engineering",
   "resumeUrl": "https://storage.ashivam.tech/resumes/aarav.pdf",
@@ -65,7 +65,7 @@ All service-to-service communication requires the following mandatory HTTP heade
   "internId": "ASH-INT-2026-0042",
   "certificateNumber": "ASH-CERT-2026-0042",
   "candidateName": "Priya Nair",
-  "candidateEmail": "ritik95061@gmail.com",
+  "candidateEmail": "ashivamtechnologies@gmail.com",
   "candidatePhone": "+91 98765 11223",
   "track": "Cloud Architecture & DevOps",
   "completionDate": "2026-04-01T00:00:00.000Z",

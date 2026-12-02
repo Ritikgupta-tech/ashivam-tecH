@@ -24,7 +24,7 @@ before(async () => {
     const superadmin = await Admin.create({
       username: TEST_ADMIN_USER,
       name: "CSV and Dashboard Superadmin",
-      email: "ritik95061@gmail.com",
+      email: "ashivamtechnologies@gmail.com",
       passwordHash,
       role: "Superadmin",
       permissions: [

@@ -97,7 +97,7 @@ export default function ForgotPasswordPage() {
                 autoFocus
                 disabled={loading}
                 className="admin-form-input"
-                placeholder="e.g. ritik95061@gmail.com"
+                placeholder="e.g. ashivamtechnologies@gmail.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />

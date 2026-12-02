@@ -254,7 +254,7 @@ export default function Careers() {
         setSubmitError(err.details.resume);
       } else {
         setSubmitError(
-          `${err.message || 'Unable to submit application.'} If the issue persists, please send your resume directly to ritik95061@gmail.com.`
+          `${err.message || 'Unable to submit application.'} If the issue persists, please send your resume directly to ashivamtechnologies@gmail.com.`
         );
       }
     } finally {
@@ -513,7 +513,7 @@ export default function Careers() {
                         type="email"
                         required
                         className="career-field-input"
-                        placeholder="ritik95061@gmail.com"
+                        placeholder="ashivamtechnologies@gmail.com"
                         value={formData.email}
                         onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
                       />

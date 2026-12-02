@@ -16,7 +16,7 @@ import { processPendingOutbox } from "../src/modules/notification/outbox.service
 import bcrypt from "bcryptjs";
 
 const TEST_TIMESTAMP = Date.now();
-const TARGET_EMAIL = "ritik95061@gmail.com";
+const TARGET_EMAIL = "ashivamtechnologies@gmail.com";
 
 let superadminToken = "";
 let superadminId = "";

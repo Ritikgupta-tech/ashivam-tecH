@@ -969,7 +969,7 @@ export default function EmployeePortalPage() {
 
                   <div className="emp-profile-row">
                     <span className="emp-profile-label">Official Work Email</span>
-                    <span className="emp-profile-val"><code>{user?.email || 'corporate@ashivam.com'}</code></span>
+                    <span className="emp-profile-val"><code>{user?.email || 'ashivamtechnologies@gmail.com'}</code></span>
                   </div>
 
                   <div className="emp-profile-row">

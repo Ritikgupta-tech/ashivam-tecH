@@ -39,7 +39,7 @@ export const sanitizeEmailHeader = (headerValue = "") => {
 };
 
 /**
- * Parses a display email string like 'Ashivam <ritik95061@gmail.com>'
+ * Parses a display email string like 'Ashivam <ashivamtechnologies@gmail.com>'
  * into structured name and email fields.
  */
 export const parseSender = (senderString = "") => {
@@ -218,7 +218,7 @@ const sendViaResend = async ({ to, subject, html, text, replyTo }) => {
   }
 
   if (replyTo || env.companyNotificationEmail) {
-    payload.reply_to = replyTo || env.companyNotificationEmail || "ritik95061@gmail.com";
+    payload.reply_to = replyTo || env.companyNotificationEmail || "ashivamtechnologies@gmail.com";
   }
 
   const controller = new AbortController();
@@ -261,14 +261,14 @@ const sendViaResend = async ({ to, subject, html, text, replyTo }) => {
  * Dispatches an email via Brevo HTTPS API (Port 443).
  */
 const sendViaBrevo = async ({ to, subject, html, text, replyTo }) => {
-  let fromRaw = env.brevoSender || env.smtpFrom || env.emailFrom || "Ashivam Technologies <ritik95061@gmail.com>";
-  // Brevo strictly permits only validated senders. Default unverified teamashivam@gmail.com must be mapped to authorized ritik95061@gmail.com
-  if (/teamashivam@gmail\.com/i.test(fromRaw)) {
-    fromRaw = "Ashivam Technologies <ritik95061@gmail.com>";
+  let fromRaw = env.brevoSender || env.smtpFrom || env.emailFrom || "Ashivam Technologies <ashivamtechnologies@gmail.com>";
+  // Brevo strictly permits only validated senders. Unauthorized legacy company emails map to ashivamtechnologies@gmail.com
+  if (/(?:teamashivam@gmail\.com|team\.ashivam@gmail\.com|ritik95061@gmail\.com|@(?:ashivam|ashivamtechnologies)\.com(?:\s|>|$))/i.test(fromRaw)) {
+    fromRaw = "Ashivam Technologies <ashivamtechnologies@gmail.com>";
   }
   const parsedSender = parseSender(fromRaw);
-  if (/teamashivam@gmail\.com/i.test(parsedSender.email)) {
-    parsedSender.email = "ritik95061@gmail.com";
+  if (/(?:teamashivam@gmail\.com|team\.ashivam@gmail\.com|ritik95061@gmail\.com|@(?:ashivam|ashivamtechnologies)\.com(?:\s|>|$))/i.test(parsedSender.email)) {
+    parsedSender.email = "ashivamtechnologies@gmail.com";
   }
   const plainText = extractPlainText(html, text);
 
@@ -333,11 +333,11 @@ const sendViaBrevo = async ({ to, subject, html, text, replyTo }) => {
 /**
  * Mandatory canonical recipient for all company-directed business notifications.
  */
-export const MANDATED_COMPANY_NOTIFICATION_EMAIL = "ritik95061@gmail.com";
+export const MANDATED_COMPANY_NOTIFICATION_EMAIL = "ashivamtechnologies@gmail.com";
 
 /**
  * Returns the validated authorized company notification email address.
- * Strictly guarantees that company notifications always resolve to ritik95061@gmail.com.
+ * Strictly guarantees that company notifications resolve to ashivamtechnologies@gmail.com.
  */
 export const getCompanyNotificationEmail = () => {
   return env.companyNotificationEmail || MANDATED_COMPANY_NOTIFICATION_EMAIL;
@@ -373,7 +373,7 @@ export const getSafeSmtpStatus = () => {
  * - Website and system administrative notifications
  *
  * Guarantees:
- * 1. The recipient is ALWAYS strictly enforced to ritik95061@gmail.com.
+ * 1. The recipient is ALWAYS strictly enforced to ashivamtechnologies@gmail.com.
  * 2. Any caller-supplied or user-supplied 'to', 'cc', or 'bcc' overrides are completely stripped.
  * 3. Preserves 'replyTo' as the verified submitter email for direct response handling.
  * 4. Fails safely and logs sanitized error without leaking message bodies or credentials.

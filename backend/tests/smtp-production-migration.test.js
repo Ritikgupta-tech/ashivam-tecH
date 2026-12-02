@@ -25,7 +25,7 @@ import {
 } from "../src/modules/auth/auth.service.js";
 
 const TEST_TIMESTAMP = Date.now();
-const MANDATED_RECIPIENT = "ritik95061@gmail.com";
+const MANDATED_RECIPIENT = "ashivamtechnologies@gmail.com";
 
 // ==============================================================================
 // SECTION 4: REAL SMTP VERIFICATION CHECKS
@@ -50,7 +50,7 @@ test("SMTP Check 1: Environment validation with missing SMTP credentials correct
   const validCheck = validateSmtpEnvironment({
     smtpHost: "smtp.gmail.com",
     smtpPort: 465,
-    smtpUser: "ritik95061@gmail.com",
+    smtpUser: "ashivamtechnologies@gmail.com",
     smtpPassword: "app-password-sample",
   });
   assert.equal(validCheck.valid, true);

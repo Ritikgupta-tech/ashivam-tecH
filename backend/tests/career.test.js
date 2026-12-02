@@ -157,7 +157,7 @@ test("Unit - formatApplicationResponse removes internal paths and adds safe down
     _id: "6ac887576fae1810cc0e576d",
     firstName: "Ritik",
     lastName: "Gupta",
-    email: "ritik95061@gmail.com",
+    email: "ashivamtechnologies@gmail.com",
     resume: {
       originalName: "ritik-cv.pdf",
       fileName: "1741512345678-uuid.pdf",
@@ -233,7 +233,7 @@ test("Career API - Upload filter rejects disallowed file extensions (.sh)", asyn
     .post("/api/v1/career/jobs/507f1f77bcf86cd799439011/apply")
     .field("firstName", "Jane")
     .field("lastName", "Doe")
-    .field("email", "ritik95061@gmail.com")
+    .field("email", "ashivamtechnologies@gmail.com")
     .field("phone", "+1234567890")
     .attach("resume", Buffer.from("echo 'malicious shell'"), "exploit.sh");
 
@@ -247,7 +247,7 @@ test("Career API - Upload filter rejects fake PDF with invalid file signature", 
     .post("/api/v1/career/jobs/507f1f77bcf86cd799439011/apply")
     .field("firstName", "Jane")
     .field("lastName", "Doe")
-    .field("email", "ritik95061@gmail.com")
+    .field("email", "ashivamtechnologies@gmail.com")
     .field("phone", "+1234567890")
     .attach("resume", FAKE_PDF_BUFFER, "spoofed.pdf");
 
@@ -313,7 +313,7 @@ test("Career API - Full application lifecycle: submit with valid PDF, inspect de
   if (!dbConnected || !testJobId) return;
 
   await Application.deleteMany({ job: testJobId });
-  const candidateEmail = "ritik95061@gmail.com";
+  const candidateEmail = "ashivamtechnologies@gmail.com";
   await Employee.deleteMany({ email: candidateEmail });
 
   // 1. Submit valid job application

@@ -22,7 +22,7 @@ $$t_{\text{retry}} = \min(t_{\text{max}}, t_{\text{base}} \times 2^{\text{attemp
 - Multiplier: $2\times$
 - Maximum Interval ($t_{\text{max}}$): 30 minutes
 - Maximum Retry Attempts: 5 attempts
-- After 5 failed attempts, the record moves to status `FAILED` and an operational alert is dispatched to `ritik95061@gmail.com`.
+- After 5 failed attempts, the record moves to status `FAILED` and an operational alert is dispatched to `ashivamtechnologies@gmail.com`.
 
 ---
 

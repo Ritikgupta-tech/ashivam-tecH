@@ -184,7 +184,7 @@ test("Outbox: Enqueues and drains pending email jobs with atomic status transiti
       eventType: "TEST_OUTBOX_DISPATCH",
       autoProcess: false,
       payload: {
-        to: "ritik95061@gmail.com",
+        to: "ashivamtechnologies@gmail.com",
         subject: "Outbox Test Subject",
         text: "Outbox email content test",
       },
@@ -202,7 +202,7 @@ test("Outbox: Enqueues and drains pending email jobs with atomic status transiti
     assert.ok(updatedJob.processedAt);
     assert.equal(updatedJob.attempts, 1);
     assert.equal(dispatched.length, 1);
-    assert.equal(dispatched[0].to, "ritik95061@gmail.com");
+    assert.equal(dispatched[0].to, "ashivamtechnologies@gmail.com");
   } finally {
     resetTransporter();
   }
@@ -227,7 +227,7 @@ test("Outbox: Exponential backoff on failure and transitions to dead_letter upon
       autoProcess: false,
       maxAttempts: 2,
       payload: {
-        to: "ritik95061@gmail.com",
+        to: "ashivamtechnologies@gmail.com",
         subject: "Expected Failure",
         text: "Will fail",
       },
@@ -265,13 +265,13 @@ test("Outbox Deduplication: Prevents inserting duplicate outbox jobs with identi
   const job1 = await enqueueOutboxEmail({
     eventType: "TEST_OUTBOX_DEDUP",
     dedupKey: key,
-    payload: { to: "ritik95061@gmail.com", subject: "Dedup Test", text: "Text" },
+    payload: { to: "ashivamtechnologies@gmail.com", subject: "Dedup Test", text: "Text" },
   });
 
   const job2 = await enqueueOutboxEmail({
     eventType: "TEST_OUTBOX_DEDUP",
     dedupKey: key,
-    payload: { to: "ritik95061@gmail.com", subject: "Dedup Test", text: "Text" },
+    payload: { to: "ashivamtechnologies@gmail.com", subject: "Dedup Test", text: "Text" },
   });
 
   assert.equal(job1._id.toString(), job2._id.toString());
@@ -289,7 +289,7 @@ test("Outbox Crash Recovery: Expired worker leases are safely reclaimed and zomb
 
   const stuckJob = await OutboxJob.create({
     eventType: "TEST_OUTBOX_CRASH_RECOVERY",
-    payload: { to: "ritik95061@gmail.com", subject: "Reclaim Test", text: "Recovered" },
+    payload: { to: "ashivamtechnologies@gmail.com", subject: "Reclaim Test", text: "Recovered" },
     status: "processing",
     lockedAt: pastLease,
     lockedBy: "crashed_worker_pid_9999",
@@ -329,7 +329,7 @@ test("Transactional Outbox: Business writes and outbox records participate in at
     return;
   }
 
-  const testInquiryEmail = "ritik95061@gmail.com";
+  const testInquiryEmail = "ashivamtechnologies@gmail.com";
 
   // 1. Transaction Commit Case: Both Inquiry and Outbox records are created atomically
   const { inquiry, job } = await withOptionalTransaction(async (session) => {
@@ -364,7 +364,7 @@ test("Transactional Outbox: Business writes and outbox records participate in at
   assert.ok(foundOutbox, "Outbox job must exist after transaction commit");
 
   // 2. Transaction Abort Case: Simulated failure during transaction rolls back both writes
-  const abortInquiryEmail = "ritik95061@gmail.com";
+  const abortInquiryEmail = "ashivamtechnologies@gmail.com";
   let caughtError = null;
 
   try {
@@ -419,14 +419,14 @@ test("At-Least-Once Delivery Semantics: Outbox guarantees at-least-once delivery
     eventType: "TEST_AT_LEAST_ONCE",
     dedupKey,
     autoProcess: false,
-    payload: { to: "ritik95061@gmail.com", subject: "At-Least-Once", text: "Body" },
+    payload: { to: "ashivamtechnologies@gmail.com", subject: "At-Least-Once", text: "Body" },
   });
 
   const jobB = await enqueueOutboxEmail({
     eventType: "TEST_AT_LEAST_ONCE",
     dedupKey,
     autoProcess: false,
-    payload: { to: "ritik95061@gmail.com", subject: "At-Least-Once", text: "Body" },
+    payload: { to: "ashivamtechnologies@gmail.com", subject: "At-Least-Once", text: "Body" },
   });
 
   assert.equal(jobA._id.toString(), jobB._id.toString(), "DedupKey ensures idempotent deduplication");
@@ -475,7 +475,7 @@ test("Outbox Lease Recovery: Automatically reclaims and processes expired leases
     const expiredJob = await OutboxJob.create({
       eventType: "TEST_CRASHED_WORKER_RECOVERY",
       payload: {
-        to: "ritik95061@gmail.com",
+        to: "ashivamtechnologies@gmail.com",
         subject: "Recovered from Crash",
         text: "This job survived a simulated process kill",
       },

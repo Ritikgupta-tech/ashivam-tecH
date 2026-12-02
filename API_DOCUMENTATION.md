@@ -287,7 +287,7 @@ All admin endpoints require `Authorization: Bearer <Admin_JWT>` and enforce `req
     "success": true,
     "data": {
       "connected": true,
-      "accountEmail": "workspace-admin@ashivam.com",
+      "accountEmail": "ashivamtechnologies@gmail.com",
       "tokenExpiresAt": "2026-11-20T12:00:00.000Z",
       "grantedScopes": [
         "https://www.googleapis.com/auth/meetings.space.created",

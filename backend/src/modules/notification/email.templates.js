@@ -393,7 +393,7 @@ export const employeePasswordResetConfirmationEmail = ({
       <p>This is confirmation that the password for your Ashivam Technologies employee account (<strong>${escapeHtml(employeeEmail)}</strong>) was updated successfully on ${new Date().toUTCString()}.</p>
       <p>All previous active browser sessions for your account have been invalidated for security.</p>
       <p style="font-size:12px;color:#ef4444;margin-top:16px;">
-        <strong>Important:</strong> If you did not perform this change, please contact Ashivam IT Administration immediately at <a href="mailto:${escapeHtml(env.companyNotificationEmail || "ritik95061@gmail.com")}" style="color:#2563eb;">${escapeHtml(env.companyNotificationEmail || "ritik95061@gmail.com")}</a>.
+        <strong>Important:</strong> If you did not perform this change, please contact Ashivam IT Administration immediately at <a href="mailto:${escapeHtml(env.companyNotificationEmail || "ashivamtechnologies@gmail.com")}" style="color:#2563eb;">${escapeHtml(env.companyNotificationEmail || "ashivamtechnologies@gmail.com")}</a>.
       </p>
     `,
     actionUrl: `${env.clientUrl}/employee-login/employee`,

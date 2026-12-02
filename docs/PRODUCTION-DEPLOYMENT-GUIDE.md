@@ -58,9 +58,9 @@
    SMTP_SECURE=false
    SMTP_USER=apikey
    SMTP_PASSWORD=<YOUR_SENDGRID_API_KEY>
-   EMAIL_FROM=Ashivam Technologies <ritik95061@gmail.com>
-   COMPANY_NOTIFICATION_EMAIL=ritik95061@gmail.com
-   NOTIFICATION_RECIPIENT=ritik95061@gmail.com
+   EMAIL_FROM=Ashivam Technologies <ashivamtechnologies@gmail.com>
+   COMPANY_NOTIFICATION_EMAIL=ashivamtechnologies@gmail.com
+   NOTIFICATION_RECIPIENT=ashivamtechnologies@gmail.com
    ```
 
 ### Phase 3: Backend Deployment (Render / Docker / VPS)

@@ -159,7 +159,7 @@ export default function SettingsTab() {
                   className="admin-form-input"
                   value={company.email || ''}
                   onChange={(e) => handleFieldChange('company', 'email', e.target.value)}
-                  placeholder="ritik95061@gmail.com"
+                  placeholder="ashivamtechnologies@gmail.com"
                 />
               </div>
             </div>
