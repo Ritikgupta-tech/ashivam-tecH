@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
  * Adds 'is-visible' class to elements with 'reveal' class when they enter viewport.
  */
 export function useScrollReveal(options = {}) {
-  const { threshold = 0.08, rootMargin = '0px 0px 80px 0px' } = options;
+  const { threshold = 0.02, rootMargin = '0px 0px 180px 0px' } = options;
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -60,7 +60,7 @@ export function useScrollReveal(options = {}) {
     // Safety fallback: ensure no element remains invisible due to delayed render or observer mismatch
     const fallbackTimer = setTimeout(() => {
       document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
-    }, 400);
+    }, 220);
 
     // Watch for dynamically added DOM elements (tab filters, async jobs, etc.)
     const mutationObserver = new MutationObserver(() => {

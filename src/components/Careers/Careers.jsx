@@ -84,7 +84,9 @@ export default function Careers() {
         description = description
           .replace(/\bcollabrative\b/gi, 'collaborative')
           .replace(/\benviroment\b/gi, 'environment')
-          .replace(/\bexpericend\b/gi, 'experienced');
+          .replace(/\bexpericend\b/gi, 'experienced')
+          .replace(/\bdesinging\b/gi, 'Designing')
+          .replace(/\s+,/g, ',');
 
         return {
           ...job,

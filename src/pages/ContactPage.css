@@ -1,0 +1,108 @@
+/* ============================================================
+   ASHIVAM TECHNOLOGIES — DEDICATED CONTACT PAGE
+   ============================================================ */
+
+.contact-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--clr-bg);
+  color: var(--clr-text);
+  overflow-x: clip;
+}
+
+.contact-page__main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.contact-page__hero {
+  padding-top: var(--hero-offset-top, calc(7.5rem + env(safe-area-inset-top)));
+  padding-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  background: radial-gradient(circle at 50% 8%, rgba(135, 206, 235, 0.18) 0%, transparent 58%);
+  text-align: center;
+}
+
+.contact-page__hero-inner {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.contact-page__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--clr-gold-dark, #785200);
+  background: rgba(197, 155, 39, 0.08);
+  border: 1px solid rgba(197, 155, 39, 0.25);
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-full);
+  margin-bottom: 0.875rem;
+}
+
+.contact-page__title {
+  font-size: var(--hero-title-size, clamp(1.85rem, 4.2vw, 3.15rem));
+  font-weight: 800;
+  letter-spacing: var(--hero-title-letter, -0.025em);
+  line-height: var(--hero-title-line, 1.16);
+  color: var(--clr-navy);
+  margin-bottom: 0.75rem;
+}
+
+.contact-page__subtitle {
+  font-size: var(--hero-subtitle-size, clamp(0.925rem, 1.35vw, 1.05rem));
+  color: var(--clr-text-muted);
+  line-height: 1.65;
+  max-width: 660px;
+  margin: 0 auto 1.5rem;
+}
+
+.contact-page__inline-mail {
+  color: var(--clr-sky-d, #1B6FA0);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.contact-page__inline-mail:hover {
+  color: var(--clr-navy);
+}
+
+.contact-page__quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+@media (max-width: 1024px) {
+  .contact-page__hero {
+    padding-top: var(--hero-offset-tablet, calc(7rem + env(safe-area-inset-top)));
+  }
+}
+
+@media (max-width: 640px) {
+  .contact-page__hero {
+    padding-top: var(--hero-offset-mobile, calc(6.25rem + env(safe-area-inset-top)));
+  }
+
+  .contact-page__quick-links {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .contact-page__quick-links .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

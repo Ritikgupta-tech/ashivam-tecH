@@ -8,6 +8,7 @@ import About from '../components/About/About';
 import Stats from '../components/Stats/Stats';
 import Services from '../components/Services/Services';
 import Solutions from '../components/Solutions/Solutions';
+import FeaturedWork from '../components/FeaturedWork/FeaturedWork';
 import WhyAshivam from '../components/WhyAshivam/WhyAshivam';
 import Process from '../components/Process/Process';
 import CareersTeaser from '../components/CareersTeaser/CareersTeaser';
@@ -58,6 +59,7 @@ export default function HomePage() {
           <Stats />
           <Services />
           <Solutions />
+          <FeaturedWork />
           <WhyAshivam />
           <Process />
           <CareersTeaser />

@@ -231,9 +231,12 @@ export default function SolutionsPage() {
           <div className="container">
             <div className="solutions-banner__card">
               <div className="solutions-banner__text">
-                <h3>Looking for an enterprise engineering partner?</h3>
+                <h3>Have a Complex Idea? Let&apos;s Engineer It.</h3>
                 <p>
-                  We advise on technical architecture, design for resilience, and deliver maintainable software that stands the test of time.
+                  We advise on technical architecture, design for resilience, and deliver maintainable software directly via{' '}
+                  <a href="mailto:ashivamtechnologies@gmail.com" className="solutions-banner__mail">
+                    ashivamtechnologies@gmail.com
+                  </a>.
                 </p>
               </div>
               <div className="solutions-banner__actions">

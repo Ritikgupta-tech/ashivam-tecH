@@ -25,10 +25,10 @@ function useCountUp(target, duration = 1800, isVisible) {
 }
 
 function StatCard({ stat, index, isVisible }) {
-  const IconComponent = STAT_ICON_MAP[stat.label];
+  const IconComponent = STAT_ICON_MAP[stat.iconKey] || STAT_ICON_MAP[stat.label];
   const count = useCountUp(
     typeof stat.value === 'number' ? stat.value : null,
-    1800 + index * 200,
+    1200 + index * 150,
     isVisible
   );
 

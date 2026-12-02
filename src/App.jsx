@@ -13,6 +13,7 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import NotFoundPage from './pages/NotFoundPage';
 import LegalPage from './pages/LegalPage';
+import ContactPage from './pages/ContactPage';
 import RouteScrollWatcher from './components/RouteScrollWatcher';
 
 // PERF-01: Lazy-load admin-only bundles so public visitors never download
@@ -95,7 +96,7 @@ function App() {
           <Route path="/about" element={<HomePage />} />
           <Route path="/services" element={<SolutionsPage />} />
           <Route path="/projects" element={<HomePage />} />
-          <Route path="/contact" element={<HomePage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/admin/login" element={
             <Suspense fallback={<AdminLoadingFallback />}>
               <AdminLogin />

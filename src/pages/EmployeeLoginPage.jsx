@@ -193,7 +193,7 @@ export default function EmployeeLoginPage() {
               autoFocus
               disabled={loading}
               className={`admin-form-input ${fieldErrors.identifier ? 'has-error' : ''}`}
-              placeholder="e.g. ashivamtechnologies@gmail.com"
+              placeholder="Work email or username"
               value={identifier}
               onChange={(e) => {
                 setIdentifier(e.target.value);

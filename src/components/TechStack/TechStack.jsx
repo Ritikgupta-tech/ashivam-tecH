@@ -31,7 +31,22 @@ const ICON_COMPONENTS = {
   Figma: FigmaIcon,
 };
 
-function TechCard({ item, activeFilter }) {
+const TECH_USAGE_NOTES = {
+  React: 'Powers single-page applications, interactive studio dashboards, and portal interfaces across ASHI HACK, BhaktiGrow AI, and PLATED.',
+  TypeScript: 'Provides strict end-to-end type contracts across Next.js 15/16 App Routers, Prisma schemas, and REST/WebSocket layers.',
+  JavaScript: 'Core browser & Node.js runtime engine powering modular frontend views, API gateways, and automated QA scripts.',
+  Java: 'Object-oriented enterprise backend services, concurrency pipelines, and academic/business logic cores.',
+  'Spring Boot': 'Modular microservice APIs, structured validation layers, and relational transactional workflows.',
+  Python: 'Automation scripts, data preprocessing workflows, and service integration tooling.',
+  Android: 'Native mobile experiences built with Kotlin and local offline storage persistence.',
+  Kotlin: 'Clean native Android client development prioritizing responsive frames and battery efficiency.',
+  MySQL: 'Normalized relational data persistence paired cleanly alongside PostgreSQL/Prisma schemas in full-stack platforms.',
+  Firebase: 'Real-time cloud messaging, state synchronization, and client telemetry hooks where push updates matter.',
+  Git: 'Automated branch protection, signed commits, pull-request gating, and GitHub Actions CI workflows.',
+  Figma: 'Tokenized typography, design systems, and multi-breakpoint component wireframing.',
+};
+
+function TechCard({ item, activeFilter, isSelected, onSelect }) {
   const cardRef = useRef(null);
   const IconComponent = ICON_COMPONENTS[item.name];
 
@@ -54,16 +69,17 @@ function TechCard({ item, activeFilter }) {
 
   const isMatch = activeFilter === 'all' || item.category === activeFilter || (activeFilter === 'tools' && (item.category === 'tools' || item.category === 'design'));
   const isDimmed = !isMatch;
-  const isHighlighted = activeFilter !== 'all' && isMatch;
+  const isHighlighted = (activeFilter !== 'all' && isMatch) || isSelected;
 
   return (
-    <div
+    <button
       ref={cardRef}
+      type="button"
       className={`tech-node${isDimmed ? ' tech-node--dimmed' : ''}${isHighlighted ? ' tech-node--highlighted' : ''}`}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      role="listitem"
-      tabIndex={0}
+      onClick={() => onSelect(item)}
+      aria-pressed={isSelected}
       aria-label={`${item.name} — ${item.role}`}
     >
       <div className="tech-node__icon-wrap">
@@ -75,12 +91,13 @@ function TechCard({ item, activeFilter }) {
         <span className="tech-node__role">{item.role}</span>
       </div>
       <div className="tech-node__status-dot" aria-hidden="true" />
-    </div>
+    </button>
   );
 }
 
 export default function TechStack() {
   const [activeFilter, setActiveFilter] = useState('all');
+  const [selectedTech, setSelectedTech] = useState({ name: 'TypeScript', role: 'Type Safety' });
 
   const filterOptions = [
     { id: 'all', label: 'Complete Ecosystem' },
@@ -192,12 +209,28 @@ export default function TechStack() {
 
                 <div className="tech-layer__items">
                   {layer.items.map((item) => (
-                    <TechCard key={item.name} item={item} activeFilter={activeFilter} />
+                    <TechCard
+                      key={item.name}
+                      item={item}
+                      activeFilter={activeFilter}
+                      isSelected={selectedTech?.name === item.name}
+                      onSelect={setSelectedTech}
+                    />
                   ))}
                 </div>
               </div>
             ))}
           </div>
+
+          {selectedTech && (
+            <div className="techstack__selected-banner" role="status" aria-live="polite">
+              <span className="techstack__spec-code">{selectedTech.name}</span>
+              <span className="techstack__spec-text">
+                <strong>{selectedTech.role}:</strong>{' '}
+                {TECH_USAGE_NOTES[selectedTech.name] || 'Production capability integrated across Ashivam platform architectures.'}
+              </span>
+            </div>
+          )}
 
           {/* Bottom Architecture Protocol Specs */}
           <div className="techstack__specs-bar">

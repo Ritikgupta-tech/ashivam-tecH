@@ -429,15 +429,18 @@ ul, ol {
 }
 
 .btn-primary {
-  background: var(--clr-sky);
-  color: var(--clr-navy);
-  box-shadow: 0 4px 14px rgba(135, 206, 235, 0.35);
+  background: var(--clr-navy);
+  color: #ffffff;
+  border: 1px solid var(--clr-navy);
+  box-shadow: 0 6px 18px rgba(11, 31, 58, 0.18);
   font-weight: 700;
 }
 
 .btn-primary:hover {
-  background: var(--clr-sky-hover);
-  box-shadow: 0 6px 20px rgba(135, 206, 235, 0.45);
+  background: var(--clr-navy-hover);
+  border-color: var(--clr-navy-hover);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(11, 31, 58, 0.24);
   transform: translateY(-2px);
 }
 

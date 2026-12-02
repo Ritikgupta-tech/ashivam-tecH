@@ -118,7 +118,7 @@ function SelectField({ id, name, label, value, onChange, error, required, option
   );
 }
 
-export default function Contact() {
+export default function Contact({ compact = false }) {
   const [form, setForm] = useState({
     name: '', email: '', phone: '', company: '', projectType: '', budget: '', message: '', website: '',
   });
@@ -199,17 +199,23 @@ export default function Contact() {
   }
 
   return (
-    <section className="contact section" id="contact" aria-labelledby="contact-heading">
+    <section
+      className="contact section"
+      id="contact"
+      aria-labelledby={compact ? 'contact-page-heading' : 'contact-heading'}
+    >
       <div className="container">
-        <div className="contact__header">
-          <p className="section-label reveal">Direct Engagement</p>
-          <h2 id="contact-heading" className="reveal reveal--delay-1">
-            Let's Build <span className="gradient-text-gold">Together</span>
-          </h2>
-          <p className="contact__subtitle reveal reveal--delay-2">
-            Discuss your enterprise technology requirements, platform roadmap, or product engineering needs.
-          </p>
-        </div>
+        {!compact && (
+          <div className="contact__header">
+            <p className="section-label reveal">Direct Engagement</p>
+            <h2 id="contact-heading" className="reveal reveal--delay-1">
+              Let's Build <span className="gradient-text-gold">Together</span>
+            </h2>
+            <p className="contact__subtitle reveal reveal--delay-2">
+              Discuss your enterprise technology requirements, platform roadmap, or product engineering needs.
+            </p>
+          </div>
+        )}
 
         <div className="contact__inner">
           {/* Form */}

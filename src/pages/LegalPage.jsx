@@ -88,7 +88,7 @@ export default function LegalPage({ initialTab = 'privacy' }) {
           <div className="container">
             <div className="legal-card">
               <div className="legal-card__header">
-                <span className="legal-card__meta">Effective: October 2026 • Version 2.4</span>
+                <span className="legal-card__meta">Effective: December 2026 • Version 2.5</span>
                 <span className="legal-card__status">
                   <span className="legal-card__status-dot" aria-hidden="true" />
                   Active Policy

@@ -56,11 +56,11 @@ export default function CareersTeaser() {
           </div>
 
           <div className="careers-teaser__actions">
-            <Link to="/careers" className="btn btn-primary">
+            <Link to="/careers#careers" className="btn btn-primary">
               <span>View Open Positions & Apply</span>
               <ArrowRightIcon size={16} />
             </Link>
-            <Link to="/careers" className="btn btn-secondary">
+            <Link to="/careers#culture" className="btn btn-secondary">
               <span>Explore Engineering Culture</span>
             </Link>
           </div>
