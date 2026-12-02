@@ -65,7 +65,8 @@ function FlagshipSpotlight({ project, onInspect }) {
                 alt=""
                 width="1280"
                 height="800"
-                loading="lazy"
+                loading="eager"
+                decoding="async"
               />
             </div>
           )}
@@ -162,7 +163,8 @@ function ProjectCard({ project, onInspect }) {
               alt={project.previewAlt}
               width="1280"
               height="800"
-              loading="lazy"
+              loading="eager"
+              decoding="async"
               className="project-card__shot"
             />
             <span className="project-card__preview-pill" aria-hidden="true">
