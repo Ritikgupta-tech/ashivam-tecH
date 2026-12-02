@@ -105,7 +105,8 @@ export default function AdminLogin() {
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.85rem' }}>
             <Logo size={42} variant="horizontal" showText={true} />
           </div>
-          <span className="admin-login-badge">Admin & Management Portal</span>
+          <h1 className="admin-login-title">Admin Console</h1>
+          <span className="admin-login-badge">Admin &amp; Management Portal</span>
         </div>
 
         {serverError && (
