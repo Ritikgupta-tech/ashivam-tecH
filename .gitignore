@@ -20,6 +20,7 @@ hostinger-deployment/
 .env.*
 !.env.example
 !.env.*.example
+!infra/hostinger/.env.hostinger.example
 
 # Backend artifacts and secrets
 backend/node_modules/
