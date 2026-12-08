@@ -29,7 +29,7 @@ function SolutionCard({ sol, index }) {
       className={`solution-card reveal reveal--scale reveal--delay-${(index % 3) + 1}`}
       onMouseMove={handleMouseMove}
       style={{ '--gradient': sol.gradient }}
-      role="article"
+      role="listitem"
       aria-labelledby={`solution-${sol.id}-title`}
     >
       <div className="solution-card__spotlight" aria-hidden="true" />

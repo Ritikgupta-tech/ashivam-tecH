@@ -56,15 +56,15 @@ router.patch(
 );
 
 router.delete(
-  "/:id",
-  authenticate,
-  removeNotification
-);
-
-router.delete(
   "/read",
   authenticate,
   removeReadNotifications
+);
+
+router.delete(
+  "/:id",
+  authenticate,
+  removeNotification
 );
 
 /*

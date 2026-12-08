@@ -11,6 +11,8 @@ lerna-debug.log*
 node_modules/
 dist/
 dist-ssr/
+deployment/
+hostinger-deployment/
 *.local
 
 # Environment variables & secrets

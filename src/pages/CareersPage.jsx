@@ -16,7 +16,7 @@ export default function CareersPage() {
     updatePageMeta({
       title: 'Careers & Open Roles | Ashivam Technologies',
       description: 'Explore engineering and technology careers at Ashivam Technologies. Join our team building scalable software architectures and innovative platforms.',
-      canonical: 'https://ashivam-tec-h.vercel.app/careers',
+      canonical: 'https://ashivam.com/careers',
     });
   }, []);
 

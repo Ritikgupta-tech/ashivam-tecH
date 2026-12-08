@@ -26,7 +26,7 @@ export default function HomePage() {
     updatePageMeta({
       title: 'Ashivam Technologies — Endless Innovation. Limitless Possibilities.',
       description: 'Ashivam Technologies is an enterprise software engineering company building scalable web applications, native mobile apps, and robust cloud APIs.',
-      canonical: 'https://ashivam-tec-h.vercel.app/',
+      canonical: 'https://ashivam.com/',
     });
 
     const sectionName = location.pathname.replace(/^\//, '').toLowerCase();

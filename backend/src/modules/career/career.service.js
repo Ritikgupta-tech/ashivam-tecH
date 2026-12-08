@@ -355,7 +355,7 @@ export const createApplication = async (
             to: data.email,
             replyTo: getCompanyNotificationEmail(),
             subject: `Application Received - Ashivam Technologies [${safeJobTitle}] [${appRef}]`,
-            text: `Hello ${data.firstName},\n\nThank you for applying for the position of ${job.title} at Ashivam Technologies. We have successfully received your application.\n\nApplication Reference: ${appRef}\n\nOur hiring team will review your qualifications and reach out if your profile aligns with our open positions.\n\nBest regards,\nAshivam Technologies Talent Acquisition\n${env.clientUrl || "https://ashivam-tec-h.vercel.app"}`,
+            text: `Hello ${data.firstName},\n\nThank you for applying for the position of ${job.title} at Ashivam Technologies. We have successfully received your application.\n\nApplication Reference: ${appRef}\n\nOur hiring team will review your qualifications and reach out if your profile aligns with our open positions.\n\nBest regards,\nAshivam Technologies Talent Acquisition\n${env.clientUrl || "https://ashivam.com"}`,
             html: careerConfirmationTemplate({
               firstName: data.firstName,
               jobTitle: job.title,
@@ -757,7 +757,7 @@ export const hireApplicationAsEmployee = async (applicationId, onboardData = {},
 
   // If activationUrl is not yet built (e.g. employee was already existing and pending), construct fallback
   if (!activationUrl && employeeRecord.accountStatus !== "ACTIVE") {
-    const clientBase = (env.clientUrl || "https://ashivam-tec-h.vercel.app").split(",")[0].trim().replace(/\/+$/, "");
+    const clientBase = (env.clientUrl || "https://ashivam.com").split(",")[0].trim().replace(/\/+$/, "");
     if (employeeRecord.rawActivationToken) {
       activationUrl = `${clientBase}/activate-account?token=${employeeRecord.rawActivationToken}`;
     }

@@ -8,6 +8,16 @@ import {
   validateMediaFile,
 } from "./media.validator.js";
 import { escapeRegex } from "../../utils/query.js";
+import { isValidObjectId } from "../../utils/validation.js";
+import { validateFileSignature } from "../../services/storage.service.js";
+
+const MIME_ALLOWED_EXTENSIONS = {
+  "image/jpeg": [".jpg", ".jpeg"],
+  "image/png": [".png"],
+  "image/webp": [".webp"],
+  "image/svg+xml": [".svg"],
+  "application/pdf": [".pdf"],
+};
 
 const UPLOAD_DIR = path.resolve(
   process.cwd(),
@@ -15,10 +25,12 @@ const UPLOAD_DIR = path.resolve(
   "media"
 );
 
-const generateSafeFileName = (originalName) => {
-  const extension = path.extname(originalName).toLowerCase();
+const generateSafeFileName = (originalName, mimeType) => {
+  const rawExt = path.extname(originalName || "").toLowerCase();
+  const allowedExts = MIME_ALLOWED_EXTENSIONS[mimeType] || [];
+  const safeExt = allowedExts.includes(rawExt) ? rawExt : (allowedExts[0] || "");
 
-  return `${Date.now()}-${crypto.randomUUID()}${extension}`;
+  return `${Date.now()}-${crypto.randomUUID()}${safeExt}`;
 };
 
 const buildMediaUrl = (req, fileName) => {
@@ -32,12 +44,32 @@ export const uploadMedia = async ({
 }) => {
   validateMediaFile(file);
 
+  const rawExt = path.extname(file.originalname || "").toLowerCase();
+  const allowedExts = MIME_ALLOWED_EXTENSIONS[file.mimetype] || [];
+  if (rawExt && !allowedExts.includes(rawExt)) {
+    const error = new Error("File extension does not match declared media type");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (file.mimetype !== "image/svg+xml" && Buffer.isBuffer(file.buffer)) {
+    const expectedExt = rawExt || allowedExts[0] || "";
+    if (!validateFileSignature(file.buffer, file.mimetype, expectedExt)) {
+      const error = new Error(
+        "File content signature does not match declared media type"
+      );
+      error.statusCode = 400;
+      throw error;
+    }
+  }
+
   await fs.mkdir(UPLOAD_DIR, {
     recursive: true,
   });
 
   const fileName = generateSafeFileName(
-    file.originalname
+    file.originalname,
+    file.mimetype
   );
 
   const storagePath = path.join(
@@ -130,6 +162,12 @@ export const listMedia = async ({
 };
 
 export const getMediaById = async (id) => {
+  if (!isValidObjectId(id)) {
+    const error = new Error("Invalid media ID");
+    error.statusCode = 400;
+    throw error;
+  }
+
   const media = await Media.findOne({
     _id: id,
     isActive: true,
@@ -153,6 +191,12 @@ export const getMediaById = async (id) => {
 };
 
 export const deleteMedia = async (id) => {
+  if (!isValidObjectId(id)) {
+    const error = new Error("Invalid media ID");
+    error.statusCode = 400;
+    throw error;
+  }
+
   const media = await Media.findOne({
     _id: id,
     isActive: true,

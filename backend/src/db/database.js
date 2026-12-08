@@ -78,8 +78,8 @@ export const connectDatabase = async (customUri = null) => {
       autoIndex: !env.isProduction,
       serverSelectionTimeoutMS: 5000,
       socketTimeoutMS: 45000,
-      maxPoolSize: 10,
-      minPoolSize: 2,
+      maxPoolSize: env.dbMaxPoolSize || 5,
+      minPoolSize: 1,
     };
 
     await mongoose.connect(uri, options);

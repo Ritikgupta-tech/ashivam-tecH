@@ -6,7 +6,7 @@ import {
   updateAdminPermissions,
   deleteAdminAccount,
 } from '../../../api';
-import { Panel, DataTable, FilterBar, PaginationBar, StatusBadge } from '../AdminUI';
+import { Panel, DataTable, FilterBar, PaginationBar, StatusBadge, extractPagination } from '../AdminUI';
 import { useAdminFeedback } from '../AdminFeedback';
 import {
   CrownIcon,
@@ -66,11 +66,8 @@ export default function AdminsTab({ currentUser }) {
 
       const res = await getAdmins(params);
       const items = res?.data?.items || res?.data?.admins || res?.data || [];
-      const total = res?.data?.total ?? items.length;
-      const totalPages = res?.data?.totalPages ?? Math.max(1, Math.ceil(total / limit));
-
       setAdmins(items);
-      setPagination({ total, totalPages });
+      setPagination(extractPagination(res?.data, items.length, limit));
     } catch (err) {
       setError(err.message || 'Failed to load administrator accounts');
     } finally {

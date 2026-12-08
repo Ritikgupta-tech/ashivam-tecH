@@ -412,7 +412,7 @@ export const getDevActivationLink = async (req, res, next) => {
     employee.accountStatus = "PENDING_ACTIVATION";
     await employee.save();
 
-    const clientBase = (env.clientUrl || "https://ashivam-tec-h.vercel.app").split(",")[0].trim().replace(/\/+$/, "");
+    const clientBase = (env.clientUrl || "https://ashivam.com").split(",")[0].trim().replace(/\/+$/, "");
     const activationUrl = `${clientBase}/activate-account?token=${rawToken}`;
 
     return res.status(200).json({

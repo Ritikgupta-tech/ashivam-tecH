@@ -93,7 +93,7 @@ test('public/ contains robots.txt and sitemap.xml for Vite production distributi
   assert.ok(fs.existsSync(publicSitemap), 'public/sitemap.xml must exist for Vite build copy');
 
   const robots = fs.readFileSync(publicRobots, 'utf8');
-  assert.ok(robots.includes('Sitemap: https://ashivam-tec-h.vercel.app/sitemap.xml'), 'public/robots.txt must specify production sitemap URL');
+  assert.ok(robots.includes('Sitemap: https://ashivam.com/sitemap.xml'), 'public/robots.txt must specify production sitemap URL');
 });
 
 // 8. Content Credibility & Claim Integrity

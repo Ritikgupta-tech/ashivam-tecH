@@ -38,7 +38,7 @@ function ServiceCard({ service, index }) {
       className={`service-card reveal reveal--scale reveal--delay-${(index % 3) + 1}`}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      role="article"
+      role="listitem"
       aria-labelledby={`service-${service.id}-title`}
     >
       <div className="service-card__top">
@@ -55,7 +55,7 @@ function ServiceCard({ service, index }) {
       <p className="service-card__desc">{service.description}</p>
 
       <div className="service-card__footer">
-        <a href="#contact" onClick={scrollToContact} className="service-card__explore" aria-label={`Inquire about ${service.title}`}>
+        <a href="#contact" onClick={scrollToContact} className="service-card__explore" aria-label={`Start Consultation for ${service.title}`}>
           <span>Start Consultation</span>
           <ArrowRightIcon size={14} className="service-card__arrow" />
         </a>

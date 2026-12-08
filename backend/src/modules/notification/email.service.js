@@ -726,7 +726,7 @@ export const sendEmployeeInvitation = async ({
   activationUrl,
   expiresHours = 24,
 }) => {
-  const clientBase = env.clientUrl || "https://ashivam-tec-h.vercel.app";
+  const clientBase = env.clientUrl || "https://ashivam.com";
   const url = activationUrl || `${clientBase}/activate-account?token=${rawToken}`;
   const employeeName =
     employee.fullName ||
@@ -770,7 +770,7 @@ export const sendEmployeePasswordReset = async ({
   resetUrl,
   expiresHours = 1,
 }) => {
-  const clientBase = env.clientUrl || "https://ashivam-tec-h.vercel.app";
+  const clientBase = env.clientUrl || "https://ashivam.com";
   const url = resetUrl || `${clientBase}/reset-password?token=${rawToken}`;
   const employeeName =
     employee.fullName ||

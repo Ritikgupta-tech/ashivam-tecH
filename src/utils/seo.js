@@ -3,11 +3,18 @@
  * Updates <title>, <meta name="description">, canonical <link>, and Open Graph tags per route.
  */
 
+const resolveDefaultOgImage = () => {
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return `${window.location.origin}/logo-symbol.png`;
+  }
+  return 'https://ashivam.com/logo-symbol.png';
+};
+
 export function updatePageMeta({
   title,
   description,
   canonical,
-  ogImage = 'https://ashivam-tec-h.vercel.app/logo-symbol.png',
+  ogImage = resolveDefaultOgImage(),
   ogType = 'website',
 }) {
   if (typeof document === 'undefined') return;

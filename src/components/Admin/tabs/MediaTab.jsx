@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { getMediaList, uploadMediaFile, deleteMediaFile } from '../../../api';
-import { Panel, FilterBar, PaginationBar, EmptyState } from '../AdminUI';
+import { Panel, FilterBar, PaginationBar, EmptyState, extractPagination } from '../AdminUI';
 import { useAdminFeedback } from '../AdminFeedback';
 import {
   PhotoIcon,
@@ -40,11 +40,8 @@ export default function MediaTab() {
 
       const res = await getMediaList(params);
       const items = res?.data?.items || res?.data?.media || res?.data || [];
-      const total = res?.data?.total ?? items.length;
-      const totalPages = res?.data?.totalPages ?? Math.max(1, Math.ceil(total / limit));
-
       setMediaList(items);
-      setPagination({ total, totalPages });
+      setPagination(extractPagination(res?.data, items.length, limit));
     } catch (err) {
       setError(err.message || 'Failed to load media assets');
     } finally {

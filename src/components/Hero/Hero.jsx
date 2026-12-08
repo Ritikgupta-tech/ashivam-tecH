@@ -170,14 +170,30 @@ export default function Hero() {
     );
     observer.observe(heroEl);
 
+    let idleHandle;
     if (!isReduced) {
-      animId = requestAnimationFrame(draw);
+      if (typeof window.requestIdleCallback === 'function') {
+        idleHandle = window.requestIdleCallback(() => {
+          animId = requestAnimationFrame(draw);
+        }, { timeout: 250 });
+      } else {
+        idleHandle = window.setTimeout(() => {
+          animId = requestAnimationFrame(draw);
+        }, 120);
+      }
     } else {
       draw(); // Single static render for reduced motion
     }
 
     return () => {
       cancelAnimationFrame(animId);
+      if (idleHandle !== undefined) {
+        if (typeof window.cancelIdleCallback === 'function') {
+          window.cancelIdleCallback(idleHandle);
+        } else {
+          clearTimeout(idleHandle);
+        }
+      }
       clearTimeout(resizeTimer);
       observer.disconnect();
       window.removeEventListener('resize', handleResize);

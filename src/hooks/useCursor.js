@@ -90,25 +90,3 @@ export function useCustomCursor() {
 
   return { dotRef, ringRef };
 }
-
-/**
- * Mouse parallax — returns x/y offsets for hero parallax effect.
- */
-export function useMouseParallax(strength = 0.02) {
-  const ref = useRef({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const handleMove = (e) => {
-      const cx = window.innerWidth / 2;
-      const cy = window.innerHeight / 2;
-      ref.current = {
-        x: (e.clientX - cx) * strength,
-        y: (e.clientY - cy) * strength,
-      };
-    };
-    window.addEventListener('mousemove', handleMove);
-    return () => window.removeEventListener('mousemove', handleMove);
-  }, [strength]);
-
-  return ref;
-}

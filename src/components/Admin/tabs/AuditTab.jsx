@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { getAuditLogs, exportAuditLogsCsv } from '../../../api';
-import { Panel, DataTable, FilterBar, PaginationBar, StatusBadge, EmptyState } from '../AdminUI';
+import { Panel, DataTable, FilterBar, PaginationBar, StatusBadge, EmptyState, extractPagination } from '../AdminUI';
 import {
   ShieldCheckIcon,
   DownloadIcon,
@@ -62,11 +62,8 @@ export default function AuditTab() {
 
       const res = await getAuditLogs(params);
       const items = res?.data?.items || res?.data?.logs || res?.data || [];
-      const total = res?.data?.total ?? items.length;
-      const totalPages = res?.data?.totalPages ?? Math.max(1, Math.ceil(total / limit));
-
       setLogs(items);
-      setPagination({ total, totalPages });
+      setPagination(extractPagination(res?.data, items.length, limit));
     } catch (err) {
       setError(err.message || 'Failed to load security audit logs');
     } finally {

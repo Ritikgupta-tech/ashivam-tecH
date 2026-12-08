@@ -50,7 +50,6 @@ export default function FeaturedWork() {
                 type="button"
                 className="project-card__frame-trigger"
                 onClick={() => setSelectedProject(project)}
-                aria-label={`Inspect screens and architecture for ${project.name}`}
               >
                 <div className="project-browser-bar" aria-hidden="true">
                   <span className="project-browser-dots">
@@ -70,7 +69,7 @@ export default function FeaturedWork() {
                     decoding="async"
                     className="project-card__shot"
                   />
-                  <span className="project-card__preview-pill" aria-hidden="true">
+                  <span className="project-card__preview-pill">
                     Inspect Screens &amp; Architecture
                   </span>
                 </div>

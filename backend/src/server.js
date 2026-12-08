@@ -36,7 +36,13 @@ const startServer = async () => {
 
   try {
     await connectDatabase();
-    startOutboxWorker();
+    if (env.outboxWorkerMode === "in-process") {
+      startOutboxWorker();
+    } else {
+      console.log(
+        `[Outbox Worker] Polling timer disabled in web process (mode=${env.outboxWorkerMode}). Schedule backend/src/scripts/run-outbox-cron.js for batch delivery.`
+      );
+    }
   } catch (err) {
     console.error("[Server] Boot failed due to database connection error:", err.message);
     process.exit(1);
@@ -82,6 +88,11 @@ const startServer = async () => {
       );
     }
   });
+
+  // Stay safely below Hostinger Managed Node.js 120-second request ceiling
+  server.requestTimeout = 90000;
+  server.headersTimeout = 60000;
+  server.keepAliveTimeout = 65000;
 
   const shutdown = async (signal) => {
     console.log(`[Server] ${signal} signal received. Initiating graceful shutdown...`);

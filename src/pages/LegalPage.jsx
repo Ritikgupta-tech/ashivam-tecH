@@ -42,7 +42,7 @@ export default function LegalPage({ initialTab = 'privacy' }) {
     updatePageMeta({
       title: titles[activeTab] || titles.privacy,
       description: descriptions[activeTab] || descriptions.privacy,
-      canonical: `https://ashivam-tec-h.vercel.app/${activeTab === 'privacy' ? 'privacy-policy' : activeTab === 'terms' ? 'terms-of-service' : 'security'}`,
+      canonical: `https://ashivam.com/${activeTab === 'privacy' ? 'privacy-policy' : activeTab === 'terms' ? 'terms-of-service' : 'security'}`,
     });
   }, [activeTab]);
 

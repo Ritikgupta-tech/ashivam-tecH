@@ -124,7 +124,7 @@ export default function SolutionsPage() {
     updatePageMeta({
       title: 'Technology Solutions & Engineering | Ashivam Technologies',
       description: 'Comprehensive software engineering solutions: modern web application architecture, custom enterprise ERP, Android mobile development, and cloud backend engineering.',
-      canonical: 'https://ashivam-tec-h.vercel.app/solutions',
+      canonical: 'https://ashivam.com/solutions',
     });
   }, []);
 

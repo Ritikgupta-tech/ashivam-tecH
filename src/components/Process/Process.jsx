@@ -68,7 +68,7 @@ export default function Process() {
               <article
                 key={s.step}
                 className="process-card"
-                role="article"
+                role="listitem"
                 aria-labelledby={`process-step-${s.step}`}
               >
                 <div className="process-card__top">

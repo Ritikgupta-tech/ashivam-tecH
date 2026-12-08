@@ -111,7 +111,7 @@ export default function IndustriesPage() {
     updatePageMeta({
       title: 'Industries We Serve | Ashivam Technologies',
       description: 'Domain software solutions engineered for Education, Enterprise ERP, Organizational Systems, Digital Platforms, Operations Automation, and Mobile Field Operations.',
-      canonical: 'https://ashivam-tec-h.vercel.app/industries',
+      canonical: 'https://ashivam.com/industries',
     });
   }, []);
 

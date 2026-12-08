@@ -34,12 +34,12 @@ const baseTemplate = ({
   contentHtml,
   actionUrl,
   actionText = "View Details",
-  websiteUrl = env.clientUrl || "https://ashivam-tec-h.vercel.app",
+  websiteUrl = env.clientUrl || "https://ashivam.com",
 }) => {
   const safeTitle = escapeHtml(title);
   const safeActionUrl = sanitizeUrl(actionUrl);
   const safeActionText = escapeHtml(actionText);
-  const safeWebsiteUrl = sanitizeUrl(websiteUrl) || "https://ashivam-tec-h.vercel.app";
+  const safeWebsiteUrl = sanitizeUrl(websiteUrl) || "https://ashivam.com";
   const displayDomain = safeWebsiteUrl.replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
 
   return `<!DOCTYPE html>
@@ -155,7 +155,7 @@ export const inquiryConfirmationTemplate = ({
       <p>Our client solutions team is reviewing your requirements and will get back to you shortly.</p>
       <p>Best regards,<br/><strong>Ashivam Technologies Client Relations</strong></p>
     `,
-    actionUrl: websiteUrl || env.clientUrl || "https://ashivam-tec-h.vercel.app",
+    actionUrl: websiteUrl || env.clientUrl || "https://ashivam.com",
     actionText: "Visit Our Website",
     websiteUrl: websiteUrl || env.clientUrl,
   });
@@ -205,7 +205,7 @@ export const careerConfirmationTemplate = ({
   careersUrl,
 }) => {
   const effectiveCareersUrl =
-    careersUrl || `${(env.clientUrl || "https://ashivam-tec-h.vercel.app").replace(/\/+$/, "")}/careers`;
+    careersUrl || `${(env.clientUrl || "https://ashivam.com").replace(/\/+$/, "")}/careers`;
   return baseTemplate({
     title: `Application Received — ${escapeHtml(jobTitle)}`,
     contentHtml: `
@@ -275,7 +275,7 @@ export const internshipConfirmationTemplate = ({
   websiteUrl,
 }) => {
   const effectiveUrl =
-    websiteUrl || `${(env.clientUrl || "https://ashivam-tec-h.vercel.app").replace(/\/+$/, "")}/careers`;
+    websiteUrl || `${(env.clientUrl || "https://ashivam.com").replace(/\/+$/, "")}/careers`;
   return baseTemplate({
     title: `Internship Application Received — ${escapeHtml(domain)}`,
     contentHtml: `

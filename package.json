@@ -3,9 +3,16 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/hostinger-build.mjs",
+    "hostinger:build": "node scripts/hostinger-build.mjs",
+    "start": "node backend/src/server.js",
+    "cron:outbox": "node backend/src/scripts/run-outbox-cron.js",
+    "package:hostinger": "node scripts/package-hostinger.mjs",
     "preview": "vite preview",
     "test": "node --test tests/**/*.test.js",
     "test:e2e": "node tests/e2e-browser-staging.js"

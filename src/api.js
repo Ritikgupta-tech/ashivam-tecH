@@ -1,26 +1,21 @@
-export const CLOUD_PROD_API_URL = 'https://ashivam-tech.onrender.com/api/v1';
+export const DEFAULT_SAME_ORIGIN_API_URL = '/api/v1';
 
 const resolveApiBaseUrl = () => {
-  const configured = import.meta.env?.VITE_API_URL || import.meta.env?.VITE_API_BASE_URL;
+  const configured = (import.meta.env?.VITE_API_URL || import.meta.env?.VITE_API_BASE_URL || '').trim();
 
-  // When running on localhost / 127.0.0.1 in the browser, direct cross-origin calls
-  // to production Render are blocked by production CORS (AUD-02).
-  // Route through Vite's local dev proxy (/api/v1) unless an explicit local backend URL is specified.
+  // In Hostinger full-stack single-app production (and local Vite dev proxy),
+  // API routes live on the same origin under /api/v1. Avoid stale Render/localhost URLs.
   if (
     typeof window !== 'undefined' &&
     (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
   ) {
-    if (
-      !configured ||
-      configured === CLOUD_PROD_API_URL ||
-      configured.includes('ashivam-tech.onrender.com')
-    ) {
-      return '/api/v1';
+    if (!configured || configured.includes('onrender.com')) {
+      return DEFAULT_SAME_ORIGIN_API_URL;
     }
     return configured;
   }
 
-  return configured || CLOUD_PROD_API_URL;
+  return configured || DEFAULT_SAME_ORIGIN_API_URL;
 };
 
 export const API_BASE_URL = resolveApiBaseUrl();

@@ -4,6 +4,9 @@
   "description": "Ashivam Technologies website backend",
   "main": "src/server.js",
   "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
@@ -16,7 +19,9 @@
     "create:admin": "node src/scripts/create-normal-admin.js",
     "migrate:resumes": "node src/scripts/migrate-resumes-to-s3.js",
     "verify:smtp": "node src/scripts/verify-smtp.js",
-    "verify:email": "node src/scripts/verify-smtp.js"
+    "verify:email": "node src/scripts/verify-smtp.js",
+    "cron:outbox": "node src/scripts/run-outbox-cron.js",
+    "verify:hostinger": "node --check src/server.js && node --check src/app.js && node --check src/scripts/run-outbox-cron.js"
   },
   "keywords": [],
   "author": "",

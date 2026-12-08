@@ -264,3 +264,32 @@ test('Public API helpers and export utilities are exported from src/api.js', asy
   assert.equal(typeof api.exportAuditLogsCsv, 'function');
   assert.equal(typeof api.getDashboardOverview, 'function');
 });
+
+// 10. Nested Backend Pagination Envelope Extraction & HR Document Contract Verification
+test('extractPagination normalizes nested pagination envelopes across all backend formats', async () => {
+  const { extractPagination } = await import('../src/utils/pagination.js');
+
+  assert.deepEqual(
+    extractPagination({ items: [1, 2], pagination: { total: 42, totalPages: 3 } }, 2, 15),
+    { total: 42, totalPages: 3 }
+  );
+  assert.deepEqual(
+    extractPagination({ items: [1, 2], pagination: { total: 35, pages: 2 } }, 2, 20),
+    { total: 35, totalPages: 2 }
+  );
+  assert.deepEqual(extractPagination(null, 4, 15), { total: 4, totalPages: 1 });
+});
+
+test('DocumentsTab uploads via backend field "document" and uses model Title-Case statuses', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const docsTabSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/Admin/tabs/DocumentsTab.jsx'),
+    'utf8'
+  );
+  assert.ok(docsTabSrc.includes("formData.append('document', selectedFile)"), 'Must match backend multer single("document")');
+  assert.ok(docsTabSrc.includes('<option value="Pending">'), 'Must match Title-Case backend enum Pending');
+  assert.ok(docsTabSrc.includes('<option value="Verified">'), 'Must match Title-Case backend enum Verified');
+  assert.ok(docsTabSrc.includes('<option value="Rejected">'), 'Must match Title-Case backend enum Rejected');
+  assert.ok(docsTabSrc.includes('<option value="Expired">'), 'Must match Title-Case backend enum Expired');
+});

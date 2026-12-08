@@ -33,7 +33,7 @@ function StatCard({ stat, index, isVisible }) {
   );
 
   return (
-    <div className={`stat-card reveal reveal--scale reveal--delay-${index + 1}`} role="article">
+    <div className={`stat-card reveal reveal--scale reveal--delay-${index + 1}`} role="listitem">
       <div className="stat-card__icon-wrap" aria-hidden="true">
         {IconComponent && <IconComponent size={22} className="stat-card__icon" />}
       </div>

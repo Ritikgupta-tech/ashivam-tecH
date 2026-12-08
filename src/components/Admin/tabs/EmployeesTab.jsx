@@ -12,7 +12,7 @@ import {
   adminResetEmployeePassword,
   getDevActivationLink,
 } from '../../../api';
-import { Panel, DataTable, FilterBar, PaginationBar, StatusBadge, EmptyState } from '../AdminUI';
+import { Panel, DataTable, FilterBar, PaginationBar, StatusBadge, EmptyState, extractPagination } from '../AdminUI';
 import { useAdminFeedback } from '../AdminFeedback';
 import {
   UsersIcon,
@@ -85,11 +85,8 @@ export default function EmployeesTab() {
 
       const res = await getEmployees(params);
       const items = res?.data?.items || res?.data?.employees || res?.data || [];
-      const total = res?.data?.total ?? items.length;
-      const totalPages = res?.data?.totalPages ?? Math.max(1, Math.ceil(total / limit));
-
       setEmployees(items);
-      setPagination({ total, totalPages });
+      setPagination(extractPagination(res?.data, items.length, limit));
     } catch (err) {
       setError(err.message || 'Failed to load employee records');
     } finally {

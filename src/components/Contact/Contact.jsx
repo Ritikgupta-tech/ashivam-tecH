@@ -308,7 +308,7 @@ export default function Contact({ compact = false }) {
                         className="contact-info-card__value"
                         target={info.href.startsWith('http') ? '_blank' : undefined}
                         rel="noopener noreferrer"
-                        aria-label={info.ariaLabel || info.label}
+                        aria-label={`${info.label}: ${info.value}`}
                       >
                         {info.value}
                       </a>

@@ -1,6 +1,7 @@
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
+import fs from "fs";
 import path from "path";
 
 import env from "./config/env.js";
@@ -71,12 +72,15 @@ app.use(
       directives: {
         defaultSrc: ["'self'"],
         baseUri: ["'self'"],
+        connectSrc: ["'self'", "https://www.google-analytics.com"],
         fontSrc: ["'self'", "https:", "data:"],
+        formAction: ["'self'"],
         frameAncestors: ["'none'"],
         imgSrc: ["'self'", "data:", "https:", "blob:"],
         objectSrc: ["'none'"],
         scriptSrc: ["'self'"],
         styleSrc: ["'self'", "https:", "'unsafe-inline'"],
+        workerSrc: ["'self'", "blob:"],
       },
     },
     hsts: {
@@ -260,7 +264,76 @@ const apiDiscoveryHandler = (req, res, next) => {
   });
 };
 
-app.get(["/", "/api/v1", "/api/v1/"], apiDiscoveryHandler);
+const MISSING_STATIC_ASSET_EXT_RE =
+  /\.(?:js|mjs|css|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|eot|txt|xml|json|pdf)$/i;
+
+/**
+ * Mounts compiled React/Vite frontend static assets and SPA navigation fallback
+ * when Express serves both UI and API from a single Hostinger Node.js process.
+ * Strictly guards `/api/*` and missing static asset extensions against returning index.html.
+ */
+export const mountFrontendStatic = (targetApp, { distDir = env.frontendDistDir } = {}) => {
+  const resolvedDist = path.resolve(distDir);
+  const indexHtmlPath = path.join(resolvedDist, "index.html");
+  if (!fs.existsSync(indexHtmlPath)) {
+    return false;
+  }
+
+  // Strictly block dotfiles/dot-directories (.env, .git, .htaccess, etc.) from static or SPA fallback
+  targetApp.use((req, res, next) => {
+    if (/(^|\/)\./.test(req.path || "")) {
+      return res.status(404).json({
+        success: false,
+        message: "Resource not found",
+        errors: {},
+        requestId: req.id,
+      });
+    }
+    return next();
+  });
+
+  targetApp.use(
+    "/assets",
+    express.static(path.join(resolvedDist, "assets"), {
+      index: false,
+      dotfiles: "deny",
+      fallthrough: true,
+      maxAge: "365d",
+      immutable: true,
+    })
+  );
+
+  // Never fall back missing /assets/* paths to index.html
+  targetApp.use("/assets", (req, res) =>
+    res.status(404).json({
+      success: false,
+      message: "Asset not found",
+      errors: {},
+      requestId: req.id,
+    })
+  );
+
+  targetApp.use(
+    express.static(resolvedDist, {
+      index: false,
+      dotfiles: "deny",
+      fallthrough: true,
+    })
+  );
+
+  targetApp.get(/^(?!\/api(?:\/|$)).*/, (req, res, next) => {
+    if (MISSING_STATIC_ASSET_EXT_RE.test(req.path || "")) {
+      return next();
+    }
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    return res.sendFile(indexHtmlPath);
+  });
+
+  return true;
+};
+
+const apiPathsRoot = env.serveFrontend ? ["/api/v1", "/api/v1/"] : ["/", "/api/v1", "/api/v1/"];
+app.get(apiPathsRoot, apiDiscoveryHandler);
 app.post(["/", "/api/v1", "/api/v1/"], (req, res, next) => {
   if (req.body && req.body.message) {
     return handlePubSubWebhook(req, res, next);
@@ -288,6 +361,18 @@ app.use("/api/v1/employee-documents", employeeDocumentRoutes);
 app.use("/api/v1/hr-documents", hrDocumentRoutes);
 app.use("/api/v1/integrations", integrationRoutes);
 app.use(["/api/v1/attendance", "/api/v1/google"], attendanceRoutes);
+
+/*
+ * Explicit JSON 404 for unknown API paths (never falls back to SPA index.html)
+ */
+app.use("/api", notFoundHandler);
+
+/*
+ * Unified Hostinger Node.js Web App Frontend Serving (when SERVE_FRONTEND=true)
+ */
+if (env.serveFrontend) {
+  mountFrontendStatic(app, { distDir: env.frontendDistDir });
+}
 
 /*
  * 404 handler

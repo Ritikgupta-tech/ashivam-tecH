@@ -157,19 +157,19 @@ export default function Navbar() {
           <Link
             to="/"
             className="navbar__logo"
-            aria-label="Ashivam Technologies — Home"
           >
             <div className="navbar__logo-mark">
               <img
                 src="/logo-symbol.png"
-                alt="Ashivam Technologies Symbol"
+                alt=""
+                aria-hidden="true"
                 className="navbar__logo-img"
                 width="44"
                 height="25"
               />
             </div>
             <div className="navbar__logo-text">
-              <span className="navbar__logo-name">Ashivam</span>
+              <span className="navbar__logo-name">Ashivam</span>{' '}
               <span className="navbar__logo-sub">Technologies</span>
             </div>
           </Link>
@@ -204,7 +204,7 @@ export default function Navbar() {
               className={`navbar__employee-btn${
                 currentPath.startsWith('/employee-login') ? ' navbar__employee-btn--active' : ''
               }`}
-              aria-label="Employee & Administrative Login Gateway"
+              aria-label="Employee Login — Staff & Administrative Gateway"
             >
               <ShieldIcon size={14} className="navbar__employee-icon" />
               <span>Employee Login</span>

@@ -104,7 +104,7 @@ export const createInternship = async (data) => {
           to: data.email,
           replyTo: getCompanyNotificationEmail(),
           subject: `Internship Application Received - Ashivam Technologies [${data.domain}]`,
-          text: `Hello ${data.name},\n\nThank you for applying for the ${data.domain} internship at Ashivam Technologies. We have successfully received your application.\n\nOur academic programs team will review your qualifications and reach out if your profile aligns with our needs.\n\nBest regards,\nAshivam Technologies Academic Programs\n${env.clientUrl || "https://ashivam-tec-h.vercel.app"}`,
+          text: `Hello ${data.name},\n\nThank you for applying for the ${data.domain} internship at Ashivam Technologies. We have successfully received your application.\n\nOur academic programs team will review your qualifications and reach out if your profile aligns with our needs.\n\nBest regards,\nAshivam Technologies Academic Programs\n${env.clientUrl || "https://ashivam.com"}`,
           html: internshipConfirmationTemplate({
             name: data.name,
             domain: data.domain,

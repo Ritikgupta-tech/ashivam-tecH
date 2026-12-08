@@ -19,6 +19,11 @@ import {
   requireRole,
   requirePermission,
 } from "../../middlewares/authorization.middleware.js";
+import {
+  validateCreateDocument,
+  validateDocumentId,
+  validateStatusUpdate,
+} from "./hrDocument.validator.js";
 
 const router = Router();
 
@@ -77,6 +82,7 @@ router.use(requirePermission("employees"));
 router.post(
   "/",
   upload.single("document"),
+  validateCreateDocument,
   uploadDocument
 );
 
@@ -130,6 +136,7 @@ router.get(
  */
 router.get(
   "/:id/download",
+  validateDocumentId,
   downloadDocument
 );
 
@@ -140,6 +147,7 @@ router.get(
  */
 router.get(
   "/:id/view",
+  validateDocumentId,
   viewDocument
 );
 
@@ -150,6 +158,8 @@ router.get(
  */
 router.patch(
   "/:id/status",
+  validateDocumentId,
+  validateStatusUpdate,
   updateStatus
 );
 
@@ -160,6 +170,7 @@ router.patch(
  */
 router.get(
   "/:id",
+  validateDocumentId,
   getDocument
 );
 
@@ -171,6 +182,7 @@ router.get(
 router.delete(
   "/:id",
   requireRole("Superadmin"),
+  validateDocumentId,
   removeDocument
 );
 

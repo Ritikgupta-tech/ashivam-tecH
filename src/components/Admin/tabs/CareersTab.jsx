@@ -10,7 +10,7 @@ import {
   exportCareerApplicationsCsv,
   hireApplication,
 } from '../../../api';
-import { Panel, DataTable, FilterBar, PaginationBar, StatusBadge, EmptyState } from '../AdminUI';
+import { Panel, DataTable, FilterBar, PaginationBar, StatusBadge, EmptyState, extractPagination } from '../AdminUI';
 import { useAdminFeedback } from '../AdminFeedback';
 import {
   BriefcaseIcon,
@@ -154,11 +154,8 @@ export default function CareersTab() {
 
       const res = await getCareerApplications(params);
       const items = res?.data?.items || res?.data?.applications || res?.data || [];
-      const total = res?.data?.total ?? items.length;
-      const totalPages = res?.data?.totalPages ?? Math.max(1, Math.ceil(total / appLimit));
-
       setApplications(items);
-      setAppPagination({ total, totalPages });
+      setAppPagination(extractPagination(res?.data, items.length, appLimit));
     } catch (err) {
       toast.error(err.message || 'Failed to fetch job applications');
     } finally {

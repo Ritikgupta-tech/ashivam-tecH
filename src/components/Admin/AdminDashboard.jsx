@@ -1,24 +1,24 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, Suspense, lazy } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { getDashboardOverview } from '../../api';
 
 import { AdminFeedbackProvider } from './AdminFeedback';
 import AdminShell from './AdminShell';
-
 import OverviewTab from './tabs/OverviewTab';
-import InquiriesTab from './tabs/InquiriesTab';
-import CareersTab from './tabs/CareersTab';
-import InternshipsTab from './tabs/InternshipsTab';
-import EmployeesTab from './tabs/EmployeesTab';
-import DocumentsTab from './tabs/DocumentsTab';
-import ContentTab from './tabs/ContentTab';
-import MediaTab from './tabs/MediaTab';
-import AuditTab from './tabs/AuditTab';
-import SettingsTab from './tabs/SettingsTab';
-import AdminsTab from './tabs/AdminsTab';
-import AttendanceTab from './tabs/AttendanceTab';
-import GoogleIntegrationTab from './tabs/GoogleIntegrationTab';
+
+const InquiriesTab = lazy(() => import('./tabs/InquiriesTab'));
+const CareersTab = lazy(() => import('./tabs/CareersTab'));
+const InternshipsTab = lazy(() => import('./tabs/InternshipsTab'));
+const EmployeesTab = lazy(() => import('./tabs/EmployeesTab'));
+const DocumentsTab = lazy(() => import('./tabs/DocumentsTab'));
+const ContentTab = lazy(() => import('./tabs/ContentTab'));
+const MediaTab = lazy(() => import('./tabs/MediaTab'));
+const AuditTab = lazy(() => import('./tabs/AuditTab'));
+const SettingsTab = lazy(() => import('./tabs/SettingsTab'));
+const AdminsTab = lazy(() => import('./tabs/AdminsTab'));
+const AttendanceTab = lazy(() => import('./tabs/AttendanceTab'));
+const GoogleIntegrationTab = lazy(() => import('./tabs/GoogleIntegrationTab'));
 
 import './AdminDashboard.css';
 
@@ -134,19 +134,27 @@ export default function AdminDashboard() {
         badgeCounts={badgeCounts}
         onLogout={logout}
       >
-        {activeTab === 'overview' && <OverviewTab onNavigateTab={setActiveTab} />}
-        {activeTab === 'inquiries' && <InquiriesTab />}
-        {activeTab === 'careers' && <CareersTab />}
-        {activeTab === 'internships' && <InternshipsTab />}
-        {activeTab === 'employees' && <EmployeesTab />}
-        {activeTab === 'documents' && <DocumentsTab />}
-        {activeTab === 'content' && <ContentTab />}
-        {activeTab === 'media' && <MediaTab />}
-        {activeTab === 'audit' && <AuditTab />}
-        {activeTab === 'settings' && <SettingsTab />}
-        {activeTab === 'admins' && <AdminsTab currentUser={user} />}
-        {activeTab === 'attendance' && <AttendanceTab />}
-        {activeTab === 'google' && <GoogleIntegrationTab />}
+        <Suspense
+          fallback={
+            <div className="admin-tab-loading" role="status" aria-live="polite" style={{ padding: '2rem', textAlign: 'center', color: '#6b7280' }}>
+              Loading workspace module…
+            </div>
+          }
+        >
+          {activeTab === 'overview' && <OverviewTab onNavigateTab={setActiveTab} />}
+          {activeTab === 'inquiries' && <InquiriesTab />}
+          {activeTab === 'careers' && <CareersTab />}
+          {activeTab === 'internships' && <InternshipsTab />}
+          {activeTab === 'employees' && <EmployeesTab />}
+          {activeTab === 'documents' && <DocumentsTab />}
+          {activeTab === 'content' && <ContentTab />}
+          {activeTab === 'media' && <MediaTab />}
+          {activeTab === 'audit' && <AuditTab />}
+          {activeTab === 'settings' && <SettingsTab />}
+          {activeTab === 'admins' && <AdminsTab currentUser={user} />}
+          {activeTab === 'attendance' && <AttendanceTab />}
+          {activeTab === 'google' && <GoogleIntegrationTab />}
+        </Suspense>
       </AdminShell>
     </AdminFeedbackProvider>
   );

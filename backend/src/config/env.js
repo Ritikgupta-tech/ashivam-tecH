@@ -62,6 +62,7 @@ const parseOrigins = () => {
 const allowedOriginsList = parseOrigins();
 
 export const DEPLOYED_VERCEL_URL = "https://ashivam-tec-h.vercel.app";
+export const DEPLOYED_HOSTINGER_URL = "https://ashivam.com";
 
 const resolveClientUrl = () => {
   const configured = (
@@ -72,17 +73,7 @@ const resolveClientUrl = () => {
   ).trim().replace(/\/+$/, "");
 
   if (!configured) {
-    return isProd ? DEPLOYED_VERCEL_URL : "http://localhost:5173";
-  }
-
-  // If configured as ashivam.com or ashivamtechnologies.com (which have no active DNS records yet),
-  // automatically fall back in production to the working Vercel deployment so email links never break!
-  if (
-    isProd &&
-    !process.env.FORCE_CUSTOM_DOMAIN &&
-    /https?:\/\/(www\.)?ashivam(\.com|technologies\.com)$/i.test(configured)
-  ) {
-    return DEPLOYED_VERCEL_URL;
+    return isProd ? DEPLOYED_HOSTINGER_URL : "http://localhost:5173";
   }
 
   return configured;
@@ -92,13 +83,6 @@ const resolveAdminUrl = (clientBaseUrl) => {
   const configured = (process.env.ADMIN_URL || "").trim().replace(/\/+$/, "");
 
   if (configured) {
-    if (
-      isProd &&
-      !process.env.FORCE_CUSTOM_DOMAIN &&
-      /https?:\/\/(www\.)?ashivam(\.com|technologies\.com)\/admin/i.test(configured)
-    ) {
-      return `${DEPLOYED_VERCEL_URL}/admin`;
-    }
     return configured;
   }
 
@@ -148,10 +132,28 @@ const isTestRunner = Boolean(
   process.argv.some((arg) => typeof arg === "string" && (/--test/i.test(arg) || /tests?[\\/]/i.test(arg)))
 );
 
+const isLegacyExternalHost = Boolean(process.env.RENDER || process.env.VERCEL);
+const serveFrontendDefault = Boolean(isProd && !isTestRunner && !isLegacyExternalHost);
+const serveFrontendEnabled =
+  process.env.SERVE_FRONTEND !== undefined
+    ? String(process.env.SERVE_FRONTEND).toLowerCase() === "true"
+    : serveFrontendDefault;
+
+const resolvedOutboxWorkerMode = (
+  process.env.OUTBOX_WORKER_MODE ||
+  (isProd && !isTestRunner && !process.env.RENDER ? "cron" : "in-process")
+)
+  .toLowerCase()
+  .trim();
+
 const env = {
   nodeEnv: process.env.NODE_ENV || (isTestRunner ? "test" : "development"),
   isProduction: process.env.NODE_ENV === "production",
   isTest: isTestRunner,
+  serveFrontend: serveFrontendEnabled,
+  frontendDistDir: (process.env.FRONTEND_DIST_DIR || path.resolve(__dirname, "../../../dist")).trim(),
+  outboxWorkerMode: resolvedOutboxWorkerMode,
+  dbMaxPoolSize: Number(process.env.DB_MAX_POOL_SIZE) || (serveFrontendEnabled ? 5 : 10),
 
   port: Number(process.env.PORT) || 5000,
 
@@ -179,8 +181,11 @@ const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "15m",
   jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || "7d",
 
-  // Cookie Configuration for Cross-Origin Authentication
-  cookieSameSite: (process.env.COOKIE_SAMESITE || (isProd ? "none" : "lax")).toLowerCase(),
+  // Cookie Configuration (SameSite=lax on same-origin Hostinger; none for cross-origin APIs)
+  cookieSameSite: (
+    process.env.COOKIE_SAMESITE ||
+    (isProd ? (serveFrontendEnabled ? "lax" : "none") : "lax")
+  ).toLowerCase(),
   cookieSecure:
     process.env.COOKIE_SECURE !== undefined
       ? process.env.COOKIE_SECURE === "true"
@@ -319,7 +324,7 @@ const env = {
     const raw = (process.env.GOOGLE_REDIRECT_URI || "").trim();
     if (raw) return raw;
     return this.isProduction
-      ? "https://ashivam-tech.onrender.com/api/v1/google/oauth/callback"
+      ? `${resolvedClientUrl}/api/v1/google/oauth/callback`
       : "http://localhost:5000/api/v1/google/oauth/callback";
   },
   get googleOAuthScopes() {

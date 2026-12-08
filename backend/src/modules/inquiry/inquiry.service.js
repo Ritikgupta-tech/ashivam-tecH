@@ -89,7 +89,7 @@ export const createInquiry = async (data) => {
               to: data.email,
               replyTo: getCompanyNotificationEmail(),
               subject: `Inquiry Received - Ashivam Technologies [${refNum}]`,
-              text: `Hello ${data.name},\n\nThank you for reaching out to Ashivam Technologies. We have received your inquiry regarding "${data.subject || "General Inquiry"}".\n\nReference: ${refNum}\n\nOur team is reviewing your message and will respond shortly.\n\nBest regards,\nAshivam Technologies Team\n${env.clientUrl || "https://ashivam-tec-h.vercel.app"}`,
+              text: `Hello ${data.name},\n\nThank you for reaching out to Ashivam Technologies. We have received your inquiry regarding "${data.subject || "General Inquiry"}".\n\nReference: ${refNum}\n\nOur team is reviewing your message and will respond shortly.\n\nBest regards,\nAshivam Technologies Team\n${env.clientUrl || "https://ashivam.com"}`,
               html: inquiryConfirmationTemplate({
                 name: data.name,
                 subject: data.subject,

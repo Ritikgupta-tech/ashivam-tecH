@@ -453,3 +453,9 @@ export function Modal({
     </div>
   );
 }
+
+/**
+ * Extracts normalized total and totalPages from any backend paginated payload
+ * (supports `{ pagination: { total, totalPages | pages } }` and legacy flat payloads).
+ */
+export { extractPagination } from '../../utils/pagination';

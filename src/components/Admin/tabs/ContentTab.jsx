@@ -7,7 +7,7 @@ import {
   unpublishContentBlock,
   deleteContentBlock,
 } from '../../../api';
-import { Panel, DataTable, FilterBar, PaginationBar, StatusBadge, EmptyState } from '../AdminUI';
+import { Panel, DataTable, FilterBar, PaginationBar, StatusBadge, EmptyState, extractPagination } from '../AdminUI';
 import { useAdminFeedback } from '../AdminFeedback';
 import {
   PencilSquareIcon,
@@ -54,11 +54,8 @@ export default function ContentTab() {
 
       const res = await getContentBlocks(params);
       const items = res?.data?.items || res?.data?.content || res?.data || [];
-      const total = res?.data?.total ?? items.length;
-      const totalPages = res?.data?.totalPages ?? Math.max(1, Math.ceil(total / limit));
-
       setContentList(items);
-      setPagination({ total, totalPages });
+      setPagination(extractPagination(res?.data, items.length, limit));
     } catch (err) {
       setError(err.message || 'Failed to load CMS content');
     } finally {

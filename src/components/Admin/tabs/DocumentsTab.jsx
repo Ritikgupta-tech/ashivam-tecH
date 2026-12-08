@@ -8,7 +8,7 @@ import {
   downloadHrDocument,
   exportHrDocumentsCsv,
 } from '../../../api';
-import { Panel, DataTable, FilterBar, PaginationBar, StatusBadge, EmptyState } from '../AdminUI';
+import { Panel, DataTable, FilterBar, PaginationBar, StatusBadge, EmptyState, extractPagination } from '../AdminUI';
 import { useAdminFeedback } from '../AdminFeedback';
 import {
   DocumentTextIcon,
@@ -20,9 +20,14 @@ import {
 } from '../../icons';
 
 const DOC_STATUS_TONE_MAP = {
+  Verified: 'green',
+  Pending: 'amber',
+  Rejected: 'red',
+  Expired: 'slate',
   verified: 'green',
   pending: 'amber',
   rejected: 'red',
+  expired: 'slate',
   archived: 'slate',
 };
 
@@ -46,6 +51,11 @@ export default function DocumentsTab() {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [uploadSubmitting, setUploadSubmitting] = useState(false);
   const [uploadError, setUploadError] = useState('');
+
+  // Rejection reason modal state (required by backend validateStatusUpdate when status === 'Rejected')
+  const [rejectModalDocId, setRejectModalDocId] = useState(null);
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [rejectSubmitting, setRejectSubmitting] = useState(false);
 
   const [docForm, setDocForm] = useState({
     employee: '',
@@ -74,9 +84,11 @@ export default function DocumentsTab() {
         docsRes.status === 'fulfilled'
           ? docsRes.value?.data?.items || docsRes.value?.data || []
           : [];
-      const total = docsRes.value?.data?.total ?? docItems.length;
-      const totalPages =
-        docsRes.value?.data?.totalPages ?? Math.max(1, Math.ceil(total / limit));
+      const { total, totalPages } = extractPagination(
+        docsRes.status === 'fulfilled' ? docsRes.value?.data : null,
+        docItems.length,
+        limit
+      );
 
       const empItems =
         empsRes.status === 'fulfilled'
@@ -147,7 +159,7 @@ export default function DocumentsTab() {
     if (docForm.expiryDate) {
       formData.append('expiryDate', docForm.expiryDate);
     }
-    formData.append('file', selectedFile);
+    formData.append('document', selectedFile);
 
     setUploadSubmitting(true);
     try {
@@ -175,15 +187,45 @@ export default function DocumentsTab() {
     }
   };
 
-  const handleStatusChange = async (docId, newStatus) => {
+  const applyStatusUpdate = async (docId, newStatus, reason = '') => {
     try {
-      await updateHrDocumentStatus(docId, { status: newStatus });
+      const payload = { status: newStatus };
+      if (newStatus === 'Rejected') {
+        payload.rejectionReason = reason;
+      }
+      await updateHrDocumentStatus(docId, payload);
       toast.success(`Document marked as ${newStatus}.`);
       setDocuments((prev) =>
         prev.map((d) => (d._id === docId ? { ...d, status: newStatus } : d))
       );
+      return true;
     } catch (err) {
       toast.error(err.message || 'Failed to update document status');
+      return false;
+    }
+  };
+
+  const handleStatusChange = async (docId, newStatus) => {
+    if (newStatus === 'Rejected') {
+      setRejectionReason('');
+      setRejectModalDocId(docId);
+      return;
+    }
+    await applyStatusUpdate(docId, newStatus);
+  };
+
+  const handleRejectSubmit = async (e) => {
+    e.preventDefault();
+    if (!rejectionReason.trim()) {
+      toast.error('Please enter a brief rejection reason.');
+      return;
+    }
+    setRejectSubmitting(true);
+    const ok = await applyStatusUpdate(rejectModalDocId, 'Rejected', rejectionReason.trim());
+    setRejectSubmitting(false);
+    if (ok) {
+      setRejectModalDocId(null);
+      setRejectionReason('');
     }
   };
 
@@ -355,7 +397,7 @@ export default function DocumentsTab() {
                 </td>
                 <td>
                   <StatusBadge
-                    label={doc.status || 'pending'}
+                    label={doc.status || 'Pending'}
                     tone={DOC_STATUS_TONE_MAP[doc.status] || 'slate'}
                   />
                 </td>
@@ -376,13 +418,13 @@ export default function DocumentsTab() {
 
                     <select
                       className="admin-table-select"
-                      value={doc.status || 'pending'}
+                      value={doc.status ? `${doc.status.charAt(0).toUpperCase()}${doc.status.slice(1)}` : 'Pending'}
                       onChange={(e) => handleStatusChange(doc._id, e.target.value)}
                     >
-                      <option value="pending">Pending</option>
-                      <option value="verified">Verified</option>
-                      <option value="rejected">Rejected</option>
-                      <option value="archived">Archived</option>
+                      <option value="Pending">Pending</option>
+                      <option value="Verified">Verified</option>
+                      <option value="Rejected">Rejected</option>
+                      <option value="Expired">Expired</option>
                     </select>
 
                     <button
@@ -565,6 +607,74 @@ export default function DocumentsTab() {
                   disabled={uploadSubmitting}
                 >
                   {uploadSubmitting ? 'Uploading...' : 'Upload Document'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* REJECTION REASON MODAL */}
+      {rejectModalDocId && (
+        <div className="admin-modal-overlay" onClick={() => setRejectModalDocId(null)}>
+          <div
+            className="admin-modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reject-doc-modal-title"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: '480px' }}
+          >
+            <div className="admin-modal-header">
+              <div>
+                <h3 id="reject-doc-modal-title" className="admin-modal-title">
+                  Reject HR Document
+                </h3>
+                <p className="admin-modal-subtitle">
+                  Provide the reason for rejecting this verification submission
+                </p>
+              </div>
+              <button
+                type="button"
+                className="admin-modal-close"
+                onClick={() => setRejectModalDocId(null)}
+                aria-label="Close rejection dialog"
+              >
+                <XMarkIcon size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleRejectSubmit} className="admin-modal-form">
+              <div className="admin-modal-body">
+                <div className="admin-form-group">
+                  <label className="admin-form-label" htmlFor="doc-reject-reason-input">
+                    Rejection Reason *
+                  </label>
+                  <textarea
+                    id="doc-reject-reason-input"
+                    className="admin-textarea"
+                    rows={3}
+                    maxLength={500}
+                    required
+                    value={rejectionReason}
+                    onChange={(e) => setRejectionReason(e.target.value)}
+                    placeholder="e.g. Document scan is illegible or missing authorized signature..."
+                  />
+                </div>
+              </div>
+              <div className="admin-modal-footer">
+                <button
+                  type="button"
+                  className="admin-btn admin-btn--secondary"
+                  onClick={() => setRejectModalDocId(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="admin-btn admin-btn--danger"
+                  disabled={rejectSubmitting}
+                >
+                  {rejectSubmitting ? 'Saving...' : 'Confirm Rejection'}
                 </button>
               </div>
             </form>

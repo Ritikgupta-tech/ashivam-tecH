@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import fs from "fs/promises";
 import path from "path";
 
@@ -37,6 +38,12 @@ const sanitizeFileName = (name) => {
 };
 
 const getEmployee = async (employeeId) => {
+  if (!mongoose.Types.ObjectId.isValid(employeeId)) {
+    const error = new Error("Invalid employee ID");
+    error.statusCode = 400;
+    throw error;
+  }
+
   const employee = await Employee.findOne({
     _id: employeeId,
     isDeleted: { $ne: true },
@@ -308,8 +315,9 @@ export const updateDocumentStatus = async ({
   } else if (status === "Rejected") {
     document.verifiedAt = null;
     document.verifiedBy = null;
-    document.rejectionReason =
-      rejectionReason.trim();
+    document.rejectionReason = rejectionReason
+      ? String(rejectionReason).trim()
+      : null;
   } else {
     document.verifiedAt = null;
     document.verifiedBy = null;

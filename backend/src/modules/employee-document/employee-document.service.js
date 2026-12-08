@@ -6,9 +6,11 @@ import Employee from "../employee/employee.model.js";
 
 import {
   validateCreateDocument,
+  validateUpload,
   validateObjectId,
 } from "./employee-document.validator.js";
 import { escapeRegex } from "../../utils/query.js";
+import { validateFileSignature } from "../../services/storage.service.js";
 
 const UPLOAD_DIRECTORY = path.resolve(
   process.cwd(),
@@ -61,8 +63,13 @@ export const createEmployeeDocument = async ({
 
   const employee = await getEmployee(employeeId);
 
-  if (!file) {
-    const error = new Error("Document file is required");
+  validateUpload(file);
+
+  const ext = path.extname(file.originalname || "").toLowerCase();
+  if (Buffer.isBuffer(file.buffer) && !validateFileSignature(file.buffer, file.mimetype, ext)) {
+    const error = new Error(
+      "File content signature does not match allowed document formats"
+    );
     error.statusCode = 400;
     throw error;
   }

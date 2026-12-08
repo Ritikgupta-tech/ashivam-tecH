@@ -21,6 +21,7 @@ import {
 import { toCsv } from "../../utils/csv.js";
 import { escapeRegex } from "../../utils/query.js";
 import { isValidObjectId } from "../../utils/validation.js";
+import { scrubSensitivePatterns } from "../../middlewares/error.middleware.js";
 import env from "../../config/env.js";
 
 const ALLOWED_MEETING_STATUSES = ["SCHEDULED", "IN_PROGRESS", "COMPLETED", "CANCELLED"];
@@ -1213,7 +1214,7 @@ export const getGoogleOAuthAuthorizeUrl = (req, res, next) => {
 };
 
 export const handleGoogleOAuthCallback = async (req, res, next) => {
-  const clientUrl = env.clientUrl || "https://ashivam-tec-h.vercel.app";
+  const clientUrl = env.clientUrl || "https://ashivam.com";
   const acceptsHtml = req.headers.accept?.includes("text/html");
 
   try {
@@ -1387,11 +1388,11 @@ export const handlePubSubWebhook = async (req, res, next) => {
       requestId: req.id,
     });
   } catch (error) {
-    console.error("[PubSub Error]:", error);
+    console.error("[PubSub Error]:", scrubSensitivePatterns(error.message));
     // Return 200 with error log so Pub/Sub does not spam endless retries on poison messages
     return res.status(200).json({
       success: false,
-      error: error.message,
+      error: scrubSensitivePatterns(error.message || "Pub/Sub message processing error"),
       requestId: req.id,
     });
   }

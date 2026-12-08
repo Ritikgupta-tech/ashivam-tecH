@@ -17,7 +17,7 @@ export default function ContactPage() {
       title: 'Start a Project Conversation | Ashivam Technologies',
       description:
         'Discuss custom software engineering, web platforms, ERP systems, mobile apps, or AI workflows directly with the Ashivam Technologies engineering team.',
-      canonical: 'https://ashivam-tec-h.vercel.app/contact',
+      canonical: 'https://ashivam.com/contact',
     });
   }, []);
 

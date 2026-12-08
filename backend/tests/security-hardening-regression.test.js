@@ -295,3 +295,66 @@ test("Career & Inquiry Integrity: Missing job returns 404 without fallback, and 
   const saved = await Inquiry.findOne({ email: botEmail });
   assert.equal(saved, null, "Honeypot submission must not persist to database");
 });
+
+test("Notification Routing & Upload Signature Regression: DELETE /notifications/read works and spoofed uploads are rejected", async (t) => {
+  if (!dbConnected) {
+    t.skip("Database not connected");
+    return;
+  }
+
+  // 1. DELETE /api/v1/notifications/read reaches removeReadNotifications (not shadowed by /:id)
+  const delReadRes = await request(app)
+    .delete("/api/v1/notifications/read")
+    .set("Authorization", `Bearer ${adminToken}`);
+  assert.equal(delReadRes.status, 200);
+  assert.equal(delReadRes.body.success, true);
+
+  // 2. Spoofed .html upload declaring image/png MIME is rejected by Media service
+  const spoofMediaRes = await request(app)
+    .post("/api/v1/media")
+    .set("Authorization", `Bearer ${adminToken}`)
+    .attach("file", Buffer.from("<script>alert(1)</script>"), {
+      filename: "payload.html",
+      contentType: "image/png",
+    });
+  assert.equal(spoofMediaRes.status, 400);
+  assert.equal(spoofMediaRes.body.success, false);
+
+  // 3. Forged executable payload declaring .png is rejected by magic bytes check
+  const fakePngRes = await request(app)
+    .post("/api/v1/media")
+    .set("Authorization", `Bearer ${adminToken}`)
+    .attach("file", Buffer.from("MZ\x90\x00not-a-png"), {
+      filename: "fake.png",
+      contentType: "image/png",
+    });
+  assert.equal(fakePngRes.status, 400);
+  assert.equal(fakePngRes.body.success, false);
+
+  // 4. Forged employee document upload is rejected by upload validator & magic bytes
+  const fakeEmpDocRes = await request(app)
+    .post(`/api/v1/employee-documents/${unassignedEmployeeId}`)
+    .set("Authorization", `Bearer ${adminToken}`)
+    .field("documentType", "nda")
+    .field("title", "Forged Script Upload")
+    .attach("document", Buffer.from("<script>evil()</script>"), {
+      filename: "contract.pdf",
+      contentType: "application/pdf",
+    });
+  assert.equal(fakeEmpDocRes.status, 400);
+  assert.equal(fakeEmpDocRes.body.success, false);
+
+  // 5. HR document creation rejects missing title or invalid employee ID via wired validator
+  const invalidHrDocRes = await request(app)
+    .post("/api/v1/hr-documents")
+    .set("Authorization", `Bearer ${adminToken}`)
+    .field("employee", "invalid-id")
+    .field("documentType", "NDA")
+    .field("title", "NDA Agreement")
+    .attach("document", VALID_PDF_BUFFER, {
+      filename: "nda.pdf",
+      contentType: "application/pdf",
+    });
+  assert.equal(invalidHrDocRes.status, 400);
+  assert.equal(invalidHrDocRes.body.success, false);
+});

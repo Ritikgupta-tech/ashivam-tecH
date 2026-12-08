@@ -25,9 +25,9 @@ test('index.html contains canonical URL, OpenGraph, Twitter card, and valid JSON
   assert.ok(html.includes('"name": "Ashivam Technologies"'), 'Schema must declare Ashivam Technologies');
 });
 
-test('robots.txt disallows crawlers from indexing private employee and admin routes', () => {
-  const robotsPath = path.resolve(process.cwd(), 'robots.txt');
-  assert.ok(fs.existsSync(robotsPath), 'robots.txt must exist');
+test('public/robots.txt disallows crawlers from indexing private employee and admin routes', () => {
+  const robotsPath = path.resolve(process.cwd(), 'public/robots.txt');
+  assert.ok(fs.existsSync(robotsPath), 'public/robots.txt must exist');
   const content = fs.readFileSync(robotsPath, 'utf8');
 
   assert.ok(content.includes('Disallow: /admin'), 'robots.txt must disallow /admin');
@@ -36,13 +36,13 @@ test('robots.txt disallows crawlers from indexing private employee and admin rou
   assert.ok(content.includes('Sitemap:'), 'robots.txt must specify sitemap URL');
 });
 
-test('sitemap.xml includes all core public multi-page routes', () => {
-  const sitemapPath = path.resolve(process.cwd(), 'sitemap.xml');
-  assert.ok(fs.existsSync(sitemapPath), 'sitemap.xml must exist');
+test('public/sitemap.xml includes all core public multi-page routes', () => {
+  const sitemapPath = path.resolve(process.cwd(), 'public/sitemap.xml');
+  assert.ok(fs.existsSync(sitemapPath), 'public/sitemap.xml must exist');
   const content = fs.readFileSync(sitemapPath, 'utf8');
 
-  assert.ok(content.includes('<loc>https://ashivam-tec-h.vercel.app/</loc>'), 'Sitemap must include root');
-  assert.ok(content.includes('<loc>https://ashivam-tec-h.vercel.app/industries</loc>'), 'Sitemap must include /industries');
-  assert.ok(content.includes('<loc>https://ashivam-tec-h.vercel.app/solutions</loc>'), 'Sitemap must include /solutions');
-  assert.ok(content.includes('<loc>https://ashivam-tec-h.vercel.app/careers</loc>'), 'Sitemap must include /careers');
+  assert.ok(content.includes('<loc>https://ashivam.com/</loc>'), 'Sitemap must include root');
+  assert.ok(content.includes('<loc>https://ashivam.com/industries</loc>'), 'Sitemap must include /industries');
+  assert.ok(content.includes('<loc>https://ashivam.com/solutions</loc>'), 'Sitemap must include /solutions');
+  assert.ok(content.includes('<loc>https://ashivam.com/careers</loc>'), 'Sitemap must include /careers');
 });

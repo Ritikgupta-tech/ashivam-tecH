@@ -1,0 +1,278 @@
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import express from "express";
+import request from "supertest";
+import mongoose from "mongoose";
+
+import env from "../src/config/env.js";
+import { connectDatabase } from "../src/db/database.js";
+import OutboxJob from "../src/models/outbox.model.js";
+import { mountFrontendStatic } from "../src/app.js";
+import { notFoundHandler } from "../src/middlewares/error.middleware.js";
+import { resetTransporter, setTransporter } from "../src/modules/notification/email.service.js";
+import {
+  enqueueOutboxEmail,
+  runOutboxCronBatch,
+  startOutboxWorker,
+} from "../src/modules/notification/outbox.service.js";
+
+const TEST_PREFIX = `hostinger_cron_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+const tempDistDir = fs.mkdtempSync(path.join(os.tmpdir(), "ashivam-hostinger-spa-"));
+let dispatchedMessages = [];
+
+before(async () => {
+  await connectDatabase();
+
+  fs.mkdirSync(path.join(tempDistDir, "assets"), { recursive: true });
+  fs.writeFileSync(path.join(tempDistDir, "index.html"), "<!doctype html><html><body>Ashivam SPA Root</body></html>");
+  fs.writeFileSync(path.join(tempDistDir, "assets", "app.js"), "console.log('ashivam');");
+  fs.writeFileSync(path.join(tempDistDir, ".env"), "SECRET=never_expose");
+});
+
+after(async () => {
+  resetTransporter();
+  await OutboxJob.deleteMany({ dedupKey: { $regex: `^${TEST_PREFIX}` } });
+  fs.rmSync(tempDistDir, { recursive: true, force: true });
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.connection.close();
+  }
+});
+
+test("Hostinger Cron Outbox: enqueue with autoProcess=false persists pending job without blocking and batch cron drains idempotently", async () => {
+  dispatchedMessages = [];
+  setTransporter({
+    sendMail: async (opts) => {
+      dispatchedMessages.push(opts.subject);
+      return { messageId: `<cron-ok-${Date.now()}@ashivam.test>`, accepted: [opts.to] };
+    },
+    verify: async () => true,
+  });
+
+  const job = await enqueueOutboxEmail({
+    dedupKey: `${TEST_PREFIX}_single`,
+    autoProcess: false,
+    payload: {
+      to: "candidate@example.com",
+      subject: `${TEST_PREFIX} Interview Confirmed`,
+      text: "Hello",
+    },
+  });
+
+  assert.equal(job.status, "pending");
+  assert.equal(dispatchedMessages.length, 0, "Enqueue in cron mode must not dispatch inline");
+
+  const summary = await runOutboxCronBatch({ batchSize: 10, maxJobsPerRun: 25, maxDurationMs: 15000 });
+  assert.ok(summary.sent >= 1);
+
+  const updated = await OutboxJob.findById(job._id).lean();
+  assert.equal(updated.status, "sent");
+  assert.ok(updated.processedAt);
+
+  // Re-running cron immediately must not resend completed job
+  const countBeforeSecondRun = dispatchedMessages.filter((s) => s.includes(`${TEST_PREFIX} Interview Confirmed`)).length;
+  assert.equal(countBeforeSecondRun, 1);
+
+  await runOutboxCronBatch({ batchSize: 10, maxJobsPerRun: 25 });
+  const countAfterSecondRun = dispatchedMessages.filter((s) => s.includes(`${TEST_PREFIX} Interview Confirmed`)).length;
+  assert.equal(countAfterSecondRun, 1, "Idempotent second cron run must never duplicate completed email");
+});
+
+test("Hostinger Cron Outbox: concurrent cron invocations process each job at most once via atomic lease", async () => {
+  const sentSubjects = [];
+  setTransporter({
+    sendMail: async (opts) => {
+      await new Promise((r) => setTimeout(r, 15));
+      sentSubjects.push(opts.subject);
+      return { messageId: `<concurrent-${Date.now()}@ashivam.test>`, accepted: [opts.to] };
+    },
+    verify: async () => true,
+  });
+
+  const jobs = await Promise.all(
+    [1, 2, 3].map((i) =>
+      enqueueOutboxEmail({
+        dedupKey: `${TEST_PREFIX}_conc_${i}`,
+        autoProcess: false,
+        payload: {
+          to: `emp${i}@example.com`,
+          subject: `${TEST_PREFIX}_CONC_${i}`,
+          text: `Msg ${i}`,
+        },
+      })
+    )
+  );
+
+  // Launch 3 overlapping cron processors simultaneously
+  await Promise.all([
+    runOutboxCronBatch({ batchSize: 5, maxJobsPerRun: 20 }),
+    runOutboxCronBatch({ batchSize: 5, maxJobsPerRun: 20 }),
+    runOutboxCronBatch({ batchSize: 5, maxJobsPerRun: 20 }),
+  ]);
+
+  for (const i of [1, 2, 3]) {
+    const count = sentSubjects.filter((s) => s === `${TEST_PREFIX}_CONC_${i}`).length;
+    assert.equal(count, 1, `Concurrent cron runs must deliver ${TEST_PREFIX}_CONC_${i} strictly once`);
+  }
+
+  for (const j of jobs) {
+    const doc = await OutboxJob.findById(j._id).lean();
+    assert.equal(doc.status, "sent");
+  }
+});
+
+test("Hostinger Cron Outbox: recovers crashed worker jobs with expired lease and enforces maxAttempts dead-letter limit", async () => {
+  setTransporter({
+    sendMail: async (opts) => ({
+      messageId: `<recovered-${Date.now()}@ashivam.test>`,
+      accepted: [opts.to],
+    }),
+    verify: async () => true,
+  });
+
+  const crashedJob = await OutboxJob.create({
+    eventType: "EMAIL_DISPATCH",
+    dedupKey: `${TEST_PREFIX}_crashed`,
+    status: "processing",
+    attempts: 1,
+    maxAttempts: 3,
+    fencingToken: 1,
+    lockedBy: "dead_worker_999",
+    leaseExpiresAt: new Date(Date.now() - 60_000),
+    nextAttemptAt: new Date(Date.now() - 60_000),
+    payload: {
+      to: "retry@example.com",
+      subject: `${TEST_PREFIX} Crashed Recovery`,
+      text: "Recovered",
+    },
+  });
+
+  await runOutboxCronBatch({ batchSize: 10, maxJobsPerRun: 10 });
+  const recovered = await OutboxJob.findById(crashedJob._id).lean();
+  assert.equal(recovered.status, "sent", "Expired processing lease must be reclaimed and completed");
+  assert.equal(recovered.attempts, 2);
+
+  // Now simulate permanent transport failure exhausting maxAttempts
+  setTransporter({
+    sendMail: async () => {
+      throw new Error("Simulated permanent SMTP 550 error");
+    },
+    verify: async () => false,
+  });
+
+  const failingJob = await OutboxJob.create({
+    eventType: "EMAIL_DISPATCH",
+    dedupKey: `${TEST_PREFIX}_deadletter`,
+    status: "failed",
+    attempts: 2,
+    maxAttempts: 3,
+    nextAttemptAt: new Date(Date.now() - 10_000),
+    payload: {
+      to: "bad@example.com",
+      subject: `${TEST_PREFIX} Dead Letter`,
+      text: "Fail",
+    },
+  });
+
+  const summary = await runOutboxCronBatch({ batchSize: 10, maxJobsPerRun: 10 });
+  assert.ok(summary.deadLettered >= 1);
+
+  const finalized = await OutboxJob.findById(failingJob._id).lean();
+  assert.equal(finalized.status, "dead_letter");
+  assert.equal(finalized.attempts, 3);
+  assert.ok(finalized.lastError.includes("550"));
+});
+
+test("Hostinger Cron Outbox: bounds execution per invocation via maxJobsPerRun", async () => {
+  setTransporter({
+    sendMail: async (opts) => ({
+      messageId: `<bound-${Date.now()}@ashivam.test>`,
+      accepted: [opts.to],
+    }),
+    verify: async () => true,
+  });
+
+  await Promise.all(
+    [1, 2, 3, 4].map((i) =>
+      enqueueOutboxEmail({
+        dedupKey: `${TEST_PREFIX}_bound_${i}`,
+        autoProcess: false,
+        payload: {
+          to: `bound${i}@example.com`,
+          subject: `${TEST_PREFIX}_BOUND_${i}`,
+          text: `Bounded ${i}`,
+        },
+      })
+    )
+  );
+
+  const summary = await runOutboxCronBatch({ batchSize: 2, maxJobsPerRun: 2, maxDurationMs: 15000 });
+  assert.equal(summary.claimed, 2, "Cron execution must stop cleanly once maxJobsPerRun limit is reached");
+
+  // Drain remaining 2 jobs cleanly
+  const summary2 = await runOutboxCronBatch({ batchSize: 5, maxJobsPerRun: 10, maxDurationMs: 15000 });
+  assert.equal(summary2.claimed, 2);
+});
+
+test("Hostinger Same-Origin SPA Mounting: serves SPA routes, immutable assets, blocks dotfiles, and returns 404 on unknown /api and missing assets", async () => {
+  const hostingerApp = express();
+  hostingerApp.get("/api/v1/health", (_req, res) => res.json({ success: true, database: "connected" }));
+  hostingerApp.use("/api", notFoundHandler);
+
+  const mounted = mountFrontendStatic(hostingerApp, { distDir: tempDistDir });
+  assert.equal(mounted, true);
+  hostingerApp.use(notFoundHandler);
+
+  // 1. Root & deep SPA routes return index.html cleanly
+  for (const route of ["/", "/solutions", "/careers", "/admin/login", "/employee-login"]) {
+    const res = await request(hostingerApp).get(route);
+    assert.equal(res.status, 200, `${route} must serve SPA HTML`);
+    assert.ok(res.text.includes("Ashivam SPA Root"));
+    assert.equal(res.headers["cache-control"], "no-cache, no-store, must-revalidate");
+  }
+
+  // 2. Compiled hashed assets serve with immutable caching
+  const assetRes = await request(hostingerApp).get("/assets/app.js");
+  assert.equal(assetRes.status, 200);
+  assert.match(assetRes.headers["cache-control"] || "", /immutable/);
+
+  // 3. Unknown API route strictly returns JSON 404 (NEVER SPA HTML)
+  const api404 = await request(hostingerApp).get("/api/v1/nonexistent-endpoint");
+  assert.equal(api404.status, 404);
+  assert.equal(api404.body.success, false);
+  assert.ok(!api404.text.includes("Ashivam SPA Root"));
+
+  // 4. Missing static asset extension returns 404 (NEVER SPA HTML)
+  const missingJs = await request(hostingerApp).get("/assets/missing-chunk.js");
+  assert.equal(missingJs.status, 404);
+  const missingPng = await request(hostingerApp).get("/missing-logo.png");
+  assert.equal(missingPng.status, 404);
+
+  // 5. Dotfiles (.env, .htaccess, .git/config) must never be served or rewrite to SPA
+  for (const sensitivePath of ["/.env", "/.htaccess", "/.git/config"]) {
+    const dotfileRes = await request(hostingerApp).get(sensitivePath);
+    assert.ok([403, 404].includes(dotfileRes.status), `${sensitivePath} must return 403/404`);
+    assert.ok(!dotfileRes.text.includes("SECRET=never_expose"));
+    assert.ok(!dotfileRes.text.includes("Ashivam SPA Root"));
+  }
+});
+
+test("Hostinger Cron CLI script exits cleanly in disabled mode and passes Node syntax check", () => {
+  const scriptPath = path.resolve(process.cwd(), "src/scripts/run-outbox-cron.js");
+  execFileSync(process.execPath, ["--check", scriptPath], { stdio: "pipe" });
+
+  const out = execFileSync(process.execPath, [scriptPath], {
+    env: { ...process.env, OUTBOX_WORKER_MODE: "disabled" },
+    encoding: "utf8",
+  });
+  assert.ok(out.includes("OUTBOX_WORKER_MODE=disabled"));
+
+  // Verify startOutboxWorker is a safe no-op when outboxWorkerMode !== 'in-process'
+  const origMode = env.outboxWorkerMode;
+  env.outboxWorkerMode = "cron";
+  startOutboxWorker(1000);
+  env.outboxWorkerMode = origMode;
+});

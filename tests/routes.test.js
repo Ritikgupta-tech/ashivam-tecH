@@ -143,3 +143,25 @@ test('Footer links navigate to legal routes and verified social channels', () =>
   assert.ok(contentJs.includes('https://github.com/AshivamTechnologies'), 'COMPANY.github must point to official AshivamTechnologies profile');
   assert.ok(contentJs.includes('https://www.linkedin.com/company/ashivam/'), 'COMPANY.linkedin must point to verified live company page');
 });
+
+// 6. Hostinger Option A .htaccess & Same-Origin Hostinger Starter App Contract Verification
+test('Hostinger .htaccess prevents API/asset SPA rewrites, src/api.js defaults same-origin, and engines require Node 22+', () => {
+  const htaccessPath = path.resolve(process.cwd(), 'infra/hostinger/.htaccess');
+  const htaccess = fs.readFileSync(htaccessPath, 'utf8');
+  assert.ok(htaccess.includes('RewriteRule ^api(/|$) - [R=404,L]'), '.htaccess must return 404 for /api/* paths rather than rewriting to SPA');
+  assert.ok(htaccess.includes('RewriteRule . /index.html [L]'), '.htaccess must provide SPA fallback for React Router');
+  assert.ok(htaccess.includes('Strict-Transport-Security'), '.htaccess must configure HSTS');
+
+  const apiJs = fs.readFileSync(path.resolve(process.cwd(), 'src/api.js'), 'utf8');
+  assert.ok(apiJs.includes("DEFAULT_SAME_ORIGIN_API_URL = '/api/v1'"), 'src/api.js must default to same-origin /api/v1');
+  assert.ok(!apiJs.includes('https://ashivam-tech.onrender.com'), 'src/api.js must not retain runtime dependence on external Render URL');
+
+  const rootPkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8'));
+  assert.equal(rootPkg.engines?.node, '>=22.0.0', 'root package.json must target Node >=22.0.0 for Hostinger Web App');
+  assert.equal(rootPkg.scripts?.start, 'node backend/src/server.js', 'root start script must boot Express server cleanly');
+  assert.equal(rootPkg.scripts?.['cron:outbox'], 'node backend/src/scripts/run-outbox-cron.js', 'root cron:outbox script must invoke standalone outbox cron');
+
+  const backendPkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'backend/package.json'), 'utf8'));
+  assert.equal(backendPkg.engines?.node, '>=22.0.0', 'backend/package.json must require Node >=22.0.0');
+  assert.equal(backendPkg.scripts?.['cron:outbox'], 'node src/scripts/run-outbox-cron.js', 'backend cron:outbox script must invoke standalone outbox cron');
+});

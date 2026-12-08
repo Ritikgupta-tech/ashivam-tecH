@@ -12,6 +12,7 @@ import {
 import {
   validateCreateNotification,
 } from "./notification.validator.js";
+import { isValidObjectId } from "../../utils/validation.js";
 
 export const listNotifications =
   async (req, res, next) => {
@@ -56,6 +57,14 @@ export const unreadCount =
 export const getOneNotification =
   async (req, res, next) => {
     try {
+      if (!isValidObjectId(req.params.id)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid notification ID",
+          requestId: req.id,
+        });
+      }
+
       const notification =
         await getNotificationById({
           notificationId:
@@ -85,6 +94,14 @@ export const getOneNotification =
 export const readNotification =
   async (req, res, next) => {
     try {
+      if (!isValidObjectId(req.params.id)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid notification ID",
+          requestId: req.id,
+        });
+      }
+
       const notification =
         await markAsRead({
           notificationId:
@@ -135,6 +152,14 @@ export const readAllNotifications =
 export const removeNotification =
   async (req, res, next) => {
     try {
+      if (!isValidObjectId(req.params.id)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid notification ID",
+          requestId: req.id,
+        });
+      }
+
       const notification =
         await deleteNotification({
           notificationId:

@@ -1,3 +1,4 @@
+import env from "../../config/env.js";
 import OutboxJob from "../../models/outbox.model.js";
 import {
   sendEmail,
@@ -21,7 +22,7 @@ export const enqueueOutboxEmail = async ({
   dedupKey = null,
   maxAttempts = 5,
   session = null,
-  autoProcess = true,
+  autoProcess = undefined,
 }) => {
   try {
     const doc = {
@@ -39,9 +40,12 @@ export const enqueueOutboxEmail = async ({
     const options = session ? { session } : {};
     const [job] = await OutboxJob.create([doc], options);
 
+    const shouldAutoProcess =
+      autoProcess !== undefined ? Boolean(autoProcess) : env.outboxWorkerMode === "in-process";
+
     // If participating in an active uncommitted transaction session,
-    // do not dispatch immediately on a separate connection.
-    if (autoProcess && !session) {
+    // or running in Hostinger cron-only mode, persist cleanly and let scheduled processor drain.
+    if (shouldAutoProcess && !session) {
       processOutboxJob(job).catch((err) => {
         console.warn("[Outbox Worker] Immediate dispatch failure, will retry:", err.message);
       });
@@ -227,18 +231,113 @@ export const processPendingOutbox = async ({ batchSize = 10 } = {}) => {
 };
 
 /**
+ * Bounded one-shot batch processor for Hostinger Cron Jobs (or manual invocations).
+ * Claims due pending/failed/expired-lease jobs via atomic fencing locks, processes up to
+ * maxJobsPerRun within maxDurationMs, and returns structured execution counters.
+ */
+export const runOutboxCronBatch = async ({
+  batchSize = 20,
+  maxJobsPerRun = 50,
+  maxDurationMs = 45000,
+} = {}) => {
+  const startedAt = Date.now();
+  const safeBatchSize = Math.max(1, Math.min(Number(batchSize) || 20, 50));
+  const safeMaxJobs = Math.max(1, Number(maxJobsPerRun) || 50);
+  const safeMaxDuration = Math.max(1000, Number(maxDurationMs) || 45000);
+
+  const summary = {
+    scanned: 0,
+    claimed: 0,
+    sent: 0,
+    failed: 0,
+    deadLettered: 0,
+    fenced: 0,
+    timedOut: false,
+    durationMs: 0,
+  };
+
+  while (summary.claimed < safeMaxJobs) {
+    if (Date.now() - startedAt >= safeMaxDuration) {
+      summary.timedOut = true;
+      break;
+    }
+
+    const remaining = safeMaxJobs - summary.claimed;
+    const limit = Math.min(safeBatchSize, remaining);
+    const now = new Date();
+
+    const candidateJobs = await OutboxJob.find({
+      $or: [
+        {
+          status: { $in: ["pending", "failed"] },
+          nextAttemptAt: { $lte: now },
+        },
+        {
+          status: "processing",
+          leaseExpiresAt: { $lte: now },
+        },
+      ],
+    })
+      .sort({ nextAttemptAt: 1, createdAt: 1 })
+      .limit(limit)
+      .lean();
+
+    if (!candidateJobs || candidateJobs.length === 0) {
+      break;
+    }
+
+    summary.scanned += candidateJobs.length;
+
+    for (const job of candidateJobs) {
+      if (Date.now() - startedAt >= safeMaxDuration) {
+        summary.timedOut = true;
+        break;
+      }
+
+      const outcome = await processOutboxJob(job);
+      if (!outcome) {
+        continue; // Already claimed concurrently
+      }
+
+      summary.claimed += 1;
+      if (outcome.success) {
+        summary.sent += 1;
+      } else if (outcome.fenced) {
+        summary.fenced += 1;
+      } else {
+        const refreshed = await OutboxJob.findById(job._id).select("status").lean();
+        if (refreshed?.status === "dead_letter") {
+          summary.deadLettered += 1;
+        } else {
+          summary.failed += 1;
+        }
+      }
+    }
+
+    if (summary.timedOut || candidateJobs.length < limit) {
+      break;
+    }
+  }
+
+  summary.durationMs = Date.now() - startedAt;
+  return summary;
+};
+
+/**
  * Triggers an immediate asynchronous drain on next event-loop tick.
  */
 export const triggerOutboxProcessing = () => {
+  if (env.outboxWorkerMode !== "in-process") return;
   setImmediate(() => {
     processPendingOutbox().catch(() => {});
   });
 };
 
 /**
- * Starts the background outbox polling worker.
+ * Starts the background outbox polling worker (disabled in Hostinger cron mode).
  */
 export const startOutboxWorker = (intervalMs = 5000) => {
+  if (env.outboxWorkerMode !== "in-process") return;
   if (workerTimer) return;
 
   workerTimer = setInterval(() => {

@@ -16,6 +16,8 @@ router.get("/", (req, res) => {
     service: "ashivam-website-backend",
     environment: env.nodeEnv,
     database: databaseConnected ? "connected" : "disconnected",
+    serveFrontend: Boolean(env.serveFrontend),
+    outboxWorkerMode: env.outboxWorkerMode,
     email: exposeDiagnostics
       ? {
           provider: env.emailProvider,
