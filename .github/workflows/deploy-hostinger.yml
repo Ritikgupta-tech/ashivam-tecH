@@ -33,7 +33,29 @@ jobs:
       MONGODB_URI: mongodb://127.0.0.1:27017/ashivam_technologies_test?replicaSet=rs0&directConnection=true
       JWT_SECRET: release-gate-jwt-secret-key-at-least-32-chars
       JWT_REFRESH_SECRET: release-gate-refresh-secret-key-at-least-32-chars
+      JWT_EXPIRES_IN: 15m
+      COMPANY_NAME: Ashivam Technologies
+      COMPANY_TAGLINE: Endless Innovation. Limitless Possibilities.
+      COMPANY_WEBSITE: https://ashivam.com
+      COMPANY_EMAIL: ashivamtechnologies@gmail.com
       COMPANY_NOTIFICATION_EMAIL: ashivamtechnologies@gmail.com
+      CONTACT_TO_EMAIL: ashivamtechnologies@gmail.com
+      NOTIFICATION_RECIPIENT: ashivamtechnologies@gmail.com
+      ALERT_EMAIL: ashivamtechnologies@gmail.com
+      EMAIL_PROVIDER: smtp
+      EMAIL_FROM: Ashivam Technologies <ashivamtechnologies@gmail.com>
+      SMTP_FROM: Ashivam Technologies <ashivamtechnologies@gmail.com>
+      CLIENT_URL: https://ashivam.com
+      FRONTEND_URL: https://ashivam.com
+      ALLOWED_ORIGINS: https://ashivam.com,https://www.ashivam.com,https://ashivam-tec-h.vercel.app
+      TRUST_PROXY: '1'
+      GOOGLE_CLIENT_ID: 950533040414-testci00000000000000000000000.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: release-gate-google-client-secret-mock
+      GOOGLE_REDIRECT_URI: https://ashivam.com/api/v1/google/oauth/callback
+      GOOGLE_CLOUD_PROJECT_ID: ashivam-ci-test
+      GOOGLE_OAUTH_SCOPES: openid email profile https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/meetings.space.created https://www.googleapis.com/auth/meetings.space.readonly
+      GOOGLE_PUBSUB_TOPIC: projects/ashivam-ci-test/topics/meet-events
+      GOOGLE_PUBSUB_SUBSCRIPTION: projects/ashivam-ci-test/subscriptions/meet-events-sub
       GOOGLE_PUBSUB_SECRET: release-gate-pubsub-secret
       GOOGLE_TOKEN_ENCRYPTION_KEY: release-gate-encryption-key-32-b!
       TOKEN_ENCRYPTION_KEY: release-gate-encryption-key-32-b!
@@ -43,6 +65,7 @@ jobs:
       SMTP_SECURE: 'true'
       SMTP_USER: ashivamtechnologies@gmail.com
       SMTP_PASS: release_gate_smtp_mock
+      SMTP_PASSWORD: release_gate_smtp_mock
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -74,7 +97,7 @@ jobs:
 
       - name: Run backend test suite
         working-directory: backend
-        run: npm test
+        run: node --test --test-concurrency=1 --test-reporter=spec tests/**/*.test.js
 
       - name: Build production Hostinger release bundle
         run: |

@@ -86,10 +86,29 @@ jobs:
       MONGODB_URI: mongodb://127.0.0.1:27017/ashivam_technologies_test?replicaSet=rs0&directConnection=true
       JWT_SECRET: ashivam-ci-test-jwt-secret-key-32-chars-minimum!
       JWT_REFRESH_SECRET: ashivam-ci-test-jwt-refresh-secret-key-32-chars-minimum!
+      JWT_EXPIRES_IN: 15m
+      COMPANY_NAME: Ashivam Technologies
+      COMPANY_TAGLINE: Endless Innovation. Limitless Possibilities.
+      COMPANY_WEBSITE: https://ashivam.com
+      COMPANY_EMAIL: ashivamtechnologies@gmail.com
       COMPANY_NOTIFICATION_EMAIL: ashivamtechnologies@gmail.com
+      CONTACT_TO_EMAIL: ashivamtechnologies@gmail.com
+      NOTIFICATION_RECIPIENT: ashivamtechnologies@gmail.com
+      ALERT_EMAIL: ashivamtechnologies@gmail.com
+      EMAIL_PROVIDER: smtp
+      EMAIL_FROM: Ashivam Technologies <ashivamtechnologies@gmail.com>
+      SMTP_FROM: Ashivam Technologies <ashivamtechnologies@gmail.com>
+      CLIENT_URL: https://ashivam.com
+      FRONTEND_URL: https://ashivam.com
+      ALLOWED_ORIGINS: https://ashivam.com,https://www.ashivam.com,https://ashivam-tec-h.vercel.app
+      TRUST_PROXY: '1'
       GOOGLE_CLIENT_ID: 950533040414-testci00000000000000000000000.apps.googleusercontent.com
       GOOGLE_CLIENT_SECRET: test-ci-google-client-secret-mock-value
       GOOGLE_REDIRECT_URI: https://ashivam.com/api/v1/google/oauth/callback
+      GOOGLE_CLOUD_PROJECT_ID: ashivam-ci-test
+      GOOGLE_OAUTH_SCOPES: openid email profile https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/meetings.space.created https://www.googleapis.com/auth/meetings.space.readonly
+      GOOGLE_PUBSUB_TOPIC: projects/ashivam-ci-test/topics/meet-events
+      GOOGLE_PUBSUB_SUBSCRIPTION: projects/ashivam-ci-test/subscriptions/meet-events-sub
       GOOGLE_PUBSUB_SECRET: ci-pubsub-test-secret
       GOOGLE_TOKEN_ENCRYPTION_KEY: test-ci-encryption-key-32-chars-minimum!
       TOKEN_ENCRYPTION_KEY: test-ci-encryption-key-32-chars-minimum!
@@ -99,6 +118,7 @@ jobs:
       SMTP_SECURE: 'true'
       SMTP_USER: ashivamtechnologies@gmail.com
       SMTP_PASS: test_ci_smtp_app_password_mock
+      SMTP_PASSWORD: test_ci_smtp_app_password_mock
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -135,7 +155,7 @@ jobs:
 
       - name: Run full isolated backend test suite
         working-directory: backend
-        run: npm test
+        run: node --test --test-concurrency=1 --test-reporter=spec tests/**/*.test.js
 
   cross-browser-e2e:
     name: Cross-Browser Rendering, Image & Responsive Matrix
