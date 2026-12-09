@@ -2,10 +2,13 @@ name: Ashivam Production CI
 
 on:
   push:
-    branches: [main, 'feat/**']
+    branches: [main, 'feat/**', 'release/**']
   pull_request:
-    branches: [main]
+    branches: [main, 'release/**']
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -14,10 +17,13 @@ concurrency:
 jobs:
   frontend-and-assets:
     name: Frontend Tests, Build & Asset Integrity
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Git Diff & Whitespace Hygiene
+        run: git diff --check
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -27,6 +33,9 @@ jobs:
 
       - name: Install root dependencies
         run: npm ci
+
+      - name: Root dependency high-severity audit
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Run frontend unit, SEO & asset integrity tests
         run: npm test
@@ -43,10 +52,14 @@ jobs:
               "dist/logo-symbol.png",
               "dist/favicon.svg",
               "dist/favicon.png",
+              "dist/google4b104a4ff73f9a4c.html",
               "dist/assets/projects/tripora-reserve/hero.webp",
               "dist/assets/projects/ashi-hack-2027/hero.webp",
               "dist/assets/projects/aurelius-law/hero.webp",
-              "dist/assets/projects/enews-editorial/hero.webp"
+              "dist/assets/projects/e-news/hero.webp",
+              "dist/assets/projects/bhaktigrow-ai/hero.webp",
+              "dist/assets/projects/plated/hero.webp",
+              "dist/assets/projects/welfare-hospital/hero.webp"
             ];
             for (const f of required) {
               if (!fs.existsSync(f)) {
@@ -57,9 +70,6 @@ jobs:
             console.log("Verified", required.length, "critical production files in dist/.");
           '
 
-      - name: Root dependency high-severity audit
-        run: npm audit --omit=dev --audit-level=high
-
       - name: Upload built dist bundle
         uses: actions/upload-artifact@v4
         with:
@@ -69,23 +79,40 @@ jobs:
 
   backend-verify:
     name: Backend Syntax, Unit, Security & Integration Suite
-    runs-on: ubuntu-latest
-    services:
-      mongodb:
-        image: mongo:7.0
-        ports:
-          - 27017:27017
-        options: >-
-          --health-cmd "mongosh --eval 'db.adminCommand(\"ping\").ok' --quiet"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-        env:
-          MONGO_INITDB_DATABASE: ashivam_technologies_test
-
+    runs-on: ubuntu-24.04
+    env:
+      NODE_ENV: test
+      TEST_MONGODB_URI: mongodb://127.0.0.1:27017/ashivam_technologies_test?replicaSet=rs0&directConnection=true
+      MONGODB_URI: mongodb://127.0.0.1:27017/ashivam_technologies_test?replicaSet=rs0&directConnection=true
+      JWT_SECRET: ashivam-ci-test-jwt-secret-key-32-chars-minimum!
+      JWT_REFRESH_SECRET: ashivam-ci-test-jwt-refresh-secret-key-32-chars-minimum!
+      COMPANY_NOTIFICATION_EMAIL: ashivamtechnologies@gmail.com
+      GOOGLE_CLIENT_ID: 950533040414-testci00000000000000000000000.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: test-ci-google-client-secret-mock-value
+      GOOGLE_REDIRECT_URI: https://ashivam.com/api/v1/google/oauth/callback
+      GOOGLE_PUBSUB_SECRET: ci-pubsub-test-secret
+      GOOGLE_TOKEN_ENCRYPTION_KEY: test-ci-encryption-key-32-chars-minimum!
+      TOKEN_ENCRYPTION_KEY: test-ci-encryption-key-32-chars-minimum!
+      INTERNSHIP_SERVICE_SECRET: ci-internship-service-secret-key-32ch!
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: '465'
+      SMTP_SECURE: 'true'
+      SMTP_USER: ashivamtechnologies@gmail.com
+      SMTP_PASS: test_ci_smtp_app_password_mock
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Start MongoDB Replica Set
+        run: |
+          docker run -d --name mongodb -p 27017:27017 mongo:7.0 mongod --replSet rs0 --bind_ip_all
+          until docker exec mongodb mongosh --eval "db.adminCommand('ping')" --quiet; do
+            sleep 1
+          done
+          docker exec mongodb mongosh --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]})"
+          until docker exec mongodb mongosh --eval "rs.isMaster().ismaster" --quiet | grep -q true; do
+            sleep 1
+          done
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -100,8 +127,7 @@ jobs:
 
       - name: Verify JavaScript syntax across all backend modules
         working-directory: backend
-        run: |
-          find src -name '*.js' -print0 | xargs -0 -n1 node --check
+        run: find src -name '*.js' -print0 | xargs -0 -n1 node --check
 
       - name: Verify backend production package audit
         working-directory: backend
@@ -109,23 +135,26 @@ jobs:
 
       - name: Run full isolated backend test suite
         working-directory: backend
-        env:
-          NODE_ENV: test
-          TEST_MONGODB_URI: mongodb://127.0.0.1:27017/ashivam_technologies_ci
-          JWT_SECRET: ci-test-jwt-secret-key-at-least-32-characters-long
-          JWT_REFRESH_SECRET: ci-test-refresh-secret-key-at-least-32-characters-long
-          GOOGLE_PUBSUB_SECRET: ci-pubsub-test-secret
-          GOOGLE_TOKEN_ENCRYPTION_KEY: ci-token-encryption-key-32-bytes!
-          INTERNSHIP_SERVICE_SECRET: ci-internship-service-secret-key
-        run: npx node --test --test-concurrency=1 tests/*.test.js
+        run: npm test
 
   cross-browser-e2e:
     name: Cross-Browser Rendering, Image & Responsive Matrix
     needs: [frontend-and-assets, backend-verify]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Start MongoDB Replica Set
+        run: |
+          docker run -d --name mongodb -p 27017:27017 mongo:7.0 mongod --replSet rs0 --bind_ip_all
+          until docker exec mongodb mongosh --eval "db.adminCommand('ping')" --quiet; do
+            sleep 1
+          done
+          docker exec mongodb mongosh --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]})"
+          until docker exec mongodb mongosh --eval "rs.isMaster().ismaster" --quiet | grep -q true; do
+            sleep 1
+          done
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -151,32 +180,25 @@ jobs:
           PORT: '3100'
           SERVE_FRONTEND: 'true'
           OUTBOX_WORKER_MODE: cron
+          MONGODB_URI: mongodb://127.0.0.1:27017/ashivam_crossbrowser_test?replicaSet=rs0&directConnection=true
         run: node tests/e2e-browser-crossbrowser.mjs --ci
-
-      - name: Upload Playwright cross-browser screenshots on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: cross-browser-failure-evidence
-          path: test-results/cross-browser
-          retention-days: 5
 
   docker-build-verify:
     name: Docker Production Image Sanity Check
     needs: [frontend-and-assets, backend-verify]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
       - name: Build production backend image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./backend
-          push: false
-          tags: ashivam-backend:ci-verify
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+        run: docker build -t ashivam-backend:ci -f backend/Dockerfile backend
+
+      - name: Verify Non-Root User Execution
+        run: |
+          USER_ID=$(docker run --rm --entrypoint id ashivam-backend:ci -u)
+          if [ "$USER_ID" = "0" ]; then
+            echo "ERROR: Container is running as root (UID 0)"
+            exit 1
+          fi
+          echo "Verified non-root container UID: $USER_ID"

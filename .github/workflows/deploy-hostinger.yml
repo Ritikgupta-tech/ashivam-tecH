@@ -11,10 +11,13 @@ on:
         required: false
         default: ''
       skip_restart:
-        description: 'Set true only when manually restarting from Hostinger hPanel'
+        description: 'Set true only when manually restarting from Hostinger hPanel / Enhance'
         required: false
         type: boolean
         default: false
+
+permissions:
+  contents: read
 
 concurrency:
   group: hostinger-production-deploy
@@ -23,23 +26,37 @@ concurrency:
 jobs:
   pre-deploy-quality-gate:
     name: Release Quality & Build Gate
-    runs-on: ubuntu-latest
-    services:
-      mongodb:
-        image: mongo:7.0
-        ports:
-          - 27017:27017
-        options: >-
-          --health-cmd "mongosh --eval 'db.adminCommand(\"ping\").ok' --quiet"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-        env:
-          MONGO_INITDB_DATABASE: ashivam_release_gate
-
+    runs-on: ubuntu-24.04
+    env:
+      NODE_ENV: test
+      TEST_MONGODB_URI: mongodb://127.0.0.1:27017/ashivam_technologies_test?replicaSet=rs0&directConnection=true
+      MONGODB_URI: mongodb://127.0.0.1:27017/ashivam_technologies_test?replicaSet=rs0&directConnection=true
+      JWT_SECRET: release-gate-jwt-secret-key-at-least-32-chars
+      JWT_REFRESH_SECRET: release-gate-refresh-secret-key-at-least-32-chars
+      COMPANY_NOTIFICATION_EMAIL: ashivamtechnologies@gmail.com
+      GOOGLE_PUBSUB_SECRET: release-gate-pubsub-secret
+      GOOGLE_TOKEN_ENCRYPTION_KEY: release-gate-encryption-key-32-b!
+      TOKEN_ENCRYPTION_KEY: release-gate-encryption-key-32-b!
+      INTERNSHIP_SERVICE_SECRET: release-gate-internship-secret-key!
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: '465'
+      SMTP_SECURE: 'true'
+      SMTP_USER: ashivamtechnologies@gmail.com
+      SMTP_PASS: release_gate_smtp_mock
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Start MongoDB Replica Set
+        run: |
+          docker run -d --name mongodb -p 27017:27017 mongo:7.0 mongod --replSet rs0 --bind_ip_all
+          until docker exec mongodb mongosh --eval "db.adminCommand('ping')" --quiet; do
+            sleep 1
+          done
+          docker exec mongodb mongosh --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]})"
+          until docker exec mongodb mongosh --eval "rs.isMaster().ismaster" --quiet | grep -q true; do
+            sleep 1
+          done
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -57,22 +74,15 @@ jobs:
 
       - name: Run backend test suite
         working-directory: backend
-        env:
-          NODE_ENV: test
-          TEST_MONGODB_URI: mongodb://127.0.0.1:27017/ashivam_release_gate
-          JWT_SECRET: release-gate-jwt-secret-key-at-least-32-chars
-          JWT_REFRESH_SECRET: release-gate-refresh-secret-key-at-least-32-chars
-          GOOGLE_PUBSUB_SECRET: release-gate-pubsub-secret
-          GOOGLE_TOKEN_ENCRYPTION_KEY: release-gate-encryption-key-32-b!
-          INTERNSHIP_SERVICE_SECRET: release-gate-internship-secret
-        run: npx node --test --test-concurrency=1 tests/*.test.js
+        run: npm test
 
       - name: Build production Hostinger release bundle
         run: |
           npm run build
-          mkdir -p release-bundle/backend release-bundle/scripts
+          mkdir -p release-bundle/backend release-bundle/scripts release-bundle/infra/hostinger
           cp package.json package-lock.json release-bundle/
           cp scripts/hostinger-build.mjs release-bundle/scripts/
+          cp infra/hostinger/.htaccess release-bundle/infra/hostinger/
           cp -R dist release-bundle/dist
           cp backend/package.json backend/package-lock.json release-bundle/backend/
           rsync -a \
@@ -95,35 +105,43 @@ jobs:
     name: Atomic Release Deploy & Smoke Verify
     needs: pre-deploy-quality-gate
     runs-on: ubuntu-latest
-    environment: production
     steps:
-      - name: Download release tarball
-        uses: actions/download-artifact@v4
-        with:
-          name: hostinger-release-tarball
-          path: .
-
-      - name: Validate Hostinger deployment secrets
+      - name: Check Hostinger deployment secrets
+        id: check_secrets
         env:
           HOSTINGER_SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
           HOSTINGER_SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
           HOSTINGER_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           missing=""
           [ -z "$HOSTINGER_SSH_HOST" ] && missing="$missing HOSTINGER_SSH_HOST"
           [ -z "$HOSTINGER_SSH_USER" ] && missing="$missing HOSTINGER_SSH_USER"
           [ -z "$HOSTINGER_SSH_KEY" ] && missing="$missing HOSTINGER_SSH_KEY"
           if [ -n "$missing" ]; then
-            echo "::error::Missing required GitHub production secrets:$missing"
-            echo "Configure these under Repository Settings -> Environments -> production (or Repository Secrets) before running automated Hostinger deployment."
-            exit 1
+            if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "::error::Missing required GitHub secrets for manual deploy:$missing"
+              exit 1
+            fi
+            echo "::notice::Skipping automated Hostinger SSH deploy on push because GitHub Secrets ($missing ) are not yet configured. Release bundle passed quality gate and is attached as artifact."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Download release tarball
+        if: steps.check_secrets.outputs.ready == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: hostinger-release-tarball
+          path: .
+
       - name: Configure SSH key
+        if: steps.check_secrets.outputs.ready == 'true'
         env:
           HOSTINGER_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
           HOSTINGER_SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
-          HOSTINGER_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '65002' }}
+          HOSTINGER_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '22' }}
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
@@ -132,11 +150,13 @@ jobs:
           ssh-keyscan -p "$HOSTINGER_SSH_PORT" -H "$HOSTINGER_SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
 
       - name: Upload & activate release with shared uploads preservation and backup
+        if: steps.check_secrets.outputs.ready == 'true'
         env:
           HOSTINGER_SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
           HOSTINGER_SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
-          HOSTINGER_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '65002' }}
+          HOSTINGER_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '22' }}
           HOSTINGER_APP_DIR: ${{ secrets.HOSTINGER_APP_DIR || 'deploys/hostinger-stage' }}
+          HOSTINGER_PUBLIC_HTML: ${{ secrets.HOSTINGER_PUBLIC_HTML || 'public_html' }}
           HOSTINGER_SHARED_UPLOADS_DIR: ${{ secrets.HOSTINGER_SHARED_UPLOADS_DIR || 'deploys/shared/uploads' }}
           ROLLBACK_BACKUP: ${{ github.event.inputs.rollback_backup || '' }}
           RELEASE_SHA: ${{ github.sha }}
@@ -146,30 +166,26 @@ jobs:
             scp -i ~/.ssh/id_hostinger -P "$HOSTINGER_SSH_PORT" -o StrictHostKeyChecking=yes hostinger-release.tar.gz "$HOSTINGER_SSH_USER@$HOSTINGER_SSH_HOST:/tmp/hostinger-release-$RELEASE_SHA.tar.gz"
           fi
 
-          ssh $SSH_OPTS "$HOSTINGER_SSH_USER@$HOSTINGER_SSH_HOST" bash -s -- "$HOSTINGER_APP_DIR" "$HOSTINGER_SHARED_UPLOADS_DIR" "$RELEASE_SHA" "$ROLLBACK_BACKUP" << 'REMOTE_SCRIPT'
+          ssh $SSH_OPTS "$HOSTINGER_SSH_USER@$HOSTINGER_SSH_HOST" bash -s -- "$HOSTINGER_APP_DIR" "$HOSTINGER_SHARED_UPLOADS_DIR" "$RELEASE_SHA" "$ROLLBACK_BACKUP" "$HOSTINGER_PUBLIC_HTML" << 'REMOTE_SCRIPT'
             set -euo pipefail
             APP_DIR="$1"
             SHARED_UPLOADS="$2"
             SHA="$3"
             ROLLBACK_BACKUP="$4"
+            PUBLIC_HTML="$5"
             BASE_PARENT="$(dirname "$APP_DIR")"
             BACKUP_DIR="$BASE_PARENT/backups"
             RELEASES_DIR="$BASE_PARENT/releases"
 
-            mkdir -p "$BACKUP_DIR" "$RELEASES_DIR" "$SHARED_UPLOADS/resumes" "$SHARED_UPLOADS/employee-documents" "$SHARED_UPLOADS/hr-documents" "$SHARED_UPLOADS/media"
+            mkdir -p "$BACKUP_DIR" "$RELEASES_DIR" "$SHARED_UPLOADS/resumes" "$SHARED_UPLOADS/employee-documents" "$SHARED_UPLOADS/hr-documents" "$SHARED_UPLOADS/media" "$PUBLIC_HTML"
 
             if [ -d "$APP_DIR" ]; then
-              tar -czf "$BACKUP_DIR/pre-$SHA.tar.gz" -C "$APP_DIR" . || true
-              # Migrate any legacy in-stage uploads into persistent shared uploads directory
+              tar -czf "$BACKUP_DIR/pre-$SHA.tar.gz" --exclude=node_modules --exclude=backend/node_modules -C "$APP_DIR" . || true
               if [ -d "$APP_DIR/uploads" ] && [ ! -L "$APP_DIR/uploads" ]; then
                 cp -rn "$APP_DIR/uploads/." "$SHARED_UPLOADS/" || true
               fi
-              if [ -f "$APP_DIR/.env" ]; then
-                cp "$APP_DIR/.env" "$BASE_PARENT/.env.preserved"
-              fi
-              if [ -f "$APP_DIR/backend/.env" ]; then
-                cp "$APP_DIR/backend/.env" "$BASE_PARENT/backend.env.preserved"
-              fi
+              [ -f "$APP_DIR/.env" ] && cp "$APP_DIR/.env" "$BASE_PARENT/.env.preserved"
+              [ -f "$APP_DIR/backend/.env" ] && cp "$APP_DIR/backend/.env" "$BASE_PARENT/backend.env.preserved"
             fi
 
             if [ -n "$ROLLBACK_BACKUP" ]; then
@@ -184,63 +200,56 @@ jobs:
               mkdir -p "$STAGE_SRC"
               tar -xzf "/tmp/hostinger-release-$SHA.tar.gz" -C "$STAGE_SRC"
               rm -f "/tmp/hostinger-release-$SHA.tar.gz"
-              (cd "$STAGE_SRC/backend" && npm ci --omit=dev)
-              # Keep root express/cors resolution working if Hostinger launches root `npm start`
-              (cd "$STAGE_SRC" && npm ci --omit=dev)
             fi
 
             [ -f "$BASE_PARENT/.env.preserved" ] && cp "$BASE_PARENT/.env.preserved" "$STAGE_SRC/.env"
             [ -f "$BASE_PARENT/backend.env.preserved" ] && cp "$BASE_PARENT/backend.env.preserved" "$STAGE_SRC/backend/.env"
             ln -sfn "$(cd "$SHARED_UPLOADS" && pwd)" "$STAGE_SRC/uploads"
 
-            rm -rf "${APP_DIR}.next"
-            cp -a "$STAGE_SRC" "${APP_DIR}.next"
-            rm -rf "${APP_DIR}.prev"
-            [ -d "$APP_DIR" ] && mv "$APP_DIR" "${APP_DIR}.prev"
-            mv "${APP_DIR}.next" "$APP_DIR"
-            rm -rf "${APP_DIR}.prev"
+            mkdir -p "$APP_DIR"
+            rsync -a --delete --exclude "node_modules/" --exclude "backend/node_modules/" "$STAGE_SRC/" "$APP_DIR/"
+            (cd "$APP_DIR/backend" && npm ci --omit=dev --no-audit --no-fund)
+            rsync -a --delete --exclude ".htaccess" "$APP_DIR/dist/" "$PUBLIC_HTML/"
+            [ -f "$APP_DIR/infra/hostinger/.htaccess" ] && cp "$APP_DIR/infra/hostinger/.htaccess" "$PUBLIC_HTML/.htaccess"
 
-            # Retain latest 3 timestamped backups & releases
             ls -1t "$BACKUP_DIR"/pre-*.tar.gz 2>/dev/null | tail -n +4 | xargs -r rm -f
             ls -1dt "$RELEASES_DIR"/* 2>/dev/null | tail -n +4 | xargs -r rm -rf
           REMOTE_SCRIPT
 
-      - name: Trigger Hostinger Node.js Worker Restart (Official API / SSH fallback)
-        if: ${{ !inputs.skip_restart }}
+      - name: Reload Node.js Worker cleanly
+        if: steps.check_secrets.outputs.ready == 'true' && !inputs.skip_restart
         env:
           HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
           HOSTINGER_ACCOUNT_USERNAME: ${{ secrets.HOSTINGER_ACCOUNT_USERNAME }}
           HOSTINGER_DOMAIN: ${{ secrets.HOSTINGER_DOMAIN || 'ashivam.com' }}
           HOSTINGER_SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
           HOSTINGER_SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
-          HOSTINGER_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '65002' }}
-          HOSTINGER_RESTART_CMD: ${{ secrets.HOSTINGER_RESTART_CMD }}
+          HOSTINGER_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '22' }}
         run: |
           if [ -n "$HOSTINGER_API_TOKEN" ] && [ -n "$HOSTINGER_ACCOUNT_USERNAME" ]; then
-            echo "Calling Hostinger Node.js server restart API for $HOSTINGER_DOMAIN..."
             HTTP_CODE=$(curl -sS -o /tmp/hostinger_restart.json -w "%{http_code}" -X POST \
               -H "Authorization: Bearer $HOSTINGER_API_TOKEN" \
               -H "Accept: application/json" \
               "https://developers.hostinger.com/api/hosting/v1/accounts/${HOSTINGER_ACCOUNT_USERNAME}/websites/${HOSTINGER_DOMAIN}/nodejs/server/restart")
             echo "Hostinger API restart status: $HTTP_CODE"
             [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ] || { cat /tmp/hostinger_restart.json; exit 1; }
-          elif [ -n "$HOSTINGER_RESTART_CMD" ]; then
-            ssh -i ~/.ssh/id_hostinger -p "$HOSTINGER_SSH_PORT" -o StrictHostKeyChecking=yes \
-              "$HOSTINGER_SSH_USER@$HOSTINGER_SSH_HOST" "$HOSTINGER_RESTART_CMD"
           else
-            echo "::warning::Neither HOSTINGER_API_TOKEN + HOSTINGER_ACCOUNT_USERNAME nor HOSTINGER_RESTART_CMD is configured. Files are staged in deploys/hostinger-stage; restart Node.js Worker from Hostinger hPanel if Hostinger auto-reload did not trigger."
+            ssh -i ~/.ssh/id_hostinger -p "$HOSTINGER_SSH_PORT" -o StrictHostKeyChecking=yes \
+              "$HOSTINGER_SSH_USER@$HOSTINGER_SSH_HOST" \
+              'NODE_PID=$(pgrep -f "backend/src/server.js" | head -n 1 || true); [ -n "$NODE_PID" ] && kill -TERM "$NODE_PID" || true'
           fi
 
       - name: Post-Deploy Production Smoke Verification & Auto-Rollback on Failure
+        if: steps.check_secrets.outputs.ready == 'true'
         env:
           SITE_URL: ${{ vars.PRODUCTION_URL || 'https://ashivam.com' }}
           HOSTINGER_SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
           HOSTINGER_SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
-          HOSTINGER_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '65002' }}
+          HOSTINGER_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '22' }}
           HOSTINGER_APP_DIR: ${{ secrets.HOSTINGER_APP_DIR || 'deploys/hostinger-stage' }}
           RELEASE_SHA: ${{ github.sha }}
         run: |
-          sleep 12
+          sleep 10
           smoke_ok=1
           for path in "/api/v1/health" "/" "/logo-symbol.png" "/favicon.svg" "/assets/projects/tripora-reserve/hero.webp"; do
             code=$(curl -sS -o /dev/null -w "%{http_code}" "${SITE_URL}${path}")
