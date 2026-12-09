@@ -9,7 +9,7 @@
 
 ## 1. Automated Application Release Backups
 
-Every automated release via [deploy-hostinger.yml](file:///.github/workflows/deploy-hostinger.yml) performs:
+Every automated release via [deploy-hostinger.yml](.github/workflows/deploy-hostinger.yml) performs:
 1. Pre-swap tar archive of the active `deploys/hostinger-stage` into `deploys/backups/pre-<git-sha>.tar.gz` (latest 3 retained).
 2. Preservation of active `.env` and `backend/.env` files outside the stage directory prior to release swap.
 3. Symlinking/mounting of persistent `deploys/shared/uploads` outside ephemeral release directories so resumes, employee documents, HR compliance PDFs, and media uploads are never overwritten during deployments.
@@ -36,7 +36,7 @@ Because Hostinger Node.js Worker currently operates with `STORAGE_PROVIDER=local
 
 | Failure Scenario | Recovery Procedure | Target RTO |
 | :--- | :--- | :--- |
-| Bad code deploy / broken frontend bundle | Run `workflow_dispatch` on [deploy-hostinger.yml](file:///.github/workflows/deploy-hostinger.yml) with `rollback_backup=pre-<sha>.tar.gz` (or extract latest `deploys/backups/pre-*.tar.gz` over `deploys/hostinger-stage` and restart Worker). | < 5 min |
+| Bad code deploy / broken frontend bundle | Run `workflow_dispatch` on [deploy-hostinger.yml](.github/workflows/deploy-hostinger.yml) with `rollback_backup=pre-<sha>.tar.gz` (or extract latest `deploys/backups/pre-*.tar.gz` over `deploys/hostinger-stage` and restart Worker). | < 5 min |
 | Worker crash / unresponsive port 3000 | Trigger Hostinger Developer API `/nodejs/server/restart` or restart via Hostinger hPanel. | < 2 min |
 | Missing/stale environment variable | Restore `.env` from private backup (`chmod 600`), restart Worker & Cron environment. | < 5 min |
 | Accidental database corruption | Restore latest MongoDB Atlas snapshot into recovery cluster / verify connection string & restart Worker. | 15–30 min |

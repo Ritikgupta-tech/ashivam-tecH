@@ -11,8 +11,8 @@
 
 | Workflow File | Trigger | Status | Purpose |
 | :--- | :--- | :--- | :--- |
-| [ci.yml](file:///.github/workflows/ci.yml) | `push` (`main`, `feat/**`), `pull_request` (`main`), `workflow_dispatch` | `IMPLEMENTED` | Runs frontend tests (`122/122`), Vite build + `dist/` artifact verification, root & backend `npm audit`, full backend suite (`backend/tests`), Playwright Chromium/Firefox/WebKit cross-browser & responsive check, and Docker image build verification. |
-| [deploy-hostinger.yml](file:///.github/workflows/deploy-hostinger.yml) | `push` (`main`), `workflow_dispatch` | `IMPLEMENTED` (awaiting GitHub secrets) | Runs pre-deploy quality gate (`npm test`, `npm --prefix backend test`, `npm run build`), builds clean tarball (`dist/`, `backend/src`, lockfiles — excluding `.env*`, tests, uploads), deploys to Hostinger via SSH with pre-deploy backup & shared `uploads/` preservation, attempts Hostinger Node.js restart, and runs `/api/v1/health` + asset smoke checks with automatic rollback on failure. |
+| [ci.yml](.github/workflows/ci.yml) | `push` (`main`, `feat/**`), `pull_request` (`main`), `workflow_dispatch` | `IMPLEMENTED` | Runs frontend tests (`122/122`), Vite build + `dist/` artifact verification, root & backend `npm audit`, full backend suite (`backend/tests`), Playwright Chromium/Firefox/WebKit cross-browser & responsive check, and Docker image build verification. |
+| [deploy-hostinger.yml](.github/workflows/deploy-hostinger.yml) | `push` (`main`), `workflow_dispatch` | `IMPLEMENTED` (awaiting GitHub secrets) | Runs pre-deploy quality gate (`npm test`, `npm --prefix backend test`, `npm run build`), builds clean tarball (`dist/`, `backend/src`, lockfiles — excluding `.env*`, tests, uploads), deploys to Hostinger via SSH with pre-deploy backup & shared `uploads/` preservation, attempts Hostinger Node.js restart, and runs `/api/v1/health` + asset smoke checks with automatic rollback on failure. |
 
 ---
 
@@ -21,7 +21,7 @@
 On Hostinger, release replacement previously risked wiping local uploads under `deploys/hostinger-stage/uploads`.
 
 1. **Application Configurable Root (`UPLOAD_ROOT` / `STORAGE_LOCAL_ROOT`):**
-   - Configured via `env.uploadRootDir` in [env.js](file:///backend/src/config/env.js) and resolved via `getLocalUploadsRoot()` in [storage.service.js](file:///backend/src/services/storage.service.js) and `/uploads/media` static serving in [app.js](file:///backend/src/app.js).
+   - Configured via `env.uploadRootDir` in [env.js](backend/src/config/env.js) and resolved via `getLocalUploadsRoot()` in [storage.service.js](backend/src/services/storage.service.js) and `/uploads/media` static serving in [app.js](backend/src/app.js).
 2. **Remote Release Topology Used by `deploy-hostinger.yml`:**
    - Active Stage: `deploys/hostinger-stage`
    - Release Archives: `deploys/releases/<git-sha>` (latest 3 retained)
@@ -33,7 +33,7 @@ On Hostinger, release replacement previously risked wiping local uploads under `
 
 ## 3. Hostinger Worker Restart Mechanisms
 
-1. **Preferred Official API Restart:** If `HOSTINGER_API_TOKEN` and `HOSTINGER_ACCOUNT_USERNAME` secrets are configured in GitHub Actions, [deploy-hostinger.yml](file:///.github/workflows/deploy-hostinger.yml) issues:
+1. **Preferred Official API Restart:** If `HOSTINGER_API_TOKEN` and `HOSTINGER_ACCOUNT_USERNAME` secrets are configured in GitHub Actions, [deploy-hostinger.yml](.github/workflows/deploy-hostinger.yml) issues:
    - `POST https://developers.hostinger.com/api/hosting/v1/accounts/${HOSTINGER_ACCOUNT_USERNAME}/websites/${HOSTINGER_DOMAIN}/nodejs/server/restart`
 2. **Custom SSH Restart Command Fallback:** If `HOSTINGER_RESTART_CMD` is configured, executes it over SSH cleanly.
 3. **Graceful Warning Fallback:** If neither secret is supplied, files are safely staged into `deploys/hostinger-stage` and the workflow emits an explicit warning to trigger manual restart in hPanel (`Websites -> Manage -> Node.js`).

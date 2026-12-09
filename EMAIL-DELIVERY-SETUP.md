@@ -1,8 +1,8 @@
 # Email Delivery, Outbox Cron & Verification Reference
 
-**Mandated Official Company Email:** `ashivamtechnologies@gmail.com` (`MANDATED_COMPANY_NOTIFICATION_EMAIL` in [env.js](file:///backend/src/config/env.js))
+**Mandated Official Company Email:** `ashivamtechnologies@gmail.com` (`MANDATED_COMPANY_NOTIFICATION_EMAIL` in [env.js](backend/src/config/env.js))
 **Primary Email Transport:** SMTP via Nodemailer (`EMAIL_PROVIDER=smtp`)
-**Hostinger Worker Mode:** `OUTBOX_WORKER_MODE=cron` via one-shot processor [run-outbox-cron.js](file:///backend/src/scripts/run-outbox-cron.js)
+**Hostinger Worker Mode:** `OUTBOX_WORKER_MODE=cron` via one-shot processor [run-outbox-cron.js](backend/src/scripts/run-outbox-cron.js)
 
 ---
 
@@ -10,14 +10,14 @@
 
 Codebase scan across `src/`, `backend/src/`, `public/`, and `index.html` confirms:
 - Active application notifications, headers, JSON-LD metadata, legal notices, and fallbacks use **`ashivamtechnologies@gmail.com`** exclusively.
-- Legacy unauthorized patterns (`ritik95061@gmail.com`, `teamashivam@gmail.com`, `@ashivam.com`, `@ashivamtechnologies.com`) appear ONLY inside security normalization guard regexes (`LEGACY_UNAUTHORIZED_COMPANY_EMAIL_RE` in [env.js](file:///backend/src/config/env.js) and [email.service.js](file:///backend/src/modules/notification/email.service.js)) and historical/manual seed utilities (`reset-admin-password.js`, `seed-test-employee.js`, `verify-all-email-flows.js`, excluded from production package by [package-hostinger.mjs](file:///scripts/package-hostinger.mjs)).
+- Legacy unauthorized patterns (`ritik95061@gmail.com`, `teamashivam@gmail.com`, `@ashivam.com`, `@ashivamtechnologies.com`) appear ONLY inside security normalization guard regexes (`LEGACY_UNAUTHORIZED_COMPANY_EMAIL_RE` in [env.js](backend/src/config/env.js) and [email.service.js](backend/src/modules/notification/email.service.js)) and historical/manual seed utilities (`reset-admin-password.js`, `seed-test-employee.js`, `verify-all-email-flows.js`, excluded from production package by [package-hostinger.mjs](scripts/package-hostinger.mjs)).
 
 ---
 
 ## 2. Outbox Architecture & Hostinger Cron Setup
 
 1. **HTTP Request Path (`OUTBOX_WORKER_MODE=cron`):** Enqueues `OutboxJob` records in MongoDB without spawning permanent background `setInterval` timers.
-2. **One-Shot Cron Script ([run-outbox-cron.js](file:///backend/src/scripts/run-outbox-cron.js)):**
+2. **One-Shot Cron Script ([run-outbox-cron.js](backend/src/scripts/run-outbox-cron.js)):**
    - Loads `.env` from `hbuilds/config/.env`, repo `.env`, or `backend/.env`.
    - Enforces IPv4 DNS resolution (`dns.setDefaultResultOrder("ipv4first")`).
    - Atomically leases up to `--batch-size=20` / `--max-jobs=50` within `--max-ms=45000` using fencing tokens (`findOneAndUpdate`) and transitions exhausted jobs (`maxAttempts=5`) to `dead_letter`.

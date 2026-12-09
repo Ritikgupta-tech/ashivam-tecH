@@ -1,6 +1,6 @@
 # Authentication & Account Lifecycle Verification Report
 
-**Modules Audited:** [auth.routes.js](file:///backend/src/modules/auth/auth.routes.js), [auth.controller.js](file:///backend/src/modules/auth/auth.controller.js), [auth.service.js](file:///backend/src/modules/auth/auth.service.js), [employee.routes.js](file:///backend/src/modules/employee/employee.routes.js)
+**Modules Audited:** [auth.routes.js](backend/src/modules/auth/auth.routes.js), [auth.controller.js](backend/src/modules/auth/auth.controller.js), [auth.service.js](backend/src/modules/auth/auth.service.js), [employee.routes.js](backend/src/modules/employee/employee.routes.js)
 
 ---
 

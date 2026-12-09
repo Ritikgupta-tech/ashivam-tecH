@@ -1,6 +1,6 @@
 # Cross-Browser & Responsive Compatibility Report
 
-**Test Script:** [e2e-browser-crossbrowser.mjs](file:///tests/e2e-browser-crossbrowser.mjs)
+**Test Script:** [e2e-browser-crossbrowser.mjs](tests/e2e-browser-crossbrowser.mjs)
 **Runtime Target Verified:** Unified Hostinger Node.js Express 5 server serving compiled `dist/` (`SERVE_FRONTEND=true`)
 **Verification Date:** `2026-12-10`
 

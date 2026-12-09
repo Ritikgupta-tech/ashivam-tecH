@@ -20,10 +20,10 @@
 
 ## 2. New Regression Coverage Added
 
-1. **[assetAndSvgIntegrity.test.js](file:///tests/assetAndSvgIntegrity.test.js):** Asserts `public/logo-symbol.png` (`329 x 188`), exact `329 / 188` CSS aspect ratio without legacy `308 / 170`, `useId()` unique SVG gradient IDs (`KotlinIcon`, `TechStack`), and `app.use("/api", globalLimiter)` scoping.
-2. **[ratelimit.test.js](file:///backend/tests/ratelimit.test.js):** Verifies Express `globalLimiter` layer matches `/api/*`, does NOT match static assets or SPA HTML routes, and returns zero `ratelimit-limit` headers on `/logo-symbol.png`.
-3. **[hostinger-cron-and-fullstack.test.js](file:///backend/tests/hostinger-cron-and-fullstack.test.js):** Verifies `getLocalUploadsRoot()` honors `UPLOAD_ROOT` outside release folders (`uploadFile` -> `getFileStream` -> `deleteFile`).
-4. **[e2e-browser-crossbrowser.mjs](file:///tests/e2e-browser-crossbrowser.mjs):** Verifies 4 engines (`chrome`, `edge`, `firefox`, `webkit`) x `8` widths (`320px`..`2560px`) x `5` public routes, burst navigation `429` absence, modal portrait sizing, logo aspect ratio, and zero horizontal overflow (`168/168`).
+1. **[assetAndSvgIntegrity.test.js](tests/assetAndSvgIntegrity.test.js):** Asserts `public/logo-symbol.png` (`329 x 188`), exact `329 / 188` CSS aspect ratio without legacy `308 / 170`, `useId()` unique SVG gradient IDs (`KotlinIcon`, `TechStack`), and `app.use("/api", globalLimiter)` scoping.
+2. **[ratelimit.test.js](backend/tests/ratelimit.test.js):** Verifies Express `globalLimiter` layer matches `/api/*`, does NOT match static assets or SPA HTML routes, and returns zero `ratelimit-limit` headers on `/logo-symbol.png`.
+3. **[hostinger-cron-and-fullstack.test.js](backend/tests/hostinger-cron-and-fullstack.test.js):** Verifies `getLocalUploadsRoot()` honors `UPLOAD_ROOT` outside release folders (`uploadFile` -> `getFileStream` -> `deleteFile`).
+4. **[e2e-browser-crossbrowser.mjs](tests/e2e-browser-crossbrowser.mjs):** Verifies 4 engines (`chrome`, `edge`, `firefox`, `webkit`) x `8` widths (`320px`..`2560px`) x `5` public routes, burst navigation `429` absence, modal portrait sizing, logo aspect ratio, and zero horizontal overflow (`168/168`).
 
 ---
 
