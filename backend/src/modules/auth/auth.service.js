@@ -345,6 +345,12 @@ export const changeAdminPassword = async (
     throw error;
   }
 
+  if (newPassword.length > 128) {
+    const error = new Error("New password must not exceed 128 characters");
+    error.statusCode = 400;
+    throw error;
+  }
+
   if (currentPassword === newPassword) {
     const error = new Error("New password must be different from current password");
     error.statusCode = 400;
@@ -475,6 +481,12 @@ export const activateEmployeeAccount = async (rawToken, password, clientMeta = {
 
   if (!password || typeof password !== "string" || password.length < 8) {
     const error = new Error("Password must be at least 8 characters long");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (password.length > 128) {
+    const error = new Error("Password must not exceed 128 characters");
     error.statusCode = 400;
     throw error;
   }
@@ -665,6 +677,12 @@ export const resetEmployeePassword = async (rawToken, password, clientMeta = {})
 
   if (!password || typeof password !== "string" || password.length < 8) {
     const error = new Error("Password must be at least 8 characters long");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (password.length > 128) {
+    const error = new Error("Password must not exceed 128 characters");
     error.statusCode = 400;
     throw error;
   }

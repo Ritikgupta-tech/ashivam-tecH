@@ -5,6 +5,7 @@ import app from "../src/app.js";
 import {
   isHealthOrDiscoveryPath,
   createRateLimitHandler,
+  globalLimiter,
 } from "../src/middlewares/rateLimit.middleware.js";
 
 test("Rate Limiting - isHealthOrDiscoveryPath exempts infrastructure health probes and discovery paths", () => {
@@ -54,4 +55,19 @@ test("Rate Limiting - Health endpoints (/health, /api/v1/health, /api/v1/health/
     );
     assert.notEqual(res.status, 429, `Endpoint ${endpoint} should never receive 429 under standard checks`);
   }
+});
+
+test("Rate Limiting - globalLimiter mounts strictly under /api so static assets and SPA routes never get 429", async () => {
+  const middlewareLayers = app.router?.stack || app._router?.stack || [];
+  const rateLimitLayer = middlewareLayers.find((layer) => layer.handle === globalLimiter);
+  assert.ok(rateLimitLayer, "globalLimiter middleware layer must be registered in Express app");
+  assert.equal(rateLimitLayer.match("/api/v1/inquiries"), true, "globalLimiter must apply to /api/* routes");
+  assert.equal(rateLimitLayer.match("/logo-symbol.png"), false, "globalLimiter must NOT apply to /logo-symbol.png");
+  assert.equal(rateLimitLayer.match("/assets/index.js"), false, "globalLimiter must NOT apply to /assets/*");
+  assert.equal(rateLimitLayer.match("/solutions"), false, "globalLimiter must NOT apply to SPA HTML routes");
+
+  // Confirm static root assets (/logo-symbol.png) do NOT trigger rate-limit headers from globalLimiter
+  const assetRes = await request(app).get("/logo-symbol.png");
+  assert.notEqual(assetRes.status, 429, "Static asset route must never return 429");
+  assert.equal(assetRes.headers["ratelimit-limit"], undefined, "Static requests must not carry globalLimiter budget headers");
 });

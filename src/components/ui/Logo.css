@@ -38,8 +38,10 @@
   display: block;
   height: var(--logo-height, 38px);
   width: auto;
-  aspect-ratio: 308 / 170;
+  aspect-ratio: 329 / 188;
   object-fit: contain;
+  object-position: center;
+  flex-shrink: 0;
   filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.4));
   transition: filter var(--dur-fast, 180ms) ease;
 }

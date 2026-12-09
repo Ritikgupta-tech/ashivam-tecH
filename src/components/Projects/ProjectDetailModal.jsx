@@ -168,6 +168,10 @@ export default function ProjectDetailModal({ project, onClose }) {
               <img
                 src={currentView.src}
                 alt={currentView.alt}
+                width={currentView.isMobile ? 390 : 1280}
+                height={currentView.isMobile ? 780 : 800}
+                loading="eager"
+                decoding="async"
                 className="project-modal__img"
               />
             </div>

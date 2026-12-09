@@ -295,6 +295,10 @@ const env = {
       ? "s3"
       : "local")
   ).toLowerCase(),
+  uploadRootDir: path.resolve(
+    (process.env.UPLOAD_ROOT || process.env.STORAGE_LOCAL_ROOT || "").trim() ||
+      path.resolve(process.cwd(), "uploads")
+  ),
   s3Bucket: (process.env.S3_BUCKET || "").trim(),
   s3Region: (process.env.S3_REGION || "us-east-1").trim(),
   s3Endpoint: (process.env.S3_ENDPOINT || "").trim(),

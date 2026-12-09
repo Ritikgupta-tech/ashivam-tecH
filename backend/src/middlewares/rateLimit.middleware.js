@@ -52,7 +52,7 @@ export const globalLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   validate: { xForwardedForHeader: false },
-  skip: (req) => isHealthOrDiscoveryPath(req.path),
+  skip: (req) => isHealthOrDiscoveryPath((req.originalUrl || req.path || "").split("?")[0]),
   handler: createRateLimitHandler("Too many requests from this IP. Please try again later."),
 });
 

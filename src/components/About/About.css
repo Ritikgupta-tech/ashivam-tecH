@@ -103,10 +103,11 @@
 }
 
 .about__visual-logo {
-  width: 96px;
-  height: 53px;
-  aspect-ratio: 308 / 170;
+  width: 98px;
+  height: auto;
+  aspect-ratio: 329 / 188;
   object-fit: contain;
+  object-position: center;
   filter: drop-shadow(0 0 24px rgba(212, 175, 55, 0.45));
 }
 

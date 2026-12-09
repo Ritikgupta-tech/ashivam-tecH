@@ -76,9 +76,10 @@
 /* Strict requirement: Original Ashivam symbol with ZERO filters, no distortion */
 .navbar__logo-img {
   width: 44px;
-  height: 25px;
-  aspect-ratio: 308 / 170;
+  height: auto;
+  aspect-ratio: 329 / 188;
   object-fit: contain;
+  object-position: center;
   display: block;
 }
 
@@ -302,9 +303,10 @@
 
 .mobile-menu__logo-img {
   width: 40px;
-  height: 23px;
-  aspect-ratio: 308 / 170;
+  height: auto;
+  aspect-ratio: 329 / 188;
   object-fit: contain;
+  object-position: center;
   display: block;
 }
 

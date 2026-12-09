@@ -259,6 +259,14 @@ export const activate = async (req, res, next) => {
       });
     }
 
+    if (password.length > 128) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must not exceed 128 characters",
+        requestId: req.id,
+      });
+    }
+
     if (confirmPassword !== undefined && password !== confirmPassword) {
       return res.status(400).json({
         success: false,
@@ -337,6 +345,14 @@ export const resetPassword = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: "Password must be at least 8 characters long",
+        requestId: req.id,
+      });
+    }
+
+    if (password.length > 128) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must not exceed 128 characters",
         requestId: req.id,
       });
     }

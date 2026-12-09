@@ -5,6 +5,7 @@ import fs from "fs";
 import path from "path";
 
 import env from "./config/env.js";
+import { getLocalUploadsRoot } from "./services/storage.service.js";
 import requestIdMiddleware from "./middlewares/requestId.middleware.js";
 import requestLoggerMiddleware from "./middlewares/logger.middleware.js";
 import { globalLimiter, healthLimiter } from "./middlewares/rateLimit.middleware.js";
@@ -81,6 +82,9 @@ app.use(
         scriptSrc: ["'self'"],
         styleSrc: ["'self'", "https:", "'unsafe-inline'"],
         workerSrc: ["'self'", "blob:"],
+        // Only upgrade insecure requests in HTTPS production; in HTTP local/CI environments
+        // upgrade-insecure-requests breaks WebKit/Safari asset & CSS loading over loopback HTTP.
+        ...(env.isProduction ? {} : { upgradeInsecureRequests: null }),
       },
     },
     hsts: {
@@ -148,11 +152,6 @@ const corsOptions = {
 app.use(cors(corsOptions));
 
 /*
- * Global Rate Limiting
- */
-app.use(globalLimiter);
-
-/*
  * Request body parsing with strict size bounds
  */
 app.use(
@@ -201,7 +200,7 @@ app.use(csrfProtection);
  */
 app.use(
   "/uploads/media",
-  express.static(path.resolve(process.cwd(), "uploads", "media"), {
+  express.static(path.resolve(getLocalUploadsRoot(), "media"), {
     index: false,
     dotfiles: "deny",
     setHeaders: (res, filePath) => {
@@ -340,6 +339,12 @@ app.post(["/", "/api/v1", "/api/v1/"], (req, res, next) => {
   }
   return apiDiscoveryHandler(req, res, next);
 });
+
+/*
+ * API Global Rate Limiting (strictly scoped to /api endpoints so frontend static assets,
+ * logos, project images, CSS/JS chunks, and SPA navigation never exhaust API budgets or 429)
+ */
+app.use("/api", globalLimiter);
 
 /*
  * API v1 Routes

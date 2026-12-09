@@ -47,7 +47,7 @@ export default function About() {
 
               {/* Center logo glow */}
               <div className="about__visual-core">
-                <img src="/logo-symbol.png" alt="Ashivam Technologies" className="about__visual-logo" width="96" height="53" loading="lazy" />
+                <img src="/logo-symbol.png" alt="Ashivam Technologies" className="about__visual-logo" width="98" height="56" loading="lazy" decoding="async" />
               </div>
 
               {/* Pillar cards with isolated positioning slots for collision-free motion */}

@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useId } from 'react';
 import { TECH_LAYERS } from '../../data/content';
 import {
   ReactIcon,
@@ -98,6 +98,8 @@ function TechCard({ item, activeFilter, isSelected, onSelect }) {
 export default function TechStack() {
   const [activeFilter, setActiveFilter] = useState('all');
   const [selectedTech, setSelectedTech] = useState({ name: 'TypeScript', role: 'Type Safety' });
+  const busGradId = useId();
+  const pulseGradId = useId();
 
   const filterOptions = [
     { id: 'all', label: 'Complete Ecosystem' },
@@ -144,21 +146,21 @@ export default function TechStack() {
           <div className="techstack__bus-circuit" aria-hidden="true">
             <svg className="techstack__bus-svg" viewBox="0 0 1200 480" preserveAspectRatio="none" fill="none">
               <defs>
-                <linearGradient id="busGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <linearGradient id={busGradId} x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="rgba(230, 197, 92, 0.3)" />
                   <stop offset="50%" stopColor="rgba(56, 189, 248, 0.3)" />
                   <stop offset="100%" stopColor="rgba(230, 197, 92, 0.3)" />
                 </linearGradient>
-                <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <linearGradient id={pulseGradId} x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="#e6c55c" />
                   <stop offset="100%" stopColor="#60a5fa" />
                 </linearGradient>
               </defs>
 
               {/* Horizontal Connecting Buses */}
-              <path d="M 120 130 H 1080" stroke="url(#busGrad)" strokeWidth="1.5" strokeDasharray="4 6" className="bus-flow-line" />
-              <path d="M 120 250 H 1080" stroke="url(#busGrad)" strokeWidth="1.5" strokeDasharray="4 6" className="bus-flow-line bus-flow-line--delay" />
-              <path d="M 120 370 H 1080" stroke="url(#busGrad)" strokeWidth="1.5" strokeDasharray="4 6" className="bus-flow-line" />
+              <path d="M 120 130 H 1080" stroke={`url(#${busGradId})`} strokeWidth="1.5" strokeDasharray="4 6" className="bus-flow-line" />
+              <path d="M 120 250 H 1080" stroke={`url(#${busGradId})`} strokeWidth="1.5" strokeDasharray="4 6" className="bus-flow-line bus-flow-line--delay" />
+              <path d="M 120 370 H 1080" stroke={`url(#${busGradId})`} strokeWidth="1.5" strokeDasharray="4 6" className="bus-flow-line" />
 
               {/* Vertical Junction Lines */}
               <line x1="240" y1="90" x2="240" y2="400" stroke="rgba(255,255,255,0.06)" strokeWidth="1" strokeDasharray="2 4" />

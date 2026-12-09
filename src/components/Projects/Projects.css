@@ -171,7 +171,10 @@
   position: relative;
   display: block;
   width: 100%;
+  min-width: 0;
   padding: 0;
+  border: 0;
+  background: transparent;
   text-align: left;
   cursor: pointer;
 }
@@ -699,6 +702,13 @@
   max-width: 340px;
 }
 
+.project-modal__frame--mobile .project-modal__img {
+  max-height: 62vh;
+  width: 100%;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
 .project-modal__img {
   width: 100%;
   height: auto;
@@ -825,7 +835,11 @@
   }
 
   .project-spotlight__pip {
-    display: none;
+    position: static;
+    width: 62%;
+    margin: 0.75rem 0 0 auto;
+    right: auto;
+    bottom: auto;
   }
 
   .project-card__body {

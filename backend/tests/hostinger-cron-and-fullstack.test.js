@@ -15,6 +15,12 @@ import { mountFrontendStatic } from "../src/app.js";
 import { notFoundHandler } from "../src/middlewares/error.middleware.js";
 import { resetTransporter, setTransporter } from "../src/modules/notification/email.service.js";
 import {
+  getLocalUploadsRoot,
+  uploadFile,
+  getFileStream,
+  deleteFile,
+} from "../src/services/storage.service.js";
+import {
   enqueueOutboxEmail,
   runOutboxCronBatch,
   startOutboxWorker,
@@ -275,4 +281,53 @@ test("Hostinger Cron CLI script exits cleanly in disabled mode and passes Node s
   env.outboxWorkerMode = "cron";
   startOutboxWorker(1000);
   env.outboxWorkerMode = origMode;
+});
+
+test("Hostinger Persistent Uploads: honors shared UPLOAD_ROOT outside ephemeral release directories", async () => {
+  const sharedUploadsDir = fs.mkdtempSync(path.join(os.tmpdir(), "ashivam-shared-uploads-"));
+  const origUploadRoot = process.env.UPLOAD_ROOT;
+  const origProvider = env.storageProvider;
+  process.env.UPLOAD_ROOT = sharedUploadsDir;
+  env.storageProvider = "local";
+
+  try {
+    assert.equal(getLocalUploadsRoot(), path.resolve(sharedUploadsDir));
+
+    const stored = await uploadFile({
+      buffer: Buffer.from("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n"),
+      originalName: "compliance-doc.pdf",
+      mimeType: "application/pdf",
+      folder: "hr-documents",
+    });
+
+    assert.equal(stored.storageProvider, "local");
+    assert.ok(
+      stored.path.startsWith(path.resolve(sharedUploadsDir)),
+      `Stored upload ${stored.path} must live inside shared UPLOAD_ROOT ${sharedUploadsDir}`
+    );
+
+    const resolved = await getFileStream({
+      storageProvider: "local",
+      storageKey: stored.storageKey,
+      fileName: stored.fileName,
+      folder: "hr-documents",
+    });
+    assert.ok(resolved?.stream, "Shared upload stream must resolve across release swaps");
+    resolved.stream.destroy();
+
+    await deleteFile({
+      storageProvider: "local",
+      storageKey: stored.storageKey,
+      fileName: stored.fileName,
+      folder: "hr-documents",
+    });
+  } finally {
+    if (origUploadRoot === undefined) {
+      delete process.env.UPLOAD_ROOT;
+    } else {
+      process.env.UPLOAD_ROOT = origUploadRoot;
+    }
+    env.storageProvider = origProvider;
+    fs.rmSync(sharedUploadsDir, { recursive: true, force: true });
+  }
 });

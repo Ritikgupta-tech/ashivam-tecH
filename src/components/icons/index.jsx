@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 // ============================================================
 // ASHIVAM TECHNOLOGIES — CENTRALIZED PROFESSIONAL SVG ICON SYSTEM
 // High-precision vector icons with gold brand accent compatibility.
@@ -98,17 +100,18 @@ export function AndroidIcon({ size = 24, className = '', ...props }) {
 }
 
 export function KotlinIcon({ size = 24, className = '', ...props }) {
+  const gradId = useId();
   return (
     <IconBase size={size} className={className} viewBox="0 0 24 24" fill="none" stroke="none" {...props}>
       <defs>
-        <linearGradient id="kotlin-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+        <linearGradient id={gradId} x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
           <stop stopColor="#7F52FF" />
           <stop offset="0.5" stopColor="#C711E1" />
           <stop offset="1" stopColor="#E4485D" />
         </linearGradient>
       </defs>
       <rect x="2" y="2" width="20" height="20" rx="3.5" fill="#182030" />
-      <path d="M22 2H2v20h20L12 12 22 2z" fill="url(#kotlin-grad)" opacity="0.9" />
+      <path d="M22 2H2v20h20L12 12 22 2z" fill={`url(#${gradId})`} opacity="0.9" />
       <path d="M2 2h10l-10 10V2z" fill="#7F52FF" />
       <path d="M2 12l10 10H2V12z" fill="#E4485D" />
     </IconBase>

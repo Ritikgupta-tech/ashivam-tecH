@@ -10,6 +10,28 @@ import {
 
 import env from "../config/env.js";
 
+/**
+ * Resolves the local uploads root directory.
+ * Uses UPLOAD_ROOT / STORAGE_LOCAL_ROOT when configured so uploads persist outside
+ * ephemeral release directories (e.g. Hostinger deploys/shared/uploads).
+ */
+export const getLocalUploadsRoot = () => {
+  const configured = (process.env.UPLOAD_ROOT || process.env.STORAGE_LOCAL_ROOT || "").trim();
+  if (configured) {
+    return path.resolve(configured);
+  }
+  return env.uploadRootDir || path.resolve(process.cwd(), "uploads");
+};
+
+const isInsideDirectory = (candidatePath, rootDir) => {
+  const normalizedCandidate = path.normalize(candidatePath);
+  const normalizedRoot = path.normalize(rootDir);
+  return (
+    normalizedCandidate === normalizedRoot ||
+    normalizedCandidate.startsWith(`${normalizedRoot}${path.sep}`)
+  );
+};
+
 let s3ClientInstance = null;
 
 const getS3Client = () => {
@@ -328,8 +350,8 @@ export const uploadFile = async ({
     };
   }
 
-  // Local storage adapter (development & test)
-  const uploadsDir = path.resolve(process.cwd(), "uploads");
+  // Local storage adapter (development, test & Hostinger shared persistent disk)
+  const uploadsDir = getLocalUploadsRoot();
   const targetDir = path.resolve(uploadsDir, folder);
   await fs.promises.mkdir(targetDir, { recursive: true });
 
@@ -400,7 +422,7 @@ export const getFileStream = async ({
   }
 
   // Local filesystem resolution (with path traversal defense and fallback)
-  const uploadsDir = path.resolve(process.cwd(), "uploads");
+  const uploadsDir = getLocalUploadsRoot();
   const candidatePaths = [];
 
   if (storageKey) {
@@ -415,8 +437,8 @@ export const getFileStream = async ({
 
   for (const candidate of candidatePaths) {
     const normalizedCandidate = path.normalize(candidate);
-    // Path traversal defense: ensure resolved path is inside the project uploads directory
-    if (!normalizedCandidate.startsWith(uploadsDir)) {
+    // Path traversal defense: ensure resolved path is strictly inside the uploads root
+    if (!isInsideDirectory(normalizedCandidate, uploadsDir)) {
       continue;
     }
 
@@ -464,7 +486,7 @@ export const deleteFile = async ({
     }
 
     // Local storage
-    const uploadsDir = path.resolve(process.cwd(), "uploads");
+    const uploadsDir = getLocalUploadsRoot();
     const candidatePaths = [];
 
     if (storageKey) {
@@ -479,7 +501,7 @@ export const deleteFile = async ({
 
     for (const candidate of candidatePaths) {
       const normalized = path.normalize(candidate);
-      if (normalized.startsWith(uploadsDir)) {
+      if (isInsideDirectory(normalized, uploadsDir)) {
         try {
           await fs.promises.unlink(normalized);
         } catch (e) {
