@@ -32,28 +32,30 @@
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 
 /* Precision Architectural Dot Matrix Grid */
 .hero__grid {
   position: absolute;
-  inset: 0;
+  inset: -32px;
   background-image: radial-gradient(circle, rgba(11, 31, 58, 0.12) 1.5px, transparent 1.5px);
   background-size: 32px 32px;
   background-position: 0 0;
   mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, black 30%, transparent 88%);
   -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, black 30%, transparent 88%);
+  will-change: transform;
   animation: gridDrift 90s linear infinite;
   pointer-events: none;
 }
 
 @keyframes gridDrift {
   0% {
-    background-position: 0 0;
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    background-position: 32px 32px;
+    transform: translate3d(32px, 32px, 0);
   }
 }
 

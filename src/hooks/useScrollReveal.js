@@ -18,13 +18,18 @@ export function useScrollReveal(options = {}) {
       if (elements.length === 0) return;
 
       const windowHeight = window.innerHeight || document.documentElement.clientHeight;
+      const toReveal = [];
 
+      // Batch geometry reads before DOM class writes to prevent forced synchronous reflow
       elements.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        // Immediately reveal if within or above viewport
         if (rect.top <= windowHeight + 120 && rect.bottom >= -50) {
-          el.classList.add('is-visible');
+          toReveal.push(el);
         }
+      });
+
+      toReveal.forEach((el) => {
+        el.classList.add('is-visible');
       });
     };
 

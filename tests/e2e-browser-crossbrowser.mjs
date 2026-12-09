@@ -178,6 +178,15 @@ async function main() {
               window.scrollTo(0, 0);
             });
             await page.waitForTimeout(250);
+            await page
+              .waitForFunction(
+                () =>
+                  Array.from(document.images)
+                    .filter((i) => !i.closest('.mobile-menu:not(.mobile-menu--open), [aria-hidden="true"]'))
+                    .every((i) => i.complete && i.naturalWidth > 0),
+                { timeout: 6000 }
+              )
+              .catch(() => {});
 
             const metrics = await page.evaluate(() => {
               const imgs = Array.from(document.querySelectorAll('img'));

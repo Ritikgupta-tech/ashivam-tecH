@@ -65,7 +65,7 @@ export default function Process() {
           {STEPS.map((s) => {
             const IconComp = s.icon;
             return (
-              <article
+              <div
                 key={s.step}
                 className="process-card"
                 role="listitem"
@@ -88,7 +88,7 @@ export default function Process() {
                   <span className="process-card__deliv-badge">Deliverable</span>
                   <span className="process-card__deliv-text">{s.deliverable}</span>
                 </div>
-              </article>
+              </div>
             );
           })}
         </div>

@@ -28,7 +28,7 @@ export default function Footer() {
 
           <div className="footer__cta-actions">
             <Link to="/contact" className="footer__subscribe-btn">
-              <span>Discuss Your Project</span>
+              <span>Start a Project</span>
               <ArrowRightIcon size={14} />
             </Link>
             <Link to="/careers" className="footer__secondary-cta">

@@ -7,6 +7,13 @@ import './styles/animations.css'
 
 initAnalytics();
 
+if (typeof document !== 'undefined') {
+  const fontPreload = document.getElementById('ashivam-google-fonts');
+  if (fontPreload && fontPreload.getAttribute('rel') === 'preload') {
+    fontPreload.setAttribute('rel', 'stylesheet');
+  }
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <App />

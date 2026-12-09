@@ -50,3 +50,17 @@ test('Backend scopes globalLimiter strictly under /api so frontend static assets
   assert.ok(!backendApp.includes('app.use(globalLimiter);'), 'globalLimiter must NEVER wrap all routes including static assets');
   assert.ok(backendApp.includes('app.use("/api", globalLimiter);'), 'globalLimiter must mount explicitly on /api');
 });
+
+test('PageSpeed & Agentic Browsing regressions stay fixed cleanly', () => {
+  const processJsx = fs.readFileSync(path.resolve(process.cwd(), 'src/components/Process/Process.jsx'), 'utf8');
+  assert.ok(!/<article[^>]*role="listitem"/i.test(processJsx), 'Process cards must not assign role="listitem" onto <article>');
+
+  const heroCss = fs.readFileSync(path.resolve(process.cwd(), 'src/components/Hero/Hero.css'), 'utf8');
+  assert.ok(heroCss.includes('translate3d(32px, 32px, 0)'), 'gridDrift animation must use GPU-composited translate3d');
+
+  const htaccess = fs.readFileSync(path.resolve(process.cwd(), 'infra/hostinger/.htaccess'), 'utf8');
+  assert.ok(!htaccess.includes('ashivam-tech.onrender.com'), '.htaccess CSP must not reference legacy Render URL');
+
+  const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+  assert.ok(indexHtml.includes('id="ashivam-google-fonts"') && indexHtml.includes('rel="preload"'), 'Google Fonts must use non-blocking preload');
+});
