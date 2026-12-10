@@ -79,11 +79,20 @@ async function safeClose(closeable) {
   ]);
 }
 
-async function gotoWithRetry(page, url) {
+async function gotoWithRetry(page, url, healthBaseUrl = null) {
   try {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
   } catch (err) {
     if (!String(err?.message || '').includes('Timeout')) throw err;
+    if (healthBaseUrl) {
+      try {
+        const probe = await fetch(`${healthBaseUrl}/api/v1/health/liveness`);
+        console.warn(`[CrossBrowser] Retry navigation ${url} (server health=${probe.status})`);
+      } catch (probeErr) {
+        console.warn(`[CrossBrowser] Retry navigation ${url} (server probe failed: ${probeErr.message})`);
+      }
+    }
+    await page.goto('about:blank').catch(() => {});
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 25000 });
   }
 }
@@ -162,7 +171,7 @@ async function main() {
 
         for (let cycle = 0; cycle < 3; cycle++) {
           for (const route of ROUTES) {
-            await gotoWithRetry(burstPage, `${baseUrl}${route}`);
+            await gotoWithRetry(burstPage, `${baseUrl}${route}`, baseUrl);
             await burstPage.waitForTimeout(250);
           }
         }
@@ -185,7 +194,7 @@ async function main() {
         // Test 2: Full viewport + route visual, image decode, logo ratio, SVG & horizontal overflow checks
         for (let vpIdx = 0; vpIdx < VIEWPORTS.length; vpIdx++) {
           const vp = VIEWPORTS[vpIdx];
-          if (isCi && spec.name === 'webkit' && vpIdx > 0 && vpIdx % 2 === 0) {
+          if (isCi && spec.name === 'webkit' && vpIdx > 0) {
             await safeClose(browser);
             browser = await spec.launch();
           }
@@ -202,7 +211,7 @@ async function main() {
           });
 
           for (const route of ROUTES) {
-            await gotoWithRetry(page, `${baseUrl}${route}`);
+            await gotoWithRetry(page, `${baseUrl}${route}`, baseUrl);
             await page.waitForTimeout(350);
 
             // Scroll gently so lazy images below fold decode
@@ -314,7 +323,7 @@ async function main() {
         // Test 3: Interactive Project Modal screen switcher + mobile preview screenshot check on desktop-1440
         const modalCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
         const modalPage = await modalCtx.newPage();
-        await gotoWithRetry(modalPage, `${baseUrl}/solutions`);
+        await gotoWithRetry(modalPage, `${baseUrl}/solutions`, baseUrl);
         await modalPage.waitForTimeout(300);
         await modalPage.locator('.project-spotlight__frame-btn').first().click();
         await modalPage
