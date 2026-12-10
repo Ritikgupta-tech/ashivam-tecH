@@ -206,6 +206,8 @@ jobs:
           SERVE_FRONTEND: 'true'
           OUTBOX_WORKER_MODE: cron
           MONGODB_URI: mongodb://127.0.0.1:27017/ashivam_crossbrowser_test?replicaSet=rs0&directConnection=true
+          WEBKIT_DISABLE_COMPOSITING_MODE: '1'
+          WEBKIT_DISABLE_DMABUF_RENDERER: '1'
         run: node tests/e2e-browser-crossbrowser.mjs --ci --browser=${{ matrix.browser }}
 
   docker-build-verify:

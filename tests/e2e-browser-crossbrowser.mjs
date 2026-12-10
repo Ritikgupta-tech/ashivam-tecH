@@ -186,18 +186,9 @@ async function main() {
         }
         console.log(`[CrossBrowser] ${spec.name}: burst check complete`);
 
-        if (isCi && spec.name === 'webkit') {
-          await safeClose(browser);
-          browser = await spec.launch();
-        }
-
         // Test 2: Full viewport + route visual, image decode, logo ratio, SVG & horizontal overflow checks
         for (let vpIdx = 0; vpIdx < VIEWPORTS.length; vpIdx++) {
           const vp = VIEWPORTS[vpIdx];
-          if (isCi && spec.name === 'webkit' && vpIdx > 0) {
-            await safeClose(browser);
-            browser = await spec.launch();
-          }
           const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
           const page = await context.newPage();
           const consoleErrors = [];
@@ -313,11 +304,6 @@ async function main() {
           await safeClose(page);
           await safeClose(context);
           console.log(`[CrossBrowser] ${spec.name}: viewport ${vp.name} complete`);
-        }
-
-        if (isCi && spec.name === 'webkit') {
-          await safeClose(browser);
-          browser = await spec.launch();
         }
 
         // Test 3: Interactive Project Modal screen switcher + mobile preview screenshot check on desktop-1440
