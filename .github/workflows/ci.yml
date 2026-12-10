@@ -207,7 +207,12 @@ jobs:
           OUTBOX_WORKER_MODE: cron
           MONGODB_URI: mongodb://127.0.0.1:27017/ashivam_crossbrowser_test?replicaSet=rs0&directConnection=true
           WEBKIT_DISABLE_DMABUF_RENDERER: '1'
-        run: node tests/e2e-browser-crossbrowser.mjs --ci --browser=${{ matrix.browser }}
+        run: |
+          if [ "${{ matrix.browser }}" = "webkit" ] && command -v xvfb-run >/dev/null 2>&1; then
+            PW_HEADED_WEBKIT=1 xvfb-run -a node tests/e2e-browser-crossbrowser.mjs --ci --browser=${{ matrix.browser }}
+          else
+            node tests/e2e-browser-crossbrowser.mjs --ci --browser=${{ matrix.browser }}
+          fi
 
   docker-build-verify:
     name: Docker Production Image Sanity Check
