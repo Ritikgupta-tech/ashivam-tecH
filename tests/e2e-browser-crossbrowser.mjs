@@ -119,8 +119,10 @@ async function main() {
 
   try {
     for (const spec of browsers) {
+      const engineStart = Date.now();
       let browser;
       try {
+        console.log(`[CrossBrowser] Launching ${spec.name}...`);
         browser = await spec.launch();
       } catch (err) {
         console.warn(`[CrossBrowser] Skipping unavailable engine ${spec.name}: ${err.message}`);
@@ -265,6 +267,7 @@ async function main() {
             });
           }
 
+          await page.close().catch(() => {});
           await context.close();
         }
 
@@ -292,6 +295,7 @@ async function main() {
             viewportHeight: window.innerHeight,
           };
         });
+        await modalPage.close().catch(() => {});
         await modalCtx.close();
 
         const modalPassed =
@@ -300,13 +304,14 @@ async function main() {
           modalCheck.renderedHeight <= modalCheck.viewportHeight;
         if (!modalPassed) totalFailures++;
         report.push({ engine: spec.name, check: 'project-modal-mobile-fit', passed: modalPassed, modalCheck });
+        console.log(`[CrossBrowser] Completed ${spec.name} in ${Math.round((Date.now() - engineStart) / 1000)}s`);
       } finally {
         await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 4000))]);
       }
     }
   } finally {
     if (serverProc && !serverProc.killed) {
-      serverProc.kill();
+      serverProc.kill('SIGTERM');
     }
   }
 
@@ -322,6 +327,7 @@ async function main() {
     console.error('[CrossBrowser] Failures:\n', JSON.stringify(failed, null, 2));
     process.exit(1);
   }
+  process.exit(0);
 }
 
 main().catch((err) => {
