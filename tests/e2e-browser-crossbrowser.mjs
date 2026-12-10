@@ -71,6 +71,14 @@ function resolveLocalBrowserSpecs() {
   return specs;
 }
 
+async function safeClose(closeable) {
+  if (!closeable || typeof closeable.close !== 'function') return;
+  await Promise.race([
+    closeable.close().catch(() => {}),
+    new Promise((resolve) => setTimeout(resolve, 4000)),
+  ]);
+}
+
 async function waitForServer(url, timeoutMs = 15000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -149,8 +157,8 @@ async function main() {
             await burstPage.waitForTimeout(250);
           }
         }
-        await burstPage.close().catch(() => {});
-        await burstContext.close();
+        await safeClose(burstPage);
+        await safeClose(burstContext);
 
         if (status429s.length > 0) {
           totalFailures++;
@@ -159,12 +167,6 @@ async function main() {
           report.push({ engine: spec.name, check: 'burst-static-no-429', passed: true });
         }
         console.log(`[CrossBrowser] ${spec.name}: burst check complete`);
-
-        // Recycle WebKit process between phases on Linux CI to prevent WebKitWebProcess backing-store growth
-        if (isCi && spec.name === 'webkit') {
-          await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 4000))]);
-          browser = await spec.launch();
-        }
 
         // Test 2: Full viewport + route visual, image decode, logo ratio, SVG & horizontal overflow checks
         for (const vp of VIEWPORTS) {
@@ -280,13 +282,9 @@ async function main() {
             });
           }
 
-          await page.close().catch(() => {});
-          await context.close();
+          await safeClose(page);
+          await safeClose(context);
           console.log(`[CrossBrowser] ${spec.name}: viewport ${vp.name} complete`);
-          if (isCi && spec.name === 'webkit') {
-            await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 4000))]);
-            browser = await spec.launch();
-          }
         }
 
         // Test 3: Interactive Project Modal screen switcher + mobile preview screenshot check on desktop-1440
@@ -329,8 +327,8 @@ async function main() {
             viewportHeight: window.innerHeight,
           };
         });
-        await modalPage.close().catch(() => {});
-        await modalCtx.close();
+        await safeClose(modalPage);
+        await safeClose(modalCtx);
 
         const modalPassed =
           modalCheck.present &&
@@ -340,7 +338,7 @@ async function main() {
         report.push({ engine: spec.name, check: 'project-modal-mobile-fit', passed: modalPassed, modalCheck });
         console.log(`[CrossBrowser] Completed ${spec.name} in ${Math.round((Date.now() - engineStart) / 1000)}s`);
       } finally {
-        await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 4000))]);
+        await safeClose(browser);
       }
     }
   } finally {
