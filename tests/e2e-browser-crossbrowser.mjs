@@ -8,6 +8,8 @@ const args = process.argv.slice(2);
 const isCi = args.includes('--ci') || process.env.CI === 'true';
 const targetArg = args.find((a) => a.startsWith('--url='));
 const screenshotArg = args.find((a) => a.startsWith('--screenshots='));
+const browserArg = args.find((a) => a.startsWith('--browser='));
+const requestedBrowser = browserArg ? browserArg.slice('--browser='.length).trim().toLowerCase() : null;
 const port = Number(process.env.PORT || 3117);
 const baseUrl = targetArg ? targetArg.slice('--url='.length).replace(/\/$/, '') : `http://127.0.0.1:${port}`;
 const screenshotDir = screenshotArg ? screenshotArg.slice('--screenshots='.length) : null;
@@ -109,7 +111,10 @@ async function main() {
     await waitForServer(baseUrl);
   }
 
-  const browsers = resolveLocalBrowserSpecs();
+  const allBrowsers = resolveLocalBrowserSpecs();
+  const browsers = requestedBrowser
+    ? allBrowsers.filter((b) => b.name.toLowerCase() === requestedBrowser)
+    : allBrowsers;
   const report = [];
   let totalFailures = 0;
 
