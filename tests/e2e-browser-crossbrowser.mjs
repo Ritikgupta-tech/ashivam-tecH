@@ -316,10 +316,18 @@ async function main() {
         }
 
         // Test 3: Interactive Project Modal screen switcher + mobile preview screenshot check on desktop-1440
+        if (isCi && spec.name === 'webkit') {
+          await browser.close().catch(() => {});
+          browser = await spec.launch();
+        }
         const modalCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
         const modalPage = await modalCtx.newPage();
         await gotoWithRetry(modalPage, `${baseUrl}/solutions`, baseUrl);
-        await modalPage.waitForTimeout(300);
+        await modalPage.evaluate(() => {
+          const el = document.querySelector('.project-spotlight__frame-btn');
+          if (el) el.scrollIntoView({ behavior: 'instant', block: 'center' });
+        });
+        await modalPage.waitForTimeout(500);
         await modalPage.locator('.project-spotlight__frame-btn').first().click();
         await modalPage
           .waitForFunction(
