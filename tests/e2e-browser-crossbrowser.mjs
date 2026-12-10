@@ -316,6 +316,45 @@ async function main() {
         });
         await modalPage.waitForTimeout(450);
         console.log(`[CrossBrowser] ${spec.name}: opening project modal`);
+        const diag = await modalPage.evaluate(
+          () =>
+            new Promise((resolve) => {
+              const btn = document.querySelector('.project-spotlight__frame-btn');
+              if (!btn) return resolve({ present: false });
+              const r1 = btn.getBoundingClientRect();
+              const cs = getComputedStyle(btn);
+              const hit = document.elementFromPoint(r1.left + r1.width / 2, r1.top + r1.height / 2);
+              const t0 = performance.now();
+              const timer = setTimeout(
+                () =>
+                  resolve({
+                    present: true,
+                    rafTimeout: true,
+                    r1: { x: r1.x, y: r1.y, w: r1.width, h: r1.height },
+                    vis: cs.visibility,
+                    op: cs.opacity,
+                    hitTag: hit ? `${hit.tagName}.${hit.className}` : null,
+                  }),
+                1500
+              );
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  clearTimeout(timer);
+                  const r2 = btn.getBoundingClientRect();
+                  resolve({
+                    present: true,
+                    rafMs: Math.round(performance.now() - t0),
+                    r1: { x: r1.x, y: r1.y, w: r1.width, h: r1.height },
+                    r2: { x: r2.x, y: r2.y, w: r2.width, h: r2.height },
+                    vis: cs.visibility,
+                    op: cs.opacity,
+                    hitTag: hit ? `${hit.tagName}.${hit.className}` : null,
+                  });
+                });
+              });
+            })
+        );
+        console.log(`[CrossBrowser] ${spec.name}: pre-click diag=${JSON.stringify(diag)}`);
         await modalPage.locator('.project-spotlight__frame-btn').first().click({ timeout: 15000 });
         await modalPage
           .waitForFunction(
