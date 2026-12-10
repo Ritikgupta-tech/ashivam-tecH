@@ -149,6 +149,7 @@ async function main() {
             await burstPage.waitForTimeout(250);
           }
         }
+        await burstPage.close().catch(() => {});
         await burstContext.close();
 
         if (status429s.length > 0) {
@@ -156,6 +157,13 @@ async function main() {
           report.push({ engine: spec.name, check: 'burst-static-no-429', passed: false, status429s });
         } else {
           report.push({ engine: spec.name, check: 'burst-static-no-429', passed: true });
+        }
+        console.log(`[CrossBrowser] ${spec.name}: burst check complete`);
+
+        // Recycle WebKit process between phases on Linux CI to prevent WebKitWebProcess backing-store growth
+        if (isCi && spec.name === 'webkit') {
+          await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 4000))]);
+          browser = await spec.launch();
         }
 
         // Test 2: Full viewport + route visual, image decode, logo ratio, SVG & horizontal overflow checks
@@ -274,6 +282,11 @@ async function main() {
 
           await page.close().catch(() => {});
           await context.close();
+          console.log(`[CrossBrowser] ${spec.name}: viewport ${vp.name} complete`);
+          if (isCi && spec.name === 'webkit') {
+            await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 4000))]);
+            browser = await spec.launch();
+          }
         }
 
         // Test 3: Interactive Project Modal screen switcher + mobile preview screenshot check on desktop-1440
@@ -282,11 +295,27 @@ async function main() {
         await modalPage.goto(`${baseUrl}/solutions`, { waitUntil: 'domcontentloaded', timeout: 20000 });
         await modalPage.waitForTimeout(300);
         await modalPage.locator('.project-spotlight__frame-btn').first().click();
-        await modalPage.waitForTimeout(250);
+        await modalPage
+          .waitForFunction(
+            () => {
+              const img = document.querySelector('.project-modal__img');
+              return Boolean(img && img.complete && img.naturalWidth > 0);
+            },
+            { timeout: 6000 }
+          )
+          .catch(() => {});
         const mobileTab = modalPage.locator('.project-modal__view-tab', { hasText: /Mobile/i }).first();
         if (await mobileTab.isVisible()) {
           await mobileTab.click();
-          await modalPage.waitForTimeout(250);
+          await modalPage
+            .waitForFunction(
+              () => {
+                const img = document.querySelector('.project-modal__img');
+                return Boolean(img && img.complete && img.naturalWidth > 0);
+              },
+              { timeout: 6000 }
+            )
+            .catch(() => {});
         }
         const modalCheck = await modalPage.evaluate(() => {
           const img = document.querySelector('.project-modal__img');
