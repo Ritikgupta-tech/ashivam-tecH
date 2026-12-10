@@ -186,9 +186,18 @@ async function main() {
         }
         console.log(`[CrossBrowser] ${spec.name}: burst check complete`);
 
+        if (isCi && spec.name === 'webkit') {
+          await browser.close().catch(() => {});
+          browser = await spec.launch();
+        }
+
         // Test 2: Full viewport + route visual, image decode, logo ratio, SVG & horizontal overflow checks
         for (let vpIdx = 0; vpIdx < VIEWPORTS.length; vpIdx++) {
           const vp = VIEWPORTS[vpIdx];
+          if (isCi && spec.name === 'webkit' && vpIdx > 0 && vpIdx % 2 === 0) {
+            await browser.close().catch(() => {});
+            browser = await spec.launch();
+          }
           const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
           const page = await context.newPage();
           const consoleErrors = [];
