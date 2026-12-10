@@ -186,18 +186,9 @@ async function main() {
         }
         console.log(`[CrossBrowser] ${spec.name}: burst check complete`);
 
-        if (isCi && spec.name === 'webkit') {
-          await browser.close().catch(() => {});
-          browser = await spec.launch();
-        }
-
         // Test 2: Full viewport + route visual, image decode, logo ratio, SVG & horizontal overflow checks
         for (let vpIdx = 0; vpIdx < VIEWPORTS.length; vpIdx++) {
           const vp = VIEWPORTS[vpIdx];
-          if (isCi && spec.name === 'webkit' && vpIdx > 0 && vpIdx % 2 === 0) {
-            await browser.close().catch(() => {});
-            browser = await spec.launch();
-          }
           const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
           const page = await context.newPage();
           const consoleErrors = [];
@@ -316,10 +307,6 @@ async function main() {
         }
 
         // Test 3: Interactive Project Modal screen switcher + mobile preview screenshot check on desktop-1440
-        if (isCi && spec.name === 'webkit') {
-          await browser.close().catch(() => {});
-          browser = await spec.launch();
-        }
         const modalCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
         const modalPage = await modalCtx.newPage();
         await gotoWithRetry(modalPage, `${baseUrl}/solutions`, baseUrl);
@@ -327,8 +314,9 @@ async function main() {
           const el = document.querySelector('.project-spotlight__frame-btn');
           if (el) el.scrollIntoView({ behavior: 'instant', block: 'center' });
         });
-        await modalPage.waitForTimeout(500);
-        await modalPage.locator('.project-spotlight__frame-btn').first().click();
+        await modalPage.waitForTimeout(450);
+        console.log(`[CrossBrowser] ${spec.name}: opening project modal`);
+        await modalPage.locator('.project-spotlight__frame-btn').first().click({ timeout: 15000 });
         await modalPage
           .waitForFunction(
             () => {
