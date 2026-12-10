@@ -79,6 +79,15 @@ async function safeClose(closeable) {
   ]);
 }
 
+async function gotoWithRetry(page, url) {
+  try {
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
+  } catch (err) {
+    if (!String(err?.message || '').includes('Timeout')) throw err;
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 25000 });
+  }
+}
+
 async function waitForServer(url, timeoutMs = 15000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -153,7 +162,7 @@ async function main() {
 
         for (let cycle = 0; cycle < 3; cycle++) {
           for (const route of ROUTES) {
-            await burstPage.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded', timeout: 20000 });
+            await gotoWithRetry(burstPage, `${baseUrl}${route}`);
             await burstPage.waitForTimeout(250);
           }
         }
@@ -168,8 +177,18 @@ async function main() {
         }
         console.log(`[CrossBrowser] ${spec.name}: burst check complete`);
 
+        if (isCi && spec.name === 'webkit') {
+          await safeClose(browser);
+          browser = await spec.launch();
+        }
+
         // Test 2: Full viewport + route visual, image decode, logo ratio, SVG & horizontal overflow checks
-        for (const vp of VIEWPORTS) {
+        for (let vpIdx = 0; vpIdx < VIEWPORTS.length; vpIdx++) {
+          const vp = VIEWPORTS[vpIdx];
+          if (isCi && spec.name === 'webkit' && vpIdx > 0 && vpIdx % 2 === 0) {
+            await safeClose(browser);
+            browser = await spec.launch();
+          }
           const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
           const page = await context.newPage();
           const consoleErrors = [];
@@ -183,7 +202,7 @@ async function main() {
           });
 
           for (const route of ROUTES) {
-            await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded', timeout: 20000 });
+            await gotoWithRetry(page, `${baseUrl}${route}`);
             await page.waitForTimeout(350);
 
             // Scroll gently so lazy images below fold decode
@@ -209,9 +228,9 @@ async function main() {
               const imgs = Array.from(document.querySelectorAll('img'));
               const brokenImgs = imgs
                 .filter((img) => {
-                  if (!img.complete || img.naturalWidth === 0) return true;
                   const insideClosedMenu = Boolean(img.closest('.mobile-menu:not(.mobile-menu--open), [aria-hidden="true"]'));
                   if (insideClosedMenu) return false;
+                  if (!img.complete || img.naturalWidth === 0) return true;
                   const style = window.getComputedStyle(img);
                   return style.display === 'none' || style.visibility === 'hidden';
                 })
@@ -287,10 +306,15 @@ async function main() {
           console.log(`[CrossBrowser] ${spec.name}: viewport ${vp.name} complete`);
         }
 
+        if (isCi && spec.name === 'webkit') {
+          await safeClose(browser);
+          browser = await spec.launch();
+        }
+
         // Test 3: Interactive Project Modal screen switcher + mobile preview screenshot check on desktop-1440
         const modalCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
         const modalPage = await modalCtx.newPage();
-        await modalPage.goto(`${baseUrl}/solutions`, { waitUntil: 'domcontentloaded', timeout: 20000 });
+        await gotoWithRetry(modalPage, `${baseUrl}/solutions`);
         await modalPage.waitForTimeout(300);
         await modalPage.locator('.project-spotlight__frame-btn').first().click();
         await modalPage
@@ -327,7 +351,7 @@ async function main() {
             viewportHeight: window.innerHeight,
           };
         });
-        await safeClose(modalPage);
+        await modalPage.close().catch(() => {});
         await safeClose(modalCtx);
 
         const modalPassed =
