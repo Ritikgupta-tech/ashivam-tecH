@@ -313,7 +313,17 @@ test("Hostinger Persistent Uploads: honors shared UPLOAD_ROOT outside ephemeral 
       folder: "hr-documents",
     });
     assert.ok(resolved?.stream, "Shared upload stream must resolve across release swaps");
-    resolved.stream.destroy();
+    const chunks = [];
+    for await (const chunk of resolved.stream) {
+      chunks.push(chunk);
+    }
+    if (!resolved.stream.closed) {
+      await new Promise((resolve) => resolved.stream.once("close", resolve));
+    }
+    assert.ok(
+      Buffer.concat(chunks).toString("utf8").includes("%PDF-1.4"),
+      "Resolved stream content must match uploaded payload"
+    );
 
     await deleteFile({
       storageProvider: "local",

@@ -26,17 +26,19 @@
 
 ---
 
-## 2. Email & SMTP Delivery Variables
+## 2. Email & Transactional Delivery Variables
 
 | Variable | Required | Value | Purpose |
 | :--- | :---: | :--- | :--- |
-| `EMAIL_PROVIDER` | **Yes** | `smtp` | Primary SMTP email transport |
+| `EMAIL_PROVIDER` | **Yes** | `brevo` (live prod), `smtp`, or `resend` | Active email delivery transport |
 | `COMPANY_NOTIFICATION_EMAIL` | **Yes** | `ashivamtechnologies@gmail.com` | Mandatory corporate notification recipient |
-| `SMTP_HOST` | With email | `smtp.gmail.com` / `smtp-relay.brevo.com` | SMTP server host |
-| `SMTP_PORT` | With email | `465` or `587` | SMTP port |
-| `SMTP_SECURE` | With email | `true` (`465`) / `false` (`587`) | Implicit SSL/TLS mode |
-| `SMTP_USER` | With email | SMTP login username | SMTP auth user |
-| `SMTP_PASS` | With email | SMTP secret / App Password | SMTP auth credential |
+| `BREVO_API_KEY` | When `brevo` | Brevo HTTPS v3 API key | HTTP transactional email delivery (avoids shared-host SMTP throttling) |
+| `BREVO_SENDER` | Recommended | `Ashivam Technologies <ashivamtechnologies@gmail.com>` | Verified Brevo sender identity |
+| `SMTP_HOST` | When `smtp` | `smtp.gmail.com` / `smtp-relay.brevo.com` | SMTP server host |
+| `SMTP_PORT` | When `smtp` | `465` or `587` | SMTP port |
+| `SMTP_SECURE` | When `smtp` | `true` (`465`) / `false` (`587`) | Implicit SSL/TLS mode |
+| `SMTP_USER` | When `smtp` | SMTP login username | SMTP auth user |
+| `SMTP_PASS` / `SMTP_PASSWORD` | When `smtp` | SMTP secret / App Password | SMTP auth credential |
 | `SMTP_FROM` / `EMAIL_FROM` | Recommended | `Ashivam Technologies <ashivamtechnologies@gmail.com>` | Verified sender header |
 
 ---
