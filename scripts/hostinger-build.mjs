@@ -25,6 +25,27 @@ if (!fs.existsSync(VITE_ENTRY)) {
 console.log('[Hostinger Build] Compiling production React SPA bundle...');
 execSync('npx vite build', { cwd: ROOT, stdio: 'inherit' });
 
+// Inline root Vite stylesheet directly into dist/index.html to eliminate the render-blocking
+// stylesheet round-trip on first paint while preserving all dynamic chunk stylesheets.
+const distHtmlPath = path.join(ROOT, 'dist', 'index.html');
+if (fs.existsSync(distHtmlPath)) {
+  let distHtml = fs.readFileSync(distHtmlPath, 'utf8');
+  const rootCssLinkMatch = distHtml.match(/<link\s+rel="stylesheet"[^>]*href="(\/assets\/index-[^"]+\.css)"[^>]*>/i);
+  if (rootCssLinkMatch) {
+    const cssRelPath = rootCssLinkMatch[1].replace(/^\//, '');
+    const cssFilePath = path.join(ROOT, 'dist', cssRelPath);
+    if (fs.existsSync(cssFilePath)) {
+      const rawCss = fs.readFileSync(cssFilePath, 'utf8');
+      distHtml = distHtml.replace(
+        rootCssLinkMatch[0],
+        () => `<style data-ashivam-critical-css>${rawCss}</style>`
+      );
+      fs.writeFileSync(distHtmlPath, distHtml, 'utf8');
+      console.log(`[Hostinger Build] Inlined root CSS (${cssRelPath}, ${rawCss.length} bytes) into dist/index.html to remove render-blocking CSS.`);
+    }
+  }
+}
+
 const manifestPath = path.join(ROOT, 'dist', 'seo-manifest.json');
 fs.writeFileSync(manifestPath, JSON.stringify(buildRouteSeoManifest(), null, 2), 'utf8');
 console.log('[Hostinger Build] Emitted dist/seo-manifest.json for server-side route metadata.');

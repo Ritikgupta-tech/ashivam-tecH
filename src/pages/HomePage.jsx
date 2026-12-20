@@ -1,18 +1,18 @@
 import { useEffect, lazy, Suspense } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useCustomCursor } from '../hooks/useCursor';
 import Navbar from '../components/Navbar/Navbar';
 import Hero from '../components/Hero/Hero';
 import About from '../components/About/About';
-import Stats from '../components/Stats/Stats';
-import Services from '../components/Services/Services';
-import Solutions from '../components/Solutions/Solutions';
 import Footer from '../components/Footer/Footer';
 import { updatePageMeta } from '../utils/seo';
 import { STATIC_PUBLIC_ROUTES } from '../seo/routeCatalog';
 import '../App.css';
 
+// Lazy-load all below-the-fold sections so first paint only ships Navbar + Hero + About
+const Stats = lazy(() => import('../components/Stats/Stats'));
+const Services = lazy(() => import('../components/Services/Services'));
+const Solutions = lazy(() => import('../components/Solutions/Solutions'));
 const FeaturedWork = lazy(() => import('../components/FeaturedWork/FeaturedWork'));
 const WhyAshivam = lazy(() => import('../components/WhyAshivam/WhyAshivam'));
 const Process = lazy(() => import('../components/Process/Process'));
@@ -20,7 +20,6 @@ const CareersTeaser = lazy(() => import('../components/CareersTeaser/CareersTeas
 const Contact = lazy(() => import('../components/Contact/Contact'));
 
 export default function HomePage() {
-  useScrollReveal();
   const { dotRef, ringRef } = useCustomCursor();
   const location = useLocation();
 
@@ -63,10 +62,10 @@ export default function HomePage() {
         <main id="main-content">
           <Hero />
           <About />
-          <Stats />
-          <Services />
-          <Solutions />
-          <Suspense fallback={<div id="projects" style={{ minHeight: '360px' }} aria-hidden="true" />}>
+          <Suspense fallback={<div id="projects" style={{ minHeight: '420px' }} aria-hidden="true" />}>
+            <Stats />
+            <Services />
+            <Solutions />
             <FeaturedWork />
             <WhyAshivam />
             <Process />

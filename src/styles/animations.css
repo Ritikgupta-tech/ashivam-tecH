@@ -191,22 +191,22 @@
 
 /* ---------- Page Load Sequence ---------- */
 .page-load-1 {
-  animation: slideDown 0.45s var(--ease-out) 0.05s both;
+  animation: slideDown 0.25s var(--ease-out) 0s both;
 }
 .page-load-2 {
-  animation: slideUp 0.5s var(--ease-out) 0.1s both;
+  animation: slideUp 0.28s var(--ease-out) 0s both;
 }
 .page-load-3 {
-  animation: slideUp 0.5s var(--ease-out) 0.2s both;
+  animation: slideUp 0.28s var(--ease-out) 0.04s both;
 }
 .page-load-4 {
-  animation: slideUp 0.5s var(--ease-out) 0.28s both;
+  animation: slideUp 0.28s var(--ease-out) 0.08s both;
 }
 .page-load-5 {
-  animation: slideUp 0.5s var(--ease-out) 0.36s both;
+  animation: slideUp 0.28s var(--ease-out) 0.12s both;
 }
 .page-load-6 {
-  animation: scaleIn 0.5s var(--ease-spring) 0.45s both;
+  animation: scaleIn 0.3s var(--ease-spring) 0.15s both;
 }
 
 /* ---------- Gradient Move ---------- */
