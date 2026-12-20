@@ -33,10 +33,18 @@ export function useScrollReveal(options = {}) {
       });
     };
 
+    let visibilityRaf = 0;
+    const scheduleVisibilityCheck = () => {
+      if (!visibilityRaf) {
+        visibilityRaf = requestAnimationFrame(() => {
+          visibilityRaf = 0;
+          updateVisibility();
+        });
+      }
+    };
+
     // Run initial visibility check after the first layout frame to avoid forced synchronous reflow
-    const initialRaf = requestAnimationFrame(() => {
-      updateVisibility();
-    });
+    scheduleVisibilityCheck();
 
     if (!('IntersectionObserver' in window)) {
       // Fallback for environments without IntersectionObserver
@@ -72,18 +80,18 @@ export function useScrollReveal(options = {}) {
     // Watch for dynamically added DOM elements (tab filters, async jobs, etc.)
     const mutationObserver = new MutationObserver(() => {
       observePending();
-      updateVisibility();
+      scheduleVisibilityCheck();
     });
 
     mutationObserver.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener('scroll', updateVisibility, { passive: true });
-    window.addEventListener('resize', updateVisibility, { passive: true });
+    window.addEventListener('scroll', scheduleVisibilityCheck, { passive: true });
+    window.addEventListener('resize', scheduleVisibilityCheck, { passive: true });
 
     return () => {
-      cancelAnimationFrame(initialRaf);
+      if (visibilityRaf) cancelAnimationFrame(visibilityRaf);
       clearTimeout(fallbackTimer);
-      window.removeEventListener('scroll', updateVisibility);
-      window.removeEventListener('resize', updateVisibility);
+      window.removeEventListener('scroll', scheduleVisibilityCheck);
+      window.removeEventListener('resize', scheduleVisibilityCheck);
       observer.disconnect();
       mutationObserver.disconnect();
       document.documentElement.classList.remove('has-scroll-reveal');

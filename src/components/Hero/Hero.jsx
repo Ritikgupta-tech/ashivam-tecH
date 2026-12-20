@@ -31,28 +31,29 @@ export default function Hero() {
 
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+
     const initParticles = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = heroEl.offsetWidth;
-      const height = heroEl.offsetHeight;
+      canvasWidth = heroEl.offsetWidth;
+      canvasHeight = heroEl.offsetHeight;
 
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
+      canvas.width = canvasWidth * dpr;
+      canvas.height = canvasHeight * dpr;
 
       ctx.resetTransform?.();
       ctx.scale(dpr, dpr);
 
-      const isMobile = width < 768;
+      const isMobile = canvasWidth < 768;
       const count = isMobile ? 14 : 30;
       particles = [];
 
       for (let i = 0; i < count; i++) {
         const isGold = Math.random() > 0.35;
         particles.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
+          x: Math.random() * canvasWidth,
+          y: Math.random() * canvasHeight,
           r: Math.random() * (isMobile ? 1.0 : 1.3) + 1.2,
           vx: (Math.random() - 0.5) * (isMobile ? 0.16 : 0.22),
           vy: (Math.random() - 0.5) * (isMobile ? 0.16 : 0.22),
@@ -88,8 +89,9 @@ export default function Hero() {
     const draw = () => {
       if (!isVisible || !isTabVisible) return;
 
-      const width = heroEl.offsetWidth;
-      const height = heroEl.offsetHeight;
+      const width = canvasWidth;
+      const height = canvasHeight;
+      if (!width || !height) return;
       const isMobile = width < 768;
 
       ctx.clearRect(0, 0, width, height);

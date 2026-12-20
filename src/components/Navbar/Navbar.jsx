@@ -16,14 +16,24 @@ const MOBILE_MENU_ID = 'mobile-nav-drawer';
 function useScrollProgress() {
   const [progress, setProgress] = useState(0);
   useEffect(() => {
-    const update = () => {
+    let rafId = 0;
+    const measure = () => {
+      rafId = 0;
       const scrollTop = window.scrollY;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       setProgress(docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0);
     };
-    window.addEventListener('scroll', update, { passive: true });
-    update();
-    return () => window.removeEventListener('scroll', update);
+    const scheduleUpdate = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(measure);
+      }
+    };
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    scheduleUpdate();
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+    };
   }, []);
   return progress;
 }

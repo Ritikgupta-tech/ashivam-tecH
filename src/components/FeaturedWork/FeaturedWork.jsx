@@ -62,12 +62,12 @@ export default function FeaturedWork() {
                 </div>
                 <div className="project-card__shot-wrap">
                   <img
-                    src={project.previewImage.replace('/hero.webp', '/hero-640.webp')}
-                    srcSet={`${project.previewImage.replace('/hero.webp', '/hero-640.webp')} 640w, ${project.previewImage} 1280w`}
-                    sizes="(max-width: 768px) 92vw, 390px"
+                    src={project.previewImage.replace('/hero.webp', '/hero-400.webp')}
+                    srcSet={`${project.previewImage.replace('/hero.webp', '/hero-400.webp')} 400w, ${project.previewImage.replace('/hero.webp', '/hero-640.webp')} 640w, ${project.previewImage} 1280w`}
+                    sizes="(max-width: 768px) 340px, 370px"
                     alt={project.previewAlt}
-                    width="640"
-                    height="400"
+                    width="400"
+                    height="250"
                     loading="eager"
                     decoding="async"
                     className="project-card__shot"

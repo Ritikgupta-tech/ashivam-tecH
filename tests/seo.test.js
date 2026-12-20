@@ -116,6 +116,10 @@ test('NotFoundPage, Vercel mirror headers, and image assets enforce crawl protec
 
   assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public/logo-symbol.webp')), 'logo-symbol.webp must exist');
   assert.ok(
+    fs.existsSync(path.resolve(process.cwd(), 'public/assets/projects/ashi-hack-2027/hero-400.webp')),
+    '400w responsive project thumbnail must exist'
+  );
+  assert.ok(
     fs.existsSync(path.resolve(process.cwd(), 'public/assets/projects/ashi-hack-2027/hero-640.webp')),
     '640w responsive project thumbnail must exist'
   );
