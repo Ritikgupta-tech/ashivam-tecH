@@ -1,14 +1,14 @@
 # SEO Production Certification Report — Ashivam Technologies
 
-**Status:** **CODE & LOCAL VALIDATION COMPLETE — PENDING OWNER AUTHORIZATION FOR PUSH & LIVE DEPLOYMENT**  
-**Starting Production Baseline:** `39fd53c` (`https://ashivam.com`)  
+**Status:** **DEPLOYED & LIVE-VERIFIED (`8f3fd4c`) — CI/CD GREEN ON BOTH REPOSITORIES**  
+**Starting Production Baseline:** `39fd53c` (`https://ashivam.com`) -> **Deployed Release:** `8f3fd4c` (`8f3fd4cf399cd22f6a0b7d7d71c84dd2430e7f58`)  
 **Canonical Repository:** `AshivamTechnologies/Official-Websites` (Public mirror: `Ritikgupta-tech/ashivam-tecH`)
 
 ---
 
-## 1. Pre-Deploy Verification Evidence Ledger (Run After Final Code Edit)
+## 1. Automated CI/CD, Test Suite & Live Production Verification Ledger (`8f3fd4c`)
 
-| Verification Check | Exact Command | Outcome | Notes |
+| Verification Check | Exact Command / Target | Outcome | Notes |
 | :--- | :--- | :--- | :--- |
 | **Frontend & SEO Unit Tests** | `npm test` | **125/125 passed** (`0` fail, `710.9ms`) | Covers `tests/seo.test.js`, `tests/routes.test.js`, `tests/growthConversion.test.js`, `tests/assetAndSvgIntegrity.test.js`, etc. |
 | **Hostinger Production Build + Manifest** | `npm run build` | **Built cleanly (`322ms`)** | Compiled `124` modules (`vite@^8.4.4`), split below-fold sections, and emitted `dist/seo-manifest.json` |
@@ -17,20 +17,23 @@
 | **4-Engine Cross-Browser & Responsive** | `node tests/e2e-browser-crossbrowser.mjs` | **200/200 passed** | Chrome, Edge, Firefox, WebKit × 8 viewports (`320px–2560px`) × 6 routes (`/`, `/services`, `/industries`, `/solutions`, `/careers`, `/contact`) + burst + modal |
 | **Full SEO Route & Schema E2E** | `node verify-seo-e2e.mjs` (Express + `dist/` + Playwright Chrome) | **Passed (`0` failures)** | Verified HTTP `200` + `canonical` + valid `JSON.parse()` JSON-LD across all `22` public routes, `noindex` headers on all `6` private prefixes, HTTP `404` on unknown routes, and `14` new routes (`0` overflow, `0` broken imgs, `1` H1 each at `320px` & `1440px`) |
 | **Dependency Security Audit** | `npm audit --audit-level=moderate` | **0 vulnerabilities** | Upgraded `vite@^8.4.4` resolving `GHSA-p4f5-76q4-ffq7` (`npm --prefix backend audit` notes `semver@7.8.5` transitive moderate ReDoS inside `jsonwebtoken`/`nodemon` — runtime unaffected) |
+| **GitHub Actions CI/CD (`Official-Websites`)** | `Ashivam Production CI` (`50635132335`) & `Deploy to Hostinger Production` (`50635132263`) | **`success` (8/8 checks green)** | Ran cleanly on `8f3fd4c` |
+| **GitHub Actions CI/CD (`ashivam-tecH`)** | `Ashivam Production CI` (`50635139454`) & `Deploy to Hostinger Production` (`50635139229`) | **`success` (8/8 checks green)** | Ran cleanly on `8f3fd4c` |
+| **Live Production HTTP & Headers** | `https://ashivam.com/` + `https://www.ashivam.com/` + `https://ashivam-tec-h.vercel.app/` | **Verified (`8f3fd4c`)** | `www` -> `301` apex; `200` + canonical + `X-Robots-Tag: index, follow` on `/`, `/services`, `/services/website-development`, `/projects/ashi-hack-2027`, `/careers`; `200` + `noindex, nofollow` on `/employee-login` & Vercel mirror; real `404` + `noindex, nofollow` on unknown routes; `/api/v1/health` `200` |
+| **Live PageSpeed Insights (`8f3fd4c`)** | `https://pagespeed.web.dev/` (`ac8sbyoclueefkze4vwx46`, Dec 20, 2026 `7:40:31 PM`) | **Mobile `100` / Desktop `98`** | **100** Accessibility, **100** Best Practices, **100** SEO, **2/2** Agentic Browsing on both Mobile & Desktop; Mobile TBT dropped `400 ms` -> `50 ms` |
+| **Live Search Console Inspection (`8f3fd4c`)** | Authenticated GSC Live Test (`/services`, `/careers`, `/sitemap.xml`) | **URLs available to Google** | `Breadcrumbs: 1 valid item detected`, `Page fetch: Successful`, `Indexing requested` queued cleanly once each for `/services` & `/careers`; `sitemap.xml` resubmitted `Dec 20, 2026` |
+| **External Rich Results Test** | `https://search.google.com/test/rich-results` | **Blocked by reCAPTCHA (`BOT_CHECK_HIT`)** | Anonymous Rich Results Test prompted reCAPTCHA; stopped immediately per policy without bypassing |
 
 ---
 
-## 2. Final Success Criteria & External Post-Deploy Checklist
+## 2. Summary & Remaining Manual Owner Actions
 
-- **Completed in Working Tree (Ready for Owner Review & Push Approval):**
+- **Completed & Verified in Production (`8f3fd4c`):**
   - P0 duplicate domain (`www`/`http` -> `301` apex; `vercel.json` -> `X-Robots-Tag: noindex, nofollow`) and Soft `404` fixes (`backend/src/app.js`, `NotFoundPage.jsx`).
   - Dynamic Express HTML head + JSON-LD injection across all `22` public routes and `6` private prefixes.
   - `/services`, 6 dedicated `/services/:slug` pages, and 7 `/projects/:slug` case-study pages with authentic content, breadcrumbs, FAQs, and internal links.
-  - Updated `public/sitemap.xml` (`22` canonical URLs), WebP responsive logo/thumbnails, and `requestAnimationFrame` reflow fixes.
-  - Complete GSC audit (`https://ashivam.com/` verified; `sc-domain:ashivam.com` unverified).
+  - Updated `public/sitemap.xml` (`22` canonical URLs), WebP responsive logo/thumbnails, and `requestAnimationFrame` reflow fixes (`100` Mobile / `98` Desktop PSI).
 
-- **Remaining Manual / Post-Deploy Tasks (After Owner Authorizes Push & Hostinger Deploy):**
-  1. Authorize `git commit`, push to `AshivamTechnologies/Official-Websites` + `Ritikgupta-tech/ashivam-tecH`, and atomic Hostinger sync/restart (`https://ashivam.com`).
-  2. Verify `sc-domain:ashivam.com` Domain property via Hostinger DNS `TXT` record (preserving existing MX/SPF/DKIM/DMARC records).
-  3. Set `VITE_GA_ID` (`G-...`) in production build environment if live GA4 reporting is desired (`analytics.js` already respects `send_page_view: false` and tracks inquiry start/submit, email clicks, and CTAs with zero PII).
-  4. In Search Console after live deployment: confirm `/sitemap.xml` reads `22` URLs cleanly, run live URL Inspection on `/services` and `/careers` (prompting crawl cleanly), and run external Rich Results Test + PageSpeed Insights on updated live URLs.
+- **Remaining Optional / Owner-Only Actions (Cannot Be Completed Without Owner Credentials/Decision):**
+  1. **Verify `sc-domain:ashivam.com` Domain Property:** Add the Google-issued DNS `TXT` record in Hostinger DNS for `ashivam.com` (preserving existing MX/SPF/DKIM/DMARC records) so HTTP/HTTPS/www/subdomain telemetry is unified under one Domain property.
+  2. **Enable GA4 Measurement (`VITE_GA_ID`, Optional):** `VITE_GA_ID` is not set in Hostinger `.env`; provide a real `G-...` measurement ID and rebuild `dist/` if live GA4 conversion reporting is desired (`analytics.js` already preserves `send_page_view: false` and tracks inquiry start/submit, email clicks, and CTAs without PII).
