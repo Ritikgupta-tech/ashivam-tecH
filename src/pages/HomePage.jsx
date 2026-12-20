@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useCustomCursor } from '../hooks/useCursor';
@@ -8,14 +8,16 @@ import About from '../components/About/About';
 import Stats from '../components/Stats/Stats';
 import Services from '../components/Services/Services';
 import Solutions from '../components/Solutions/Solutions';
-import FeaturedWork from '../components/FeaturedWork/FeaturedWork';
-import WhyAshivam from '../components/WhyAshivam/WhyAshivam';
-import Process from '../components/Process/Process';
-import CareersTeaser from '../components/CareersTeaser/CareersTeaser';
-import Contact from '../components/Contact/Contact';
 import Footer from '../components/Footer/Footer';
 import { updatePageMeta } from '../utils/seo';
+import { STATIC_PUBLIC_ROUTES } from '../seo/routeCatalog';
 import '../App.css';
+
+const FeaturedWork = lazy(() => import('../components/FeaturedWork/FeaturedWork'));
+const WhyAshivam = lazy(() => import('../components/WhyAshivam/WhyAshivam'));
+const Process = lazy(() => import('../components/Process/Process'));
+const CareersTeaser = lazy(() => import('../components/CareersTeaser/CareersTeaser'));
+const Contact = lazy(() => import('../components/Contact/Contact'));
 
 export default function HomePage() {
   useScrollReveal();
@@ -23,10 +25,15 @@ export default function HomePage() {
   const location = useLocation();
 
   useEffect(() => {
+    const homeMeta = STATIC_PUBLIC_ROUTES.find((r) => r.path === '/');
     updatePageMeta({
-      title: 'Ashivam Technologies — Endless Innovation. Limitless Possibilities.',
-      description: 'Ashivam Technologies is an enterprise software engineering company building scalable web applications, native mobile apps, and robust cloud APIs.',
+      title: homeMeta?.title || 'Ashivam Technologies | Software, Web & App Development India',
+      description:
+        homeMeta?.description ||
+        'Ashivam Technologies is a software development company in Agra, India building custom web applications, Android mobile apps, ERP systems, and AI solutions.',
       canonical: 'https://ashivam.com/',
+      robots: 'index, follow',
+      schema: null,
     });
 
     const sectionName = location.pathname.replace(/^\//, '').toLowerCase();
@@ -59,11 +66,13 @@ export default function HomePage() {
           <Stats />
           <Services />
           <Solutions />
-          <FeaturedWork />
-          <WhyAshivam />
-          <Process />
-          <CareersTeaser />
-          <Contact />
+          <Suspense fallback={<div id="projects" style={{ minHeight: '360px' }} aria-hidden="true" />}>
+            <FeaturedWork />
+            <WhyAshivam />
+            <Process />
+            <CareersTeaser />
+            <Contact />
+          </Suspense>
         </main>
         <Footer />
       </div>

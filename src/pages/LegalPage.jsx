@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar/Navbar';
 import Footer from '../components/Footer/Footer';
 import { ShieldIcon, ArrowRightIcon, CheckIcon } from '../components/icons';
 import { updatePageMeta } from '../utils/seo';
+import { STATIC_PUBLIC_ROUTES, buildStaticRouteSchemaGraph } from '../seo/routeCatalog';
 import './LegalPage.css';
 
 const TABS = [
@@ -29,20 +30,21 @@ export default function LegalPage({ initialTab = 'privacy' }) {
   }, [location.pathname]);
 
   useEffect(() => {
-    const titles = {
-      privacy: 'Privacy Policy | Ashivam Technologies',
-      terms: 'Terms of Service | Ashivam Technologies',
-      security: 'Enterprise Security Architecture | Ashivam Technologies',
+    const pathMap = {
+      privacy: '/privacy-policy',
+      terms: '/terms-of-service',
+      security: '/security',
     };
-    const descriptions = {
-      privacy: 'Official Privacy Policy of Ashivam Technologies. Learn how we handle enterprise data, inquiries, confidentiality, and user rights.',
-      terms: 'Terms of Service governing engineering consulting, intellectual property, project delivery, and SLAs at Ashivam Technologies.',
-      security: 'Enterprise security standards, infrastructure encryption, database parameterization, and vulnerability disclosure protocols.',
-    };
+    const canonicalPath = pathMap[activeTab] || '/privacy-policy';
+    const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === canonicalPath);
     updatePageMeta({
-      title: titles[activeTab] || titles.privacy,
-      description: descriptions[activeTab] || descriptions.privacy,
-      canonical: `https://ashivam.com/${activeTab === 'privacy' ? 'privacy-policy' : activeTab === 'terms' ? 'terms-of-service' : 'security'}`,
+      title: meta?.title || 'Privacy Policy | Ashivam Technologies',
+      description:
+        meta?.description ||
+        'Official Privacy Policy of Ashivam Technologies. Learn how we handle enterprise data, inquiries, confidentiality, and user rights.',
+      canonical: meta?.canonical || `https://ashivam.com${canonicalPath}`,
+      robots: 'index, follow',
+      schema: buildStaticRouteSchemaGraph(meta),
     });
   }, [activeTab]);
 

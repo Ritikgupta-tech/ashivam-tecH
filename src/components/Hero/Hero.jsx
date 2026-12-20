@@ -45,7 +45,7 @@ export default function Hero() {
       ctx.scale(dpr, dpr);
 
       const isMobile = width < 768;
-      const count = isMobile ? 22 : 36;
+      const count = isMobile ? 14 : 30;
       particles = [];
 
       for (let i = 0; i < count; i++) {
@@ -64,7 +64,9 @@ export default function Hero() {
       }
     };
 
-    initParticles();
+    let initRafId = requestAnimationFrame(() => {
+      initParticles();
+    });
 
     const handleResize = () => {
       clearTimeout(resizeTimer);
@@ -175,17 +177,18 @@ export default function Hero() {
       if (typeof window.requestIdleCallback === 'function') {
         idleHandle = window.requestIdleCallback(() => {
           animId = requestAnimationFrame(draw);
-        }, { timeout: 250 });
+        }, { timeout: 1200 });
       } else {
         idleHandle = window.setTimeout(() => {
           animId = requestAnimationFrame(draw);
-        }, 120);
+        }, 700);
       }
     } else {
       draw(); // Single static render for reduced motion
     }
 
     return () => {
+      cancelAnimationFrame(initRafId);
       cancelAnimationFrame(animId);
       if (idleHandle !== undefined) {
         if (typeof window.cancelIdleCallback === 'function') {

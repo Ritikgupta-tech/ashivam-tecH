@@ -20,13 +20,13 @@ export default function About() {
               Building Digital Experiences{' '}
               <span className="gradient-text-gold">With Purpose</span>
             </h2>
-            <p className="about__desc reveal reveal--delay-2">
+            <p className="about__desc">
               Ashivam Technologies is a technology-driven company headquartered in Agra, India, focused on creating useful,
               scalable and modern digital solutions. We believe that great software is not just
               about writing code — it's about understanding people, solving real problems, and
               delivering experiences that truly matter.
             </p>
-            <p className="about__desc reveal reveal--delay-3">
+            <p className="about__desc">
               From enterprise web applications to mobile experiences and backend architectures, we approach every
               project with craftsmanship, architectural rigor, and an uncompromising commitment to user satisfaction.
             </p>
@@ -47,7 +47,10 @@ export default function About() {
 
               {/* Center logo glow */}
               <div className="about__visual-core">
-                <img src="/logo-symbol.png" alt="Ashivam Technologies" className="about__visual-logo" width="98" height="56" loading="lazy" decoding="async" />
+                <picture>
+                  <source srcSet="/logo-symbol.webp" type="image/webp" />
+                  <img src="/logo-symbol.png" alt="Ashivam Technologies" className="about__visual-logo" width="98" height="56" loading="lazy" decoding="async" />
+                </picture>
               </div>
 
               {/* Pillar cards with isolated positioning slots for collision-free motion */}

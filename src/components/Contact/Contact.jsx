@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { COMPANY } from '../../data/content';
 import { submitInquiry } from '../../api';
-import { trackInquirySubmit } from '../../utils/analytics';
+import { trackInquiryStart, trackInquirySubmit, trackEmailClick } from '../../utils/analytics';
 import { CheckIcon, MapPinIcon, MailIcon, ShieldIcon } from '../icons';
 import './Contact.css';
 
@@ -124,8 +124,15 @@ export default function Contact({ compact = false }) {
   });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle');
+  const startedTracked = useRef(false);
 
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const set = (key) => (e) => {
+    if (!startedTracked.current) {
+      startedTracked.current = true;
+      trackInquiryStart(compact ? 'contact_page_form' : 'home_contact_form');
+    }
+    setForm((f) => ({ ...f, [key]: e.target.value }));
+  };
 
   const validate = () => {
     const e = {};
@@ -309,6 +316,7 @@ export default function Contact({ compact = false }) {
                         target={info.href.startsWith('http') ? '_blank' : undefined}
                         rel="noopener noreferrer"
                         aria-label={`${info.label}: ${info.value}`}
+                        onClick={info.href.startsWith('mailto:') ? () => trackEmailClick('contact_sidebar') : undefined}
                       >
                         {info.value}
                       </a>

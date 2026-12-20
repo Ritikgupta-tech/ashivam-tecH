@@ -1,0 +1,295 @@
+/* ============================================================
+   ASHIVAM TECHNOLOGIES — DEDICATED SERVICE & CASE STUDY PAGES
+   Fully responsive 320px -> 2560px using shared brand tokens
+   ============================================================ */
+
+.seo-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--clr-bg);
+  color: var(--clr-text);
+  overflow-x: clip;
+  width: 100%;
+}
+
+.seo-page__main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.seo-hero {
+  padding-top: var(--hero-offset-top, calc(7.5rem + env(safe-area-inset-top)));
+  padding-bottom: clamp(2.25rem, 4vw, 3.25rem);
+  background: radial-gradient(circle at 50% 8%, rgba(135, 206, 235, 0.16) 0%, transparent 58%);
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.seo-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  color: var(--clr-text-muted);
+  margin-bottom: 1.1rem;
+}
+
+.seo-breadcrumbs a {
+  color: var(--clr-sky-d, #1b6fa0);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.seo-breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.seo-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--clr-gold-dark, #785200);
+  background: rgba(197, 155, 39, 0.08);
+  border: 1px solid rgba(197, 155, 39, 0.28);
+  padding: 0.32rem 0.85rem;
+  border-radius: var(--radius-full);
+  margin-bottom: 0.9rem;
+}
+
+.seo-hero__title {
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+  color: var(--clr-navy);
+  margin-bottom: 0.85rem;
+  max-width: 860px;
+}
+
+.seo-hero__intro {
+  font-size: clamp(0.95rem, 1.35vw, 1.075rem);
+  color: var(--clr-text-muted);
+  line-height: 1.65;
+  max-width: 760px;
+  margin-bottom: 1.5rem;
+}
+
+.seo-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.seo-section {
+  padding: clamp(2.5rem, 4.5vw, 4rem) 0;
+}
+
+.seo-section--soft {
+  background: var(--clr-soft);
+  border-top: 1px solid var(--clr-border);
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.seo-section__title {
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  color: var(--clr-navy);
+  margin-bottom: 0.65rem;
+}
+
+.seo-section__subtitle {
+  color: var(--clr-text-muted);
+  max-width: 720px;
+  line-height: 1.65;
+  margin-bottom: 1.75rem;
+}
+
+.seo-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.seo-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.seo-card {
+  background: #ffffff;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--card-radius, 16px);
+  padding: 1.5rem;
+  box-shadow: 0 4px 16px rgba(11, 31, 58, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.seo-card__title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--clr-navy);
+  margin: 0;
+}
+
+.seo-card__desc {
+  color: var(--clr-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.seo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.seo-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  color: var(--clr-text-secondary, #334155);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.seo-list__icon {
+  color: var(--clr-gold-dark, #785200);
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.seo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.seo-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-full);
+  background: var(--clr-soft);
+  border: 1px solid var(--clr-border);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--clr-navy);
+}
+
+.seo-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 860px;
+}
+
+.seo-faq-item {
+  background: #ffffff;
+  border: 1px solid var(--clr-border);
+  border-radius: 14px;
+  padding: 1.25rem 1.35rem;
+}
+
+.seo-faq-item__q {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--clr-navy);
+  margin: 0 0 0.45rem;
+}
+
+.seo-faq-item__a {
+  color: var(--clr-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.seo-shot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.seo-shot-card {
+  background: #ffffff;
+  border: 1px solid var(--clr-border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.seo-shot-card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.seo-shot-card__caption {
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--clr-navy);
+  border-top: 1px solid var(--clr-border);
+}
+
+.seo-cta-banner {
+  background: linear-gradient(135deg, #0B1F3A 0%, #142F54 100%);
+  color: #ffffff;
+  border-radius: 20px;
+  padding: clamp(1.75rem, 3.5vw, 2.75rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.seo-cta-banner h2 {
+  color: #ffffff;
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+}
+
+.seo-cta-banner p {
+  color: #CBD5E1;
+  margin: 0;
+  max-width: 600px;
+  line-height: 1.6;
+}
+
+.seo-cta-banner a.seo-cta-mail {
+  color: #F4D35E;
+  font-weight: 600;
+}
+
+@media (max-width: 1024px) {
+  .seo-grid-3,
+  .seo-shot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .seo-grid-2,
+  .seo-grid-3,
+  .seo-shot-grid {
+    grid-template-columns: 1fr;
+  }
+}

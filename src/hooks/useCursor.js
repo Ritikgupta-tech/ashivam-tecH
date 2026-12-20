@@ -31,6 +31,8 @@ export function useCustomCursor() {
         dot.style.opacity = '1';
         ring.style.opacity = '1';
         ringPosRef.current = { x: e.clientX, y: e.clientY };
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = requestAnimationFrame(animate);
       }
       posRef.current = { x: e.clientX, y: e.clientY };
     };
@@ -63,7 +65,6 @@ export function useCustomCursor() {
       rafRef.current = requestAnimationFrame(animate);
     };
 
-    rafRef.current = requestAnimationFrame(animate);
     window.addEventListener('mousemove', onMove);
     document.addEventListener('mouseleave', onLeave);
     document.addEventListener('mouseenter', onEnter);

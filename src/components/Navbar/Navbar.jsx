@@ -159,14 +159,17 @@ export default function Navbar() {
             className="navbar__logo"
           >
             <div className="navbar__logo-mark">
-              <img
-                src="/logo-symbol.png"
-                alt=""
-                aria-hidden="true"
-                className="navbar__logo-img"
-                width="44"
-                height="25"
-              />
+              <picture>
+                <source srcSet="/logo-symbol.webp" type="image/webp" />
+                <img
+                  src="/logo-symbol.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="navbar__logo-img"
+                  width="44"
+                  height="25"
+                />
+              </picture>
             </div>
             <div className="navbar__logo-text">
               <span className="navbar__logo-name">Ashivam</span>{' '}
@@ -253,13 +256,16 @@ export default function Navbar() {
               onClick={closeMenu}
               aria-label="Ashivam Technologies — Home"
             >
-              <img
-                src="/logo-symbol.png"
-                alt="Ashivam Technologies"
-                className="mobile-menu__logo-img"
-                width="38"
-                height="22"
-              />
+              <picture>
+                <source srcSet="/logo-symbol.webp" type="image/webp" />
+                <img
+                  src="/logo-symbol.png"
+                  alt="Ashivam Technologies"
+                  className="mobile-menu__logo-img"
+                  width="38"
+                  height="22"
+                />
+              </picture>
               <div className="mobile-menu__logo-text">
                 <span className="mobile-menu__logo-name">Ashivam</span>
                 <span className="mobile-menu__logo-sub">Technologies</span>

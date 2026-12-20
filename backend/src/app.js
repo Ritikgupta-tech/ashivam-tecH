@@ -266,6 +266,219 @@ const apiDiscoveryHandler = (req, res, next) => {
 const MISSING_STATIC_ASSET_EXT_RE =
   /\.(?:js|mjs|css|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|eot|txt|xml|json|pdf)$/i;
 
+const FALLBACK_PRIVATE_PREFIXES = [
+  "/admin",
+  "/employee",
+  "/employee-login",
+  "/activate-account",
+  "/forgot-password",
+  "/reset-password",
+];
+
+const FALLBACK_EXACT_ROUTES = new Set([
+  "/",
+  "/services",
+  "/solutions",
+  "/industries",
+  "/careers",
+  "/contact",
+  "/privacy-policy",
+  "/privacy",
+  "/terms-of-service",
+  "/terms",
+  "/security",
+  "/sla",
+  "/legal",
+  "/about",
+  "/projects",
+]);
+
+const VALID_INDUSTRY_SECTORS = new Set([
+  "all",
+  "edtech",
+  "enterprise-erp",
+  "management",
+  "digital-platforms",
+  "automation",
+  "mobile-ecosystem",
+]);
+
+const VALID_SOLUTION_CATEGORIES = new Set([
+  "all",
+  "web",
+  "software",
+  "mobile",
+  "backend",
+  "design",
+]);
+
+const escapeHtmlAttr = (val) =>
+  String(val || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+const escapeHtmlText = (val) =>
+  String(val || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+const normalizeSpaPath = (rawPath) => {
+  const clean = String(rawPath || "/").split("?")[0].replace(/\/+$/, "");
+  return clean || "/";
+};
+
+const matchesPrefix = (cleanPath, prefixes) =>
+  prefixes.some((p) => cleanPath === p || cleanPath.startsWith(`${p}/`));
+
+const resolveSpaRouteMeta = (rawPath, seoManifest) => {
+  const cleanPath = normalizeSpaPath(rawPath);
+  const privatePrefixes = seoManifest?.privatePrefixes || FALLBACK_PRIVATE_PREFIXES;
+
+  if (matchesPrefix(cleanPath, privatePrefixes)) {
+    return {
+      status: 200,
+      robots: "noindex, nofollow",
+      title: "Authorized Portal | Ashivam Technologies",
+      description: "Authorized workspace and authentication gateway for Ashivam Technologies.",
+      canonical: null,
+      ogImage: null,
+      schema: null,
+    };
+  }
+
+  if (seoManifest?.exactRoutes?.[cleanPath]) {
+    return seoManifest.exactRoutes[cleanPath];
+  }
+
+  if (cleanPath.startsWith("/industries/")) {
+    const sector = cleanPath.slice("/industries/".length);
+    if (VALID_INDUSTRY_SECTORS.has(sector) && seoManifest?.exactRoutes?.["/industries"]) {
+      return seoManifest.exactRoutes["/industries"];
+    }
+    if (!seoManifest && VALID_INDUSTRY_SECTORS.has(sector)) {
+      return { status: 200, robots: "index, follow" };
+    }
+  }
+
+  if (cleanPath.startsWith("/solutions/")) {
+    const cat = cleanPath.slice("/solutions/".length);
+    if (VALID_SOLUTION_CATEGORIES.has(cat) && seoManifest?.exactRoutes?.["/solutions"]) {
+      return seoManifest.exactRoutes["/solutions"];
+    }
+    if (!seoManifest && VALID_SOLUTION_CATEGORIES.has(cat)) {
+      return { status: 200, robots: "index, follow" };
+    }
+  }
+
+  if (!seoManifest && FALLBACK_EXACT_ROUTES.has(cleanPath)) {
+    return { status: 200, robots: "index, follow" };
+  }
+
+  return (
+    seoManifest?.notFound || {
+      status: 404,
+      robots: "noindex, nofollow",
+      title: "Page Not Found (404) | Ashivam Technologies",
+      description: "The requested page does not exist on Ashivam Technologies.",
+      canonical: null,
+      ogImage: null,
+      schema: null,
+    }
+  );
+};
+
+const renderSeoHtml = (baseHtml, meta) => {
+  if (!meta || !baseHtml.includes("</head>")) {
+    return baseHtml;
+  }
+
+  let html = baseHtml;
+
+  if (meta.title) {
+    html = html
+      .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtmlText(meta.title)}</title>`)
+      .replace(
+        /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+        `<meta property="og:title" content="${escapeHtmlAttr(meta.title)}" />`
+      )
+      .replace(
+        /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="twitter:title" content="${escapeHtmlAttr(meta.title)}" />`
+      );
+  }
+
+  if (meta.description) {
+    html = html
+      .replace(
+        /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="description" content="${escapeHtmlAttr(meta.description)}" />`
+      )
+      .replace(
+        /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+        `<meta property="og:description" content="${escapeHtmlAttr(meta.description)}" />`
+      )
+      .replace(
+        /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="twitter:description" content="${escapeHtmlAttr(meta.description)}" />`
+      );
+  }
+
+  if (meta.robots) {
+    if (/<meta\s+name="robots"/i.test(html)) {
+      html = html.replace(
+        /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="robots" content="${escapeHtmlAttr(meta.robots)}" />`
+      );
+    } else {
+      html = html.replace(
+        /<\/head>/i,
+        `    <meta name="robots" content="${escapeHtmlAttr(meta.robots)}" />\n  </head>`
+      );
+    }
+  }
+
+  if (meta.canonical === null) {
+    html = html
+      .replace(/\s*<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, "")
+      .replace(/\s*<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, "");
+  } else if (meta.canonical) {
+    html = html
+      .replace(
+        /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+        `<link rel="canonical" href="${escapeHtmlAttr(meta.canonical)}" />`
+      )
+      .replace(
+        /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+        `<meta property="og:url" content="${escapeHtmlAttr(meta.canonical)}" />`
+      );
+  }
+
+  if (meta.ogImage) {
+    html = html
+      .replace(
+        /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+        `<meta property="og:image" content="${escapeHtmlAttr(meta.ogImage)}" />`
+      )
+      .replace(
+        /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="twitter:image" content="${escapeHtmlAttr(meta.ogImage)}" />`
+      );
+  }
+
+  if (meta.schema) {
+    const safeJson = JSON.stringify(meta.schema).replace(/</g, "\\u003c");
+    html = html.replace(
+      /<\/head>/i,
+      `    <script type="application/ld+json" id="ashivam-route-schema">${safeJson}</script>\n  </head>`
+    );
+  }
+
+  return html;
+};
+
 /**
  * Mounts compiled React/Vite frontend static assets and SPA navigation fallback
  * when Express serves both UI and API from a single Hostinger Node.js process.
@@ -276,6 +489,43 @@ export const mountFrontendStatic = (targetApp, { distDir = env.frontendDistDir }
   const indexHtmlPath = path.join(resolvedDist, "index.html");
   if (!fs.existsSync(indexHtmlPath)) {
     return false;
+  }
+
+  const baseIndexHtml = fs.readFileSync(indexHtmlPath, "utf8");
+  const manifestPath = path.join(resolvedDist, "seo-manifest.json");
+  let seoManifest = null;
+  if (fs.existsSync(manifestPath)) {
+    try {
+      seoManifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    } catch {
+      seoManifest = null;
+    }
+  }
+
+  // Enforce canonical HTTPS apex domain (https://ashivam.com) in production when proxied
+  if (env.isProduction) {
+    targetApp.use((req, res, next) => {
+      if (req.method !== "GET" || req.path.startsWith("/api") || req.path === "/health") {
+        return next();
+      }
+      const rawHost = String(req.get("x-forwarded-host") || req.get("host") || "")
+        .split(",")[0]
+        .trim()
+        .toLowerCase();
+      const hostname = rawHost.split(":")[0];
+      const forwardedProto = String(req.headers["x-forwarded-proto"] || "")
+        .split(",")[0]
+        .trim()
+        .toLowerCase();
+
+      if (hostname === "www.ashivam.com") {
+        return res.redirect(301, `https://ashivam.com${req.originalUrl}`);
+      }
+      if (hostname === "ashivam.com" && forwardedProto === "http") {
+        return res.redirect(301, `https://ashivam.com${req.originalUrl}`);
+      }
+      return next();
+    });
   }
 
   // Strictly block dotfiles/dot-directories (.env, .git, .htaccess, etc.) from static or SPA fallback
@@ -324,8 +574,15 @@ export const mountFrontendStatic = (targetApp, { distDir = env.frontendDistDir }
     if (MISSING_STATIC_ASSET_EXT_RE.test(req.path || "")) {
       return next();
     }
+    const routeMeta = resolveSpaRouteMeta(req.path, seoManifest);
+    const status = routeMeta?.status || 200;
+    if (routeMeta?.robots) {
+      res.setHeader("X-Robots-Tag", routeMeta.robots);
+    }
     res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-    return res.sendFile(indexHtmlPath);
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    const rendered = renderSeoHtml(baseIndexHtml, routeMeta);
+    return res.status(status).send(rendered);
   });
 
   return true;

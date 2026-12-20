@@ -1,10 +1,23 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar/Navbar';
 import Footer from '../components/Footer/Footer';
 import { ArrowRightIcon } from '../components/icons';
+import { updatePageMeta } from '../utils/seo';
 import './NotFoundPage.css';
 
 export default function NotFoundPage() {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    updatePageMeta({
+      title: 'Page Not Found (404) | Ashivam Technologies',
+      description: 'The requested page or resource does not exist on Ashivam Technologies.',
+      canonical: null,
+      robots: 'noindex, nofollow',
+      schema: null,
+    });
+  }, []);
+
   return (
     <div className="not-found-page">
       <Navbar />

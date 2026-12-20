@@ -2,7 +2,17 @@ import { Link } from 'react-router-dom';
 import { COMPANY, SERVICES } from '../../data/content';
 import { ArrowRightIcon } from '../icons';
 import Logo from '../ui/Logo';
+import { trackEmailClick } from '../../utils/analytics';
 import './Footer.css';
+
+const SERVICE_SLUG_PATHS = {
+  web: '/services/website-development',
+  mobile: '/services/android-app-development',
+  software: '/services/erp-software-development',
+  uiux: '/services/ui-ux-design-services',
+  backend: '/services/backend-api-cloud-development',
+  digital: '/services/ai-solutions',
+};
 
 export default function Footer() {
   const scrollToTop = () => {
@@ -64,6 +74,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/services" className="footer__link">
+                  Services
+                </Link>
+              </li>
+              <li>
                 <Link to="/industries" className="footer__link">
                   Industries
                 </Link>
@@ -76,6 +91,11 @@ export default function Footer() {
               <li>
                 <Link to="/careers" className="footer__link">
                   Careers
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="footer__link">
+                  Contact
                 </Link>
               </li>
               <li>
@@ -92,7 +112,7 @@ export default function Footer() {
             <ul className="footer__links">
               {SERVICES.map((s) => (
                 <li key={s.id}>
-                  <Link to="/solutions" className="footer__link">
+                  <Link to={SERVICE_SLUG_PATHS[s.id] || '/services'} className="footer__link">
                     {s.title}
                   </Link>
                 </li>
@@ -108,7 +128,11 @@ export default function Footer() {
             </p>
             <p className="footer__contact-info">
               <span>Email:</span>{' '}
-              <a href={`mailto:${COMPANY.email}`} className="footer__contact-link">
+              <a
+                href={`mailto:${COMPANY.email}`}
+                className="footer__contact-link"
+                onClick={() => trackEmailClick('footer_hq')}
+              >
                 {COMPANY.email}
               </a>
             </p>
@@ -141,6 +165,7 @@ export default function Footer() {
                 href={`mailto:${COMPANY.email}`}
                 className="footer__social-btn"
                 aria-label="Email Ashivam Technologies"
+                onClick={() => trackEmailClick('footer_icon')}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />

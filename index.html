@@ -4,22 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Ashivam Technologies — Endless Innovation. Limitless Possibilities. Enterprise software, digital platforms, and mobile engineering headquartered in Agra, Uttar Pradesh, India." />
-    <meta name="keywords" content="Ashivam Technologies, Software Company Agra, Web Development, Mobile Apps, Enterprise Architecture, React, Spring Boot, Android Development" />
+    <meta name="robots" content="index, follow" />
+    <meta name="description" content="Ashivam Technologies is a software development company in Agra, India building custom web applications, Android mobile apps, ERP systems, and AI solutions." />
+    <meta name="keywords" content="Ashivam Technologies, Software Development Company Agra, Custom Software India, Web Development, Android App Development, ERP Software, AI Solutions" />
     <link rel="canonical" href="https://ashivam.com/" />
 
     <!-- Open Graph / Social Media -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ashivam.com/" />
     <meta property="og:site_name" content="Ashivam Technologies" />
-    <meta property="og:title" content="Ashivam Technologies — Endless Innovation. Limitless Possibilities." />
-    <meta property="og:description" content="Modern software engineering company building scalable digital products and enterprise platforms. Headquartered in Agra, Uttar Pradesh, India." />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content="Ashivam Technologies | Software, Web & App Development India" />
+    <meta property="og:description" content="Custom website development, Android Kotlin apps, ERP business systems, and AI workflows engineered by Ashivam Technologies in Agra, India." />
     <meta property="og:image" content="https://ashivam.com/logo-symbol.png" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Ashivam Technologies — Endless Innovation. Limitless Possibilities." />
-    <meta name="twitter:description" content="Modern software engineering company building scalable digital products and enterprise platforms." />
+    <meta name="twitter:title" content="Ashivam Technologies | Software, Web & App Development India" />
+    <meta name="twitter:description" content="Custom website development, Android Kotlin apps, ERP business systems, and AI workflows engineered in Agra, India." />
     <meta name="twitter:image" content="https://ashivam.com/logo-symbol.png" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -50,20 +52,34 @@
       "@graph": [
         {
           "@type": "Organization",
+          "@id": "https://ashivam.com/#organization",
           "name": "Ashivam Technologies",
+          "legalName": "Ashivam Technologies",
+          "slogan": "Endless Innovation. Limitless Possibilities.",
+          "foundingDate": "2023",
           "url": "https://ashivam.com/",
-          "logo": "https://ashivam.com/logo-symbol.png",
-          "description": "Ashivam Technologies is a modern software engineering company building scalable digital products, enterprise platforms, and mobile apps.",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://ashivam.com/logo-symbol.png",
+            "width": 329,
+            "height": 188
+          },
+          "description": "Ashivam Technologies is a software engineering company in Agra, Uttar Pradesh, India building custom web applications, Android mobile apps, ERP systems, and AI workflows.",
           "address": {
             "@type": "PostalAddress",
             "addressLocality": "Agra",
             "addressRegion": "Uttar Pradesh",
             "addressCountry": "IN"
           },
+          "areaServed": {
+            "@type": "Country",
+            "name": "India"
+          },
           "contactPoint": {
             "@type": "ContactPoint",
             "contactType": "Customer Support",
-            "email": "ashivamtechnologies@gmail.com"
+            "email": "ashivamtechnologies@gmail.com",
+            "availableLanguage": ["English", "Hindi"]
           },
           "sameAs": [
             "https://www.linkedin.com/company/ashivam/",
@@ -79,7 +95,8 @@
                 "itemOffered": {
                   "@type": "Service",
                   "name": "Web Application Development",
-                  "description": "High-performance, accessible, and scalable digital web interfaces."
+                  "url": "https://ashivam.com/services/website-development",
+                  "description": "High-performance websites, e-commerce platforms, and React/Next.js web interfaces."
                 }
               },
               {
@@ -87,7 +104,8 @@
                 "itemOffered": {
                   "@type": "Service",
                   "name": "Custom Enterprise Software",
-                  "description": "Clean architectures engineered around exact business logic and ERP operations."
+                  "url": "https://ashivam.com/services/erp-software-development",
+                  "description": "Custom ERP architectures engineered around exact business logic and organizational operations."
                 }
               },
               {
@@ -95,7 +113,17 @@
                 "itemOffered": {
                   "@type": "Service",
                   "name": "Mobile Application Engineering",
-                  "description": "Native Android and adaptive mobile apps built for speed and field operations."
+                  "url": "https://ashivam.com/services/android-app-development",
+                  "description": "Native Android Kotlin and adaptive mobile apps built for speed and field operations."
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "AI Workflows & Automation",
+                  "url": "https://ashivam.com/services/ai-solutions",
+                  "description": "Practical AI workflow integration, creator SaaS tools, and automated backend pipelines."
                 }
               },
               {
@@ -103,7 +131,17 @@
                 "itemOffered": {
                   "@type": "Service",
                   "name": "Backend & Cloud API Architecture",
-                  "description": "Hardened RESTful APIs, rate-limited endpoints, and distributed server architectures."
+                  "url": "https://ashivam.com/services/backend-api-cloud-development",
+                  "description": "Hardened RESTful APIs, rate-limited endpoints, and PostgreSQL/MongoDB server architectures."
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "UI/UX Design Systems",
+                  "url": "https://ashivam.com/services/ui-ux-design-services",
+                  "description": "Figma design tokens, accessible multi-viewport component libraries, and product flows."
                 }
               }
             ]
@@ -111,14 +149,18 @@
         },
         {
           "@type": "WebSite",
+          "@id": "https://ashivam.com/#website",
           "name": "Ashivam Technologies",
-          "url": "https://ashivam.com/"
+          "url": "https://ashivam.com/",
+          "publisher": {
+            "@id": "https://ashivam.com/#organization"
+          }
         }
       ]
     }
     </script>
 
-    <title>Ashivam Technologies — Endless Innovation. Limitless Possibilities.</title>
+    <title>Ashivam Technologies | Software, Web & App Development India</title>
   </head>
   <body>
     <a href="#main-content" class="skip-to-content">Skip to main content</a>

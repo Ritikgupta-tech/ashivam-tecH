@@ -1,9 +1,10 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { PROJECTS } from '../../data/content';
 import { StarIcon, ArrowRightIcon, CheckIcon, TECH_ICON_MAP } from '../icons';
-import ProjectDetailModal from './ProjectDetailModal';
 import './Projects.css';
+
+const ProjectDetailModal = lazy(() => import('./ProjectDetailModal'));
 
 const FILTER_CATEGORIES = [
   'All',
@@ -124,6 +125,7 @@ function FlagshipSpotlight({ project, onInspect }) {
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-outline"
+              aria-label={`Visit live site for ${project.name}`}
             >
               <span>Visit Live Site</span>
             </a>
@@ -159,10 +161,12 @@ function ProjectCard({ project, onInspect }) {
           </div>
           <div className="project-card__shot-wrap">
             <img
-              src={project.previewImage}
+              src={project.previewImage.replace('/hero.webp', '/hero-640.webp')}
+              srcSet={`${project.previewImage.replace('/hero.webp', '/hero-640.webp')} 640w, ${project.previewImage} 1280w`}
+              sizes="(max-width: 768px) 92vw, 390px"
               alt={project.previewAlt}
-              width="1280"
-              height="800"
+              width="640"
+              height="400"
               loading="eager"
               decoding="async"
               className="project-card__shot"
@@ -220,12 +224,20 @@ function ProjectCard({ project, onInspect }) {
             <span>Explore Details</span>
             <ArrowRightIcon size={13} />
           </button>
+          <Link
+            to={`/projects/${project.slug}`}
+            className="project-card__action-link"
+            aria-label={`Read case study for ${project.name}`}
+          >
+            <span>Case Study</span>
+          </Link>
           {project.liveUrl && (
             <a
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="project-card__action-link"
+              aria-label={`Visit live site for ${project.name}`}
             >
               <span>Live Site</span>
             </a>
@@ -236,11 +248,12 @@ function ProjectCard({ project, onInspect }) {
               target="_blank"
               rel="noopener noreferrer"
               className="project-card__action-link"
+              aria-label={`Inspect source code for ${project.name}`}
             >
               <span>Source Code</span>
             </a>
           )}
-          <Link to="/contact" className="project-card__action-link">
+          <Link to="/contact" className="project-card__action-link" aria-label={`Inquire about ${project.name}`}>
             <span>Inquire</span>
           </Link>
         </div>
@@ -324,10 +337,14 @@ export default function Projects() {
         </div>
       </div>
 
-      <ProjectDetailModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
+      {selectedProject && (
+        <Suspense fallback={null}>
+          <ProjectDetailModal
+            project={selectedProject}
+            onClose={() => setSelectedProject(null)}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

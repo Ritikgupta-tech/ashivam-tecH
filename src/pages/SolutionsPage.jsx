@@ -16,6 +16,8 @@ import {
 import TechStack from '../components/TechStack/TechStack';
 import Projects from '../components/Projects/Projects';
 import { updatePageMeta } from '../utils/seo';
+import { trackEmailClick } from '../utils/analytics';
+import { STATIC_PUBLIC_ROUTES, buildStaticRouteSchemaGraph } from '../seo/routeCatalog';
 import './SolutionsPage.css';
 
 const SOLUTIONS_DATA = [
@@ -121,10 +123,15 @@ export default function SolutionsPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === '/solutions');
     updatePageMeta({
-      title: 'Technology Solutions & Engineering | Ashivam Technologies',
-      description: 'Comprehensive software engineering solutions: modern web application architecture, custom enterprise ERP, Android mobile development, and cloud backend engineering.',
+      title: meta?.title || 'Technology Solutions, Tech Stack & Live Products | Ashivam Technologies',
+      description:
+        meta?.description ||
+        'Comprehensive software engineering solutions: modern web application architecture, custom enterprise ERP, Android mobile development, and cloud backend engineering.',
       canonical: 'https://ashivam.com/solutions',
+      robots: 'index, follow',
+      schema: buildStaticRouteSchemaGraph(meta),
     });
   }, []);
 
@@ -234,12 +241,19 @@ export default function SolutionsPage() {
                 <h3>Have a Complex Idea? Let&apos;s Engineer It.</h3>
                 <p>
                   We advise on technical architecture, design for resilience, and deliver maintainable software directly via{' '}
-                  <a href="mailto:ashivamtechnologies@gmail.com" className="solutions-banner__mail">
+                  <a
+                    href="mailto:ashivamtechnologies@gmail.com"
+                    className="solutions-banner__mail"
+                    onClick={() => trackEmailClick('solutions_banner')}
+                  >
                     ashivamtechnologies@gmail.com
                   </a>.
                 </p>
               </div>
-              <div className="solutions-banner__actions">
+              <div className="solutions-banner__actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <Link to="/services" className="btn btn-outline">
+                  <span>Explore Engineering Services</span>
+                </Link>
                 <Link to="/contact" className="btn btn-primary">
                   <span>Start an Architectural Review</span>
                   <ArrowRightIcon size={16} />

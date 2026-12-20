@@ -33,8 +33,10 @@ export function useScrollReveal(options = {}) {
       });
     };
 
-    // Run immediate check for elements in initial view
-    updateVisibility();
+    // Run initial visibility check after the first layout frame to avoid forced synchronous reflow
+    const initialRaf = requestAnimationFrame(() => {
+      updateVisibility();
+    });
 
     if (!('IntersectionObserver' in window)) {
       // Fallback for environments without IntersectionObserver
@@ -78,6 +80,7 @@ export function useScrollReveal(options = {}) {
     window.addEventListener('resize', updateVisibility, { passive: true });
 
     return () => {
+      cancelAnimationFrame(initialRaf);
       clearTimeout(fallbackTimer);
       window.removeEventListener('scroll', updateVisibility);
       window.removeEventListener('resize', updateVisibility);

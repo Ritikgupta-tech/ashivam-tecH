@@ -4,9 +4,19 @@ import { SERVICES } from '../../data/content';
 import { SERVICE_ICON_MAP, ArrowRightIcon } from '../icons';
 import './Services.css';
 
+const SERVICE_SLUG_MAP = {
+  web: '/services/website-development',
+  mobile: '/services/android-app-development',
+  software: '/services/erp-software-development',
+  uiux: '/services/ui-ux-design-services',
+  backend: '/services/backend-api-cloud-development',
+  digital: '/services/ai-solutions',
+};
+
 function ServiceCard({ service, index }) {
   const cardRef = useRef(null);
   const IconComponent = SERVICE_ICON_MAP[service.id];
+  const serviceRoute = SERVICE_SLUG_MAP[service.id] || '/services';
 
   const handleMouseMove = (e) => {
     const card = cardRef.current;
@@ -54,10 +64,13 @@ function ServiceCard({ service, index }) {
       </h3>
       <p className="service-card__desc">{service.description}</p>
 
-      <div className="service-card__footer">
-        <a href="#contact" onClick={scrollToContact} className="service-card__explore" aria-label={`Start Consultation for ${service.title}`}>
-          <span>Start Consultation</span>
+      <div className="service-card__footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <Link to={serviceRoute} className="service-card__explore" aria-label={`Explore ${service.title} details`}>
+          <span>Explore {service.title.split('&')[0].trim()}</span>
           <ArrowRightIcon size={14} className="service-card__arrow" />
+        </Link>
+        <a href="#contact" onClick={scrollToContact} className="service-card__explore" style={{ opacity: 0.85 }} aria-label={`Inquire about ${service.title}`}>
+          <span>Consult</span>
         </a>
       </div>
     </div>
@@ -85,9 +98,13 @@ export default function Services() {
           ))}
         </div>
 
-        <div className="services__actions text-center reveal reveal--delay-3" style={{ marginTop: '2.75rem', display: 'flex', justifyContent: 'center' }}>
+        <div className="services__actions text-center reveal reveal--delay-3" style={{ marginTop: '2.75rem', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <Link to="/services" className="btn btn-primary">
+            <span>View All Engineering Services</span>
+            <ArrowRightIcon size={14} />
+          </Link>
           <Link to="/solutions" className="btn btn-secondary">
-            <span>Explore Full Solutions & Tech Stack</span>
+            <span>Explore Solutions &amp; Tech Stack</span>
             <ArrowRightIcon size={14} />
           </Link>
         </div>

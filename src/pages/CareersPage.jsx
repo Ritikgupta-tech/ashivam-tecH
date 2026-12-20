@@ -6,6 +6,7 @@ import Culture from '../components/Culture/Culture';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { ArrowRightIcon } from '../components/icons';
 import { updatePageMeta } from '../utils/seo';
+import { STATIC_PUBLIC_ROUTES, buildStaticRouteSchemaGraph } from '../seo/routeCatalog';
 import './CareersPage.css';
 
 export default function CareersPage() {
@@ -13,10 +14,15 @@ export default function CareersPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === '/careers');
     updatePageMeta({
-      title: 'Careers & Open Roles | Ashivam Technologies',
-      description: 'Explore engineering and technology careers at Ashivam Technologies. Join our team building scalable software architectures and innovative platforms.',
+      title: meta?.title || 'Software Engineering Careers & Internships | Ashivam Technologies',
+      description:
+        meta?.description ||
+        'Explore engineering and technology careers at Ashivam Technologies. Join our team building scalable software architectures and innovative platforms.',
       canonical: 'https://ashivam.com/careers',
+      robots: 'index, follow',
+      schema: buildStaticRouteSchemaGraph(meta),
     });
   }, []);
 

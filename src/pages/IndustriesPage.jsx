@@ -14,6 +14,7 @@ import {
   CheckIcon,
 } from '../components/icons';
 import { updatePageMeta } from '../utils/seo';
+import { STATIC_PUBLIC_ROUTES, buildStaticRouteSchemaGraph } from '../seo/routeCatalog';
 import './IndustriesPage.css';
 
 const SECTOR_TABS = [
@@ -108,10 +109,15 @@ export default function IndustriesPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === '/industries');
     updatePageMeta({
-      title: 'Industries We Serve | Ashivam Technologies',
-      description: 'Domain software solutions engineered for Education, Enterprise ERP, Organizational Systems, Digital Platforms, Operations Automation, and Mobile Field Operations.',
+      title: meta?.title || 'Industry Software & ERP Solutions | Ashivam Technologies',
+      description:
+        meta?.description ||
+        'Domain software solutions engineered for Education, Enterprise ERP, Organizational Systems, Digital Platforms, Operations Automation, and Mobile Field Operations.',
       canonical: 'https://ashivam.com/industries',
+      robots: 'index, follow',
+      schema: buildStaticRouteSchemaGraph(meta),
     });
   }, []);
 

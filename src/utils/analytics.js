@@ -96,3 +96,11 @@ export function trackCtaClick(label, destination) {
     destination: destination,
   });
 }
+
+export function trackEmailClick(source = 'site_link') {
+  trackEvent('email_click', { source });
+}
+
+export function trackPhoneClick(source = 'site_link') {
+  trackEvent('phone_click', { source });
+}

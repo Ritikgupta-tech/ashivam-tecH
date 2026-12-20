@@ -14,7 +14,7 @@ const port = Number(process.env.PORT || 3117);
 const baseUrl = targetArg ? targetArg.slice('--url='.length).replace(/\/$/, '') : `http://127.0.0.1:${port}`;
 const screenshotDir = screenshotArg ? screenshotArg.slice('--screenshots='.length) : null;
 
-const ROUTES = ['/', '/industries', '/solutions', '/careers', '/contact'];
+const ROUTES = ['/', '/services', '/industries', '/solutions', '/careers', '/contact'];
 const VIEWPORTS = isCi
   ? [
       { name: 'mobile-320', width: 320, height: 720 },

@@ -1,0 +1,19 @@
+# SEO Implementation Report — Ashivam Technologies
+
+**Baseline Commit:** `39fd53c` (`AshivamTechnologies/Official-Websites`)  
+**Implementation State:** Verified locally across tests, build, 4-engine Playwright matrix, and Express server probes (**not yet pushed/deployed**, awaiting explicit owner authorization).
+
+---
+
+## 1. Summary of Changes Implemented
+
+| Area | Files Modified / Created | Engineering Change | Verification |
+| :--- | :--- | :--- | :--- |
+| **Canonical Route Catalog** | `src/seo/routeCatalog.js`, `scripts/sync-seo-artifacts.mjs`, `scripts/hostinger-build.mjs` | Unified route metadata, 6 deep service pillars (`/services/:slug`), 7 portfolio case studies (`/projects/:slug`), JSON-LD builders, `dist/seo-manifest.json` build emitter, and `public/sitemap.xml` generator (`22` canonical URLs) | `tests/seo.test.js` + `verify-seo-e2e.mjs` passed |
+| **Express Server-Side SEO, Redirects & 404** | `backend/src/app.js`, `infra/hostinger/.htaccess` | Enforced production `301` redirect (`www.ashivam.com` & explicit `x-forwarded-proto: http` -> `https://ashivam.com`), per-route HTTP `X-Robots-Tag`, real HTTP `404` for unknown routes (eliminating soft 404s), and HTML head injection (`<title>`, `<meta description>`, `<link canonical>`, OG/Twitter, `<meta robots>`, JSON-LD) | `hostinger-cron-and-fullstack.test.js` (`358/358`) + `verify-seo-e2e.mjs` passed |
+| **Vercel Duplicate De-indexing** | `vercel.json` | Added `X-Robots-Tag: noindex, nofollow` across all Vercel mirror responses | `tests/seo.test.js` passed |
+| **Dedicated Service & Case Study Pages** | `src/pages/ServicesPage.jsx`, `src/pages/ServiceDetailPage.jsx`, `src/pages/ProjectDetailPage.jsx`, `src/pages/SeoLandingPages.css`, `src/App.jsx` | Added Services hub, 6 unique capability pages (problems, approach, stack, use cases, portfolio cross-links, FAQs), and 7 full-screen portfolio case-study pages with breadcrumbs | 14 routes × 320px & 1440px verified (`0` overflow, `0` broken images, `1` H1 each) |
+| **On-Page Metadata, 404 Client State & Internal Links** | `index.html`, `src/utils/seo.js`, `src/pages/HomePage.jsx`, `src/pages/IndustriesPage.jsx`, `src/pages/SolutionsPage.jsx`, `src/pages/CareersPage.jsx`, `src/pages/ContactPage.jsx`, `src/pages/LegalPage.jsx`, `src/pages/NotFoundPage.jsx`, `src/components/Services/Services.jsx`, `src/components/FeaturedWork/FeaturedWork.jsx`, `src/components/Projects/Projects.jsx`, `src/components/Footer/Footer.jsx` | Upgraded keyword-aligned Homepage title (`Ashivam Technologies \| Software, Web & App Development India`), `NotFoundPage` `noindex`/`canonical: null`, unique accessible `aria-label`s on `"Live Site"` buttons, direct service/case-study links from Homepage & Footer, and prominent `/careers` & `/services` links | `npm test` (`125/125`) + `200/200` 4-engine Playwright checks passed |
+| **CWV & Media Optimization** | `public/logo-symbol.webp`, `public/assets/projects/*/hero-640.webp`, `src/components/ui/Logo.jsx`, `src/components/Navbar/Navbar.jsx`, `src/components/About/About.jsx`, `src/hooks/useScrollReveal.js`, `src/components/Hero/Hero.jsx` | Generated `10.4 KiB` WebP logo + `640x400` responsive card thumbnails (`srcSet`/`sizes`); deferred initial `getBoundingClientRect` / `offsetWidth` reads to `requestAnimationFrame` to remove mount forced reflow | `npm run build` (`491ms`), `200/200` E2E passed |
+| **GA4 Conversion Hygiene** | `src/utils/analytics.js`, `src/components/Contact/Contact.jsx`, `src/components/Footer/Footer.jsx`, `src/pages/ContactPage.jsx`, `src/pages/SolutionsPage.jsx` | Wired `trackInquiryStart` on first contact form interaction and `trackEmailClick` on `mailto:` links without sending PII (`VITE_GA_ID` remains opt-in at build time) | Code audit + `tests/growthConversion.test.js` passed |
+| **XML Sitemap** | `public/sitemap.xml` | Updated cleanly to `22` canonical HTTPS URLs (`lastmod: 2026-12-20`), zero private/alias/404 paths | `tests/seo.test.js` passed |

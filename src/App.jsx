@@ -11,6 +11,9 @@ import RouteScrollWatcher from './components/RouteScrollWatcher';
 // while fetching secondary routes and workspaces on demand.
 const IndustriesPage = lazy(() => import('./pages/IndustriesPage'));
 const SolutionsPage = lazy(() => import('./pages/SolutionsPage'));
+const ServicesPage = lazy(() => import('./pages/ServicesPage'));
+const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage'));
+const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage'));
 const CareersPage = lazy(() => import('./pages/CareersPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const EmployeePortalSelector = lazy(() => import('./pages/EmployeePortalSelector'));
@@ -83,10 +86,12 @@ function App() {
               <Route path="/employee" element={<EmployeePortalPage />} />
               <Route path="/employee/*" element={<EmployeePortalPage />} />
 
-              {/* Legacy & Direct Section Aliases */}
+              {/* Legacy & Direct Section Aliases + Dedicated Service / Case Study Pages */}
               <Route path="/about" element={<HomePage />} />
-              <Route path="/services" element={<SolutionsPage />} />
+              <Route path="/services" element={<ServicesPage />} />
+              <Route path="/services/:slug" element={<ServiceDetailPage />} />
               <Route path="/projects" element={<HomePage />} />
+              <Route path="/projects/:slug" element={<ProjectDetailPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/admin/login" element={<AdminLogin />} />
 

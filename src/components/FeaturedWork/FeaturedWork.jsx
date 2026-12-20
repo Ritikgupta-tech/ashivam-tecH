@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { PROJECTS } from '../../data/content';
 import { ArrowRightIcon, StarIcon, TECH_ICON_MAP } from '../icons';
-import ProjectDetailModal from '../Projects/ProjectDetailModal';
 import '../Projects/Projects.css';
 import './FeaturedWork.css';
+
+const ProjectDetailModal = lazy(() => import('../Projects/ProjectDetailModal'));
 
 const SELECTED_SLUGS = ['ashi-hack-2027', 'aurelius-law', 'tripora-reserve'];
 
@@ -61,10 +62,12 @@ export default function FeaturedWork() {
                 </div>
                 <div className="project-card__shot-wrap">
                   <img
-                    src={project.previewImage}
+                    src={project.previewImage.replace('/hero.webp', '/hero-640.webp')}
+                    srcSet={`${project.previewImage.replace('/hero.webp', '/hero-640.webp')} 640w, ${project.previewImage} 1280w`}
+                    sizes="(max-width: 768px) 92vw, 390px"
                     alt={project.previewAlt}
-                    width="1280"
-                    height="800"
+                    width="640"
+                    height="400"
                     loading="eager"
                     decoding="async"
                     className="project-card__shot"
@@ -108,12 +111,20 @@ export default function FeaturedWork() {
                     <span>Explore Breakdown</span>
                     <ArrowRightIcon size={13} />
                   </button>
+                  <Link
+                    to={`/projects/${project.slug}`}
+                    className="project-card__action-link"
+                    aria-label={`Read full case study for ${project.name}`}
+                  >
+                    <span>Case Study</span>
+                  </Link>
                   {project.liveUrl && (
                     <a
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="project-card__action-link"
+                      aria-label={`Visit live site for ${project.name}`}
                     >
                       <span>Live Site</span>
                     </a>
@@ -124,6 +135,7 @@ export default function FeaturedWork() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="project-card__action-link"
+                      aria-label={`Inspect source code for ${project.name}`}
                     >
                       <span>Source Code</span>
                     </a>
@@ -135,10 +147,14 @@ export default function FeaturedWork() {
         </div>
       </div>
 
-      <ProjectDetailModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
+      {selectedProject && (
+        <Suspense fallback={null}>
+          <ProjectDetailModal
+            project={selectedProject}
+            onClose={() => setSelectedProject(null)}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

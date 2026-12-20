@@ -45,4 +45,78 @@ test('public/sitemap.xml includes all core public multi-page routes', () => {
   assert.ok(content.includes('<loc>https://ashivam.com/industries</loc>'), 'Sitemap must include /industries');
   assert.ok(content.includes('<loc>https://ashivam.com/solutions</loc>'), 'Sitemap must include /solutions');
   assert.ok(content.includes('<loc>https://ashivam.com/careers</loc>'), 'Sitemap must include /careers');
+  assert.ok(content.includes('<loc>https://ashivam.com/services</loc>'), 'Sitemap must include /services');
+  assert.ok(
+    content.includes('<loc>https://ashivam.com/services/website-development</loc>'),
+    'Sitemap must include /services/website-development'
+  );
+  assert.ok(
+    content.includes('<loc>https://ashivam.com/projects/ashi-hack-2027</loc>'),
+    'Sitemap must include /projects/ashi-hack-2027'
+  );
+  assert.ok(!content.includes('/admin'), 'Sitemap must never include /admin');
+  assert.ok(!content.includes('/employee'), 'Sitemap must never include /employee');
+});
+
+test('SEO catalog ensures unique titles, canonical URLs, valid JSON-LD schemas, and sitemap parity', async () => {
+  const {
+    STATIC_PUBLIC_ROUTES,
+    SERVICE_PILLARS,
+    PROJECT_SEO_ITEMS,
+    buildRouteSeoManifest,
+    getSitemapEntries,
+  } = await import('../src/seo/routeCatalog.js');
+
+  const manifest = buildRouteSeoManifest();
+  const sitemapEntries = getSitemapEntries();
+  const publicTargets = [
+    ...STATIC_PUBLIC_ROUTES.map((r) => ({ path: r.path, title: r.title, description: r.description, canonical: r.canonical })),
+    ...SERVICE_PILLARS.map((s) => ({
+      path: `/services/${s.slug}`,
+      title: s.title,
+      description: s.description,
+      canonical: `https://ashivam.com/services/${s.slug}`,
+    })),
+    ...PROJECT_SEO_ITEMS.map((p) => ({
+      path: `/projects/${p.slug}`,
+      title: p.title,
+      description: p.description,
+      canonical: `https://ashivam.com/projects/${p.slug}`,
+    })),
+  ];
+
+  const seenTitles = new Set();
+  const seenCanonicals = new Set();
+  for (const item of publicTargets) {
+    assert.ok(item.title && item.title.length >= 20, `${item.path} title must be descriptive`);
+    assert.ok(item.description && item.description.length >= 60, `${item.path} description must be meaningful`);
+    assert.ok(item.canonical.startsWith('https://ashivam.com/'), `${item.path} canonical must use apex HTTPS domain`);
+    assert.ok(!seenTitles.has(item.title), `Duplicate SEO title detected: ${item.title}`);
+    assert.ok(!seenCanonicals.has(item.canonical), `Duplicate canonical URL detected: ${item.canonical}`);
+    seenTitles.add(item.title);
+    seenCanonicals.add(item.canonical);
+    assert.equal(manifest.exactRoutes[item.path]?.status, 200);
+  }
+
+  const sitemapContent = fs.readFileSync(path.resolve(process.cwd(), 'public/sitemap.xml'), 'utf8');
+  for (const entry of sitemapEntries) {
+    assert.ok(sitemapContent.includes(`<loc>${entry.loc}</loc>`), `public/sitemap.xml missing ${entry.loc}`);
+  }
+});
+
+test('NotFoundPage, Vercel mirror headers, and image assets enforce crawl protection and WebP delivery', () => {
+  const notFound = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/NotFoundPage.jsx'), 'utf8');
+  assert.ok(notFound.includes('noindex, nofollow'), 'NotFoundPage must set robots to noindex, nofollow');
+  assert.ok(notFound.includes('canonical: null'), 'NotFoundPage must remove homepage canonical tag');
+
+  const vercelJson = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf8'));
+  const allHeaders = vercelJson.headers?.flatMap((h) => h.headers || []) || [];
+  const xRobots = allHeaders.find((h) => h.key.toLowerCase() === 'x-robots-tag');
+  assert.equal(xRobots?.value, 'noindex, nofollow', 'Vercel mirror must send X-Robots-Tag: noindex, nofollow');
+
+  assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public/logo-symbol.webp')), 'logo-symbol.webp must exist');
+  assert.ok(
+    fs.existsSync(path.resolve(process.cwd(), 'public/assets/projects/ashi-hack-2027/hero-640.webp')),
+    '640w responsive project thumbnail must exist'
+  );
 });

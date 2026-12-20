@@ -24,10 +24,12 @@ Options -Indexes
   RewriteEngine On
   RewriteBase /
 
-  # 2. Enforce HTTPS once SSL is active
-  RewriteCond %{HTTPS} !=on
-  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
-  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # 2. Enforce HTTPS and canonical apex domain (ashivam.com)
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} ^www\.ashivam\.com$ [NC]
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC,OR]
+  RewriteCond %{HTTP_HOST} ^www\.ashivam\.com$ [NC]
+  RewriteRule ^ https://ashivam.com%{REQUEST_URI} [L,R=301]
 
   # 3. Never rewrite /api/* requests or missing static asset files to the SPA shell
   RewriteRule ^api(/|$) - [R=404,L]

@@ -49,16 +49,19 @@ export default function Logo({
           />
         </svg>
       ) : (
-        <img
-          src="/logo-symbol.png"
-          alt={alt}
-          width={symbolWidth}
-          height={size}
-          className="ashivam-logo__symbol"
-          loading="eager"
-          decoding="async"
-          onError={() => setImgFailed(true)}
-        />
+        <picture>
+          <source srcSet="/logo-symbol.webp" type="image/webp" />
+          <img
+            src="/logo-symbol.png"
+            alt={alt}
+            width={symbolWidth}
+            height={size}
+            className="ashivam-logo__symbol"
+            loading="eager"
+            decoding="async"
+            onError={() => setImgFailed(true)}
+          />
+        </picture>
       )}
       {!isSymbolOnly && (
         <span className="ashivam-logo__text">

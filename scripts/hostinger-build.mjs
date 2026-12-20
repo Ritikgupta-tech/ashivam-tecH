@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
+import { buildRouteSeoManifest } from '../src/seo/routeCatalog.js';
 
 const ROOT = process.cwd();
 const BACKEND_DIR = path.join(ROOT, 'backend');
@@ -23,3 +24,7 @@ if (!fs.existsSync(VITE_ENTRY)) {
 
 console.log('[Hostinger Build] Compiling production React SPA bundle...');
 execSync('npx vite build', { cwd: ROOT, stdio: 'inherit' });
+
+const manifestPath = path.join(ROOT, 'dist', 'seo-manifest.json');
+fs.writeFileSync(manifestPath, JSON.stringify(buildRouteSeoManifest(), null, 2), 'utf8');
+console.log('[Hostinger Build] Emitted dist/seo-manifest.json for server-side route metadata.');

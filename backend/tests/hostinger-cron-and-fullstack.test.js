@@ -341,3 +341,122 @@ test("Hostinger Persistent Uploads: honors shared UPLOAD_ROOT outside ephemeral 
     fs.rmSync(sharedUploadsDir, { recursive: true, force: true });
   }
 });
+
+test("Hostinger SEO HTML Rendering: injects per-route meta/canonical/JSON-LD, X-Robots-Tag on private routes, 404 on unknown paths, and canonical host redirects", async () => {
+  const seoDistDir = fs.mkdtempSync(path.join(os.tmpdir(), "ashivam-seo-dist-"));
+  const origProd = env.isProduction;
+  try {
+    fs.mkdirSync(path.join(seoDistDir, "assets"), { recursive: true });
+    fs.writeFileSync(
+      path.join(seoDistDir, "index.html"),
+      [
+        "<!doctype html>",
+        "<html><head>",
+        '<meta name="robots" content="index, follow" />',
+        '<meta name="description" content="Default Desc" />',
+        '<link rel="canonical" href="https://ashivam.com/" />',
+        '<meta property="og:url" content="https://ashivam.com/" />',
+        '<meta property="og:title" content="Default Title" />',
+        '<meta property="og:description" content="Default Desc" />',
+        '<meta property="og:image" content="https://ashivam.com/logo-symbol.png" />',
+        '<meta name="twitter:title" content="Default Title" />',
+        '<meta name="twitter:description" content="Default Desc" />',
+        '<meta name="twitter:image" content="https://ashivam.com/logo-symbol.png" />',
+        "<title>Default Title</title>",
+        "</head><body><div>Ashivam SEO Shell</div></body></html>",
+      ].join("")
+    );
+    fs.writeFileSync(
+      path.join(seoDistDir, "seo-manifest.json"),
+      JSON.stringify({
+        siteUrl: "https://ashivam.com",
+        privatePrefixes: ["/admin", "/employee", "/employee-login"],
+        validDynamicPrefixes: ["/industries/", "/solutions/"],
+        exactRoutes: {
+          "/": {
+            status: 200,
+            robots: "index, follow",
+            title: "Ashivam Technologies | Software, Web & App Development India",
+            description: "Home SEO Description",
+            canonical: "https://ashivam.com/",
+            ogImage: "https://ashivam.com/logo-symbol.png",
+            schema: null,
+          },
+          "/services/website-development": {
+            status: 200,
+            robots: "index, follow",
+            title: "Website & Web App Development Company in India | Ashivam Technologies",
+            description: "Custom website and React/Next.js web development in India.",
+            canonical: "https://ashivam.com/services/website-development",
+            ogImage: "https://ashivam.com/logo-symbol.png",
+            schema: { "@context": "https://schema.org", "@type": "Service", name: "Website Development" },
+          },
+        },
+        notFound: {
+          status: 404,
+          robots: "noindex, nofollow",
+          title: "Page Not Found (404) | Ashivam Technologies",
+          description: "Missing page.",
+          canonical: null,
+          ogImage: "https://ashivam.com/logo-symbol.png",
+          schema: null,
+        },
+      })
+    );
+
+    env.isProduction = true;
+    const seoApp = express();
+    seoApp.set("trust proxy", 1);
+    mountFrontendStatic(seoApp, { distDir: seoDistDir });
+    seoApp.use(notFoundHandler);
+
+    // 1. Canonical www -> apex 301 redirect in production
+    const wwwRedirect = await request(seoApp)
+      .get("/services/website-development")
+      .set("Host", "www.ashivam.com")
+      .set("X-Forwarded-Proto", "https");
+    assert.equal(wwwRedirect.status, 301);
+    assert.equal(wwwRedirect.headers.location, "https://ashivam.com/services/website-development");
+
+    // 2. Canonical http -> https 301 redirect when proxied HTTP
+    const httpRedirect = await request(seoApp)
+      .get("/careers")
+      .set("Host", "ashivam.com")
+      .set("X-Forwarded-Proto", "http");
+    assert.equal(httpRedirect.status, 301);
+    assert.equal(httpRedirect.headers.location, "https://ashivam.com/careers");
+
+    // 3. Indexable service route injects route-specific title, canonical, X-Robots-Tag, and JSON-LD
+    const svcRes = await request(seoApp)
+      .get("/services/website-development")
+      .set("Host", "ashivam.com")
+      .set("X-Forwarded-Proto", "https");
+    assert.equal(svcRes.status, 200);
+    assert.equal(svcRes.headers["x-robots-tag"], "index, follow");
+    assert.ok(svcRes.text.includes("<title>Website &amp; Web App Development Company in India | Ashivam Technologies</title>"));
+    assert.ok(svcRes.text.includes('<link rel="canonical" href="https://ashivam.com/services/website-development" />'));
+    assert.ok(svcRes.text.includes('id="ashivam-route-schema"'));
+
+    // 4. Private route returns 200 with X-Robots-Tag: noindex, nofollow and meta robots noindex
+    const privRes = await request(seoApp)
+      .get("/employee-login")
+      .set("Host", "ashivam.com")
+      .set("X-Forwarded-Proto", "https");
+    assert.equal(privRes.status, 200);
+    assert.equal(privRes.headers["x-robots-tag"], "noindex, nofollow");
+    assert.ok(privRes.text.includes('<meta name="robots" content="noindex, nofollow" />'));
+
+    // 5. Unknown route returns genuine HTTP 404 + noindex, nofollow (zero Soft 404)
+    const soft404Fix = await request(seoApp)
+      .get("/unknown-route-never-existed")
+      .set("Host", "ashivam.com")
+      .set("X-Forwarded-Proto", "https");
+    assert.equal(soft404Fix.status, 404);
+    assert.equal(soft404Fix.headers["x-robots-tag"], "noindex, nofollow");
+    assert.ok(soft404Fix.text.includes('<meta name="robots" content="noindex, nofollow" />'));
+    assert.ok(!soft404Fix.text.includes('rel="canonical"'));
+  } finally {
+    env.isProduction = origProd;
+    fs.rmSync(seoDistDir, { recursive: true, force: true });
+  }
+});

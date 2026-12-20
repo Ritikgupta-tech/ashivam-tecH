@@ -16,6 +16,8 @@ export function updatePageMeta({
   canonical,
   ogImage = resolveDefaultOgImage(),
   ogType = 'website',
+  robots,
+  schema = null,
 }) {
   if (typeof document === 'undefined') return;
 
@@ -45,7 +47,10 @@ export function updatePageMeta({
   }
 
   // Canonical URL & OG URL
-  if (canonical) {
+  if (canonical === null) {
+    const existingCan = document.querySelector('link[rel="canonical"]');
+    if (existingCan) existingCan.remove();
+  } else if (canonical) {
     let linkCan = document.querySelector('link[rel="canonical"]');
     if (!linkCan) {
       linkCan = document.createElement('link');
@@ -56,6 +61,17 @@ export function updatePageMeta({
 
     const ogUrl = document.querySelector('meta[property="og:url"]');
     if (ogUrl) ogUrl.setAttribute('content', canonical);
+  }
+
+  // Robots directive
+  if (robots) {
+    let metaRobots = document.querySelector('meta[name="robots"]');
+    if (!metaRobots) {
+      metaRobots = document.createElement('meta');
+      metaRobots.name = 'robots';
+      document.head.appendChild(metaRobots);
+    }
+    metaRobots.setAttribute('content', robots);
   }
 
   // Image
@@ -70,5 +86,19 @@ export function updatePageMeta({
   if (ogType) {
     const ogTp = document.querySelector('meta[property="og:type"]');
     if (ogTp) ogTp.setAttribute('content', ogType);
+  }
+
+  // Route-specific JSON-LD schema
+  const existingRouteSchema = document.getElementById('ashivam-route-schema');
+  if (schema) {
+    const scriptEl = existingRouteSchema || document.createElement('script');
+    scriptEl.id = 'ashivam-route-schema';
+    scriptEl.type = 'application/ld+json';
+    scriptEl.textContent = JSON.stringify(schema);
+    if (!existingRouteSchema) {
+      document.head.appendChild(scriptEl);
+    }
+  } else if (existingRouteSchema) {
+    existingRouteSchema.remove();
   }
 }
