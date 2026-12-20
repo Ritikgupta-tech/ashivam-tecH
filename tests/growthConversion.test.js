@@ -82,6 +82,18 @@ test('analytics.js defines initAnalytics and dispatches events via window.gtag',
   assert.ok(content.includes('window.dataLayer'), 'analytics.js must initialize dataLayer queue');
   assert.ok(content.includes("window.gtag('event', eventName, payload)"), 'analytics.js must dispatch events to gtag');
   assert.ok(content.includes('export function trackInquirySubmit'), 'analytics.js must export trackInquirySubmit');
+  assert.ok(content.includes("trackEvent('generate_lead'"), 'trackInquirySubmit must emit GA4 generate_lead conversion');
+});
+
+test('analytics.js excludes private admin/employee routes from public GA4 telemetry', async () => {
+  const { isTrackablePublicPath } = await import('../src/utils/analytics.js');
+  assert.equal(isTrackablePublicPath('/'), true);
+  assert.equal(isTrackablePublicPath('/services/website-development'), true);
+  assert.equal(isTrackablePublicPath('/contact'), true);
+  assert.equal(isTrackablePublicPath('/admin'), false);
+  assert.equal(isTrackablePublicPath('/employee-login'), false);
+  assert.equal(isTrackablePublicPath('/employee-login/admin'), false);
+  assert.equal(isTrackablePublicPath('/employee/dashboard'), false);
 });
 
 // 7. Static Assets for Crawlers in Public Directory

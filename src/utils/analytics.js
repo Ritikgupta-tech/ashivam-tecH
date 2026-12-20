@@ -7,6 +7,22 @@
 const IS_BROWSER = typeof window !== 'undefined' && typeof document !== 'undefined';
 const IS_DEV = import.meta.env?.DEV;
 
+const NON_TRACKED_PREFIXES = [
+  '/admin',
+  '/employee',
+  '/employee-login',
+  '/activate-account',
+  '/forgot-password',
+  '/reset-password',
+];
+
+export function isTrackablePublicPath(pathname) {
+  if (!pathname || typeof pathname !== 'string') return true;
+  return !NON_TRACKED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
 /**
  * Initializes Google Analytics 4 (gtag.js) script dynamically if VITE_GA_ID is provided.
  */
@@ -64,11 +80,14 @@ if (IS_BROWSER) {
  */
 export function trackEvent(eventName, properties = {}) {
   if (!IS_BROWSER) return;
+  const currentPath = window.location.pathname;
+  if (!isTrackablePublicPath(currentPath)) return;
 
   const payload = {
     ...properties,
     timestamp: new Date().toISOString(),
-    path: window.location.pathname,
+    path: currentPath,
+    transport_type: 'beacon',
   };
 
   // Google Analytics 4 (gtag) dispatch
@@ -87,7 +106,13 @@ export function trackEvent(eventName, properties = {}) {
 }
 
 export function trackPageView(path) {
-  trackEvent('page_view', { page_path: path || window.location.pathname });
+  const targetPath = path || (IS_BROWSER ? window.location.pathname : '/');
+  if (!isTrackablePublicPath(targetPath)) return;
+  trackEvent('page_view', {
+    page_path: targetPath,
+    page_location: IS_BROWSER ? window.location.href : undefined,
+    page_title: IS_BROWSER ? document.title : undefined,
+  });
 }
 
 export function trackInquiryStart(formType = 'project_consultation') {
@@ -95,9 +120,17 @@ export function trackInquiryStart(formType = 'project_consultation') {
 }
 
 export function trackInquirySubmit(projectType, budget) {
+  const normalizedType = projectType || 'unspecified';
+  const normalizedBudget = budget || 'unspecified';
   trackEvent('inquiry_submitted', {
-    project_type: projectType || 'unspecified',
-    budget_range: budget || 'unspecified',
+    project_type: normalizedType,
+    budget_range: normalizedBudget,
+  });
+  // Recommended GA4 standard conversion event for native lead acquisition reports
+  trackEvent('generate_lead', {
+    currency: 'INR',
+    project_type: normalizedType,
+    budget_range: normalizedBudget,
   });
 }
 

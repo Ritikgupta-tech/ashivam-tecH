@@ -40,10 +40,14 @@ export default function RouteScrollWatcher() {
 
   useEffect(() => {
     syncRobotsDirective(location.pathname);
-    if (lastTracked.current !== location.pathname) {
+    if (lastTracked.current === location.pathname) return;
+
+    // Defer by one animation frame so route page components finish updating document.title
+    const rafId = requestAnimationFrame(() => {
       lastTracked.current = location.pathname;
       trackPageView(location.pathname);
-    }
+    });
+    return () => cancelAnimationFrame(rafId);
   }, [location.pathname]);
 
   useEffect(() => {
