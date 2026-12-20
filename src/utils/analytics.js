@@ -20,14 +20,10 @@ export function initAnalytics() {
 
   const cleanId = gaId.trim();
 
-  // Avoid injecting duplicate script tags
-  if (!document.getElementById('ga4-gtag-script')) {
-    const script = document.createElement('script');
-    script.id = 'ga4-gtag-script';
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(cleanId)}`;
-    document.head.appendChild(script);
-
+  // Initialize queued gtag function synchronously so early page_view & clicks are captured,
+  // while deferring external gtag.js network load until browser idle to keep LCP/TBT optimal.
+  if (!window.__ashivamGaInitialized) {
+    window.__ashivamGaInitialized = true;
     window.dataLayer = window.dataLayer || [];
     function gtag() {
       window.dataLayer.push(arguments);
@@ -38,6 +34,21 @@ export function initAnalytics() {
     gtag('config', cleanId, {
       send_page_view: false, // SPA explicitly tracks page views
     });
+
+    const injectGtagScript = () => {
+      if (document.getElementById('ga4-gtag-script')) return;
+      const script = document.createElement('script');
+      script.id = 'ga4-gtag-script';
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(cleanId)}`;
+      document.head.appendChild(script);
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(injectGtagScript, { timeout: 1500 });
+    } else {
+      window.setTimeout(injectGtagScript, 1200);
+    }
   }
 
   return true;

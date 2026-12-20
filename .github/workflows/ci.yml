@@ -41,6 +41,8 @@ jobs:
         run: npm test
 
       - name: Build production Vite SPA bundle
+        env:
+          VITE_GA_ID: ${{ vars.VITE_GA_ID || 'G-3Q8CY0RSBE' }}
         run: npm run build
 
       - name: Verify critical public & project assets in dist/

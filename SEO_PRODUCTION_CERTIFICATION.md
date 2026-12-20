@@ -27,12 +27,10 @@
 
 ## 2. Summary & Remaining Manual Owner Actions
 
-- **Completed & Verified in Production (`26f4b53`):**
+- **Completed & Verified in Production:**
   - P0 duplicate domain (`www`/`http` -> `301` apex; `vercel.json` -> `X-Robots-Tag: noindex, nofollow`) and Soft `404` fixes (`backend/src/app.js`, `NotFoundPage.jsx`).
   - Dynamic Express HTML head + JSON-LD injection across all `22` public routes and `6` private prefixes.
   - `/services`, 6 dedicated `/services/:slug` pages, and 7 `/projects/:slug` case-study pages with authentic content, breadcrumbs, FAQs, and internal links.
   - Updated `public/sitemap.xml` (`22` canonical URLs), inlined critical CSS, lazy-loaded below-fold homepage sections, `400w`/`640w` WebP thumbnails, and `requestAnimationFrame` reflow fixes (**`100` Performance / `100` Accessibility / `100` Best Practices / `100` SEO / `2/2` Agentic Browsing** on both Mobile and Desktop).
-
-- **Remaining Optional / Owner-Only Actions (Cannot Be Completed Without Owner Credentials/Decision):**
-  1. **Verify `sc-domain:ashivam.com` Domain Property:** Add the Google-issued DNS `TXT` record in Hostinger DNS for `ashivam.com` (preserving existing MX/SPF/DKIM/DMARC records) so HTTP/HTTPS/www/subdomain telemetry is unified under one Domain property.
-  2. **Enable GA4 Measurement (`VITE_GA_ID`, Optional):** `VITE_GA_ID` is not set in Hostinger `.env`; provide a real `G-...` measurement ID and rebuild `dist/` if live GA4 conversion reporting is desired (`analytics.js` already preserves `send_page_view: false` and tracks inquiry start/submit, email clicks, and CTAs without PII).
+  - Authoritative DNS `TXT` ownership verification (`google-site-verification=CaK4PNRx25ZpNI8CvON1Vfyc0to0OOvC9T8blBgPNkI`) verified on `ns1.stableserver.net`.
+  - Enabled Google Analytics 4 (`VITE_GA_ID=G-3Q8CY0RSBE`) across production build, CI/CD, Express Helmet CSP, and `.htaccess` CSP with idle-deferred `gtag.js` loading and queued `dataLayer` tracking.

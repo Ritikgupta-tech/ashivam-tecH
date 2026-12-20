@@ -73,13 +73,20 @@ app.use(
       directives: {
         defaultSrc: ["'self'"],
         baseUri: ["'self'"],
-        connectSrc: ["'self'", "https://www.google-analytics.com"],
+        connectSrc: [
+          "'self'",
+          "https://www.google-analytics.com",
+          "https://*.google-analytics.com",
+          "https://*.analytics.google.com",
+          "https://analytics.google.com",
+          "https://www.googletagmanager.com",
+        ],
         fontSrc: ["'self'", "https:", "data:"],
         formAction: ["'self'"],
         frameAncestors: ["'none'"],
         imgSrc: ["'self'", "data:", "https:", "blob:"],
         objectSrc: ["'none'"],
-        scriptSrc: ["'self'"],
+        scriptSrc: ["'self'", "https://www.googletagmanager.com"],
         styleSrc: ["'self'", "https:", "'unsafe-inline'"],
         workerSrc: ["'self'", "blob:"],
         // Only upgrade insecure requests in HTTPS production; in HTTP local/CI environments

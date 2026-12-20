@@ -100,6 +100,8 @@ jobs:
         run: node --test --test-concurrency=1 --test-reporter=spec tests/**/*.test.js
 
       - name: Build production Hostinger release bundle
+        env:
+          VITE_GA_ID: ${{ vars.VITE_GA_ID || 'G-3Q8CY0RSBE' }}
         run: |
           npm run build
           mkdir -p release-bundle/backend release-bundle/scripts release-bundle/infra/hostinger
