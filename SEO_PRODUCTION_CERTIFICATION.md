@@ -1,26 +1,27 @@
 # SEO Production Certification Report — Ashivam Technologies
 
-**Status:** **DEPLOYED & LIVE-VERIFIED (`26f4b53`) — 100/100/100/100 PAGESPEED INSIGHTS & CI/CD GREEN**  
-**Starting Production Baseline:** `39fd53c` (`https://ashivam.com`) -> **Deployed Release:** `26f4b53` (`26f4b534bee3780b25467affefd43da3ffbcc128`)  
+**Status:** **DEPLOYED & LIVE-VERIFIED — 100/100/100/100 PAGESPEED INSIGHTS, GSC DOMAIN & GA4 ACTIVE, CI/CD GREEN**  
+**Starting Production Baseline:** `39fd53c` (`https://ashivam.com`)  
 **Canonical Repository:** `AshivamTechnologies/Official-Websites` (Public mirror: `Ritikgupta-tech/ashivam-tecH`)
 
 ---
 
-## 1. Automated CI/CD, Test Suite & Live Production Verification Ledger (`8f3fd4c`)
+## 1. Automated CI/CD, Test Suite & Live Production Verification Ledger
 
 | Verification Check | Exact Command / Target | Outcome | Notes |
 | :--- | :--- | :--- | :--- |
-| **Frontend & SEO Unit Tests** | `npm test` | **125/125 passed** (`0` fail, `710.9ms`) | Covers `tests/seo.test.js`, `tests/routes.test.js`, `tests/growthConversion.test.js`, `tests/assetAndSvgIntegrity.test.js`, etc. |
-| **Hostinger Production Build + Manifest** | `npm run build` | **Built cleanly (`322ms`)** | Compiled `124` modules (`vite@^8.4.4`), split below-fold sections, and emitted `dist/seo-manifest.json` |
+| **Frontend & SEO Unit Tests** | `npm test` | **126/126 passed** (`0` fail) | Covers `tests/seo.test.js`, `tests/routes.test.js`, `tests/growthConversion.test.js` (`generate_lead`, private-path & hostname guards), etc. |
+| **Hostinger Production Build + Manifest** | `VITE_GA_ID=G-3Q8CY0RSBE npm run build` | **Built cleanly (`584ms`)** | Inlined critical root CSS (`54,507` bytes), baked GA4 `G-3Q8CY0RSBE`, and emitted `dist/seo-manifest.json` |
 | **Backend Syntax Gate** | `npm --prefix backend run verify:hostinger` | **Exit `0`** | `server.js`, `app.js`, `run-outbox-cron.js` verified |
-| **Full Backend Test Suite** | `node --test --test-concurrency=1 --test-reporter=spec tests/**/*.test.js` (in `backend/`) | **358/358 passed** (`0` fail, `102.7s`) | Includes SSR-head/404/redirect verification in `hostinger-cron-and-fullstack.test.js` |
+| **Full Backend Test Suite** | `node --test --test-concurrency=1 --test-reporter=spec tests/**/*.test.js` (in `backend/`) | **358/358 passed** (`0` fail, `103.5s`) | Verified after CSP & SSR-head updates (`hostinger-cron-and-fullstack.test.js`, `phase-1-security-hardening.test.js`, etc.) |
 | **4-Engine Cross-Browser & Responsive** | `node tests/e2e-browser-crossbrowser.mjs` | **200/200 passed** | Chrome, Edge, Firefox, WebKit × 8 viewports (`320px–2560px`) × 6 routes (`/`, `/services`, `/industries`, `/solutions`, `/careers`, `/contact`) + burst + modal |
 | **Full SEO Route & Schema E2E** | `node verify-seo-e2e.mjs` (Express + `dist/` + Playwright Chrome) | **Passed (`0` failures)** | Verified HTTP `200` + `canonical` + valid `JSON.parse()` JSON-LD across all `22` public routes, `noindex` headers on all `6` private prefixes, HTTP `404` on unknown routes, and `14` new routes (`0` overflow, `0` broken imgs, `1` H1 each at `320px` & `1440px`) |
 | **Dependency Security Audit** | `npm audit --audit-level=moderate` | **0 vulnerabilities** | Upgraded `vite@^8.4.4` resolving `GHSA-p4f5-76q4-ffq7` (`npm --prefix backend audit` notes `semver@7.8.5` transitive moderate ReDoS inside `jsonwebtoken`/`nodemon` — runtime unaffected) |
-| **GitHub Actions CI/CD (`Official-Websites` & `ashivam-tecH`)** | `Ashivam Production CI` (`50639201884`) & `Deploy to Hostinger Production` (`50639201977`) | **`success` (all checks green)** | Verified `26f4b53` on `ashivam-tecH` (`8f3fd4c`/`3c9aa7b` green on both repos) |
-| **Live Production HTTP & Headers** | `https://ashivam.com/` + `https://www.ashivam.com/` + `https://ashivam-tec-h.vercel.app/` | **Verified (`26f4b53`)** | `www` -> `301` apex; `200` + `data-ashivam-critical-css` inline stylesheet + canonical + `X-Robots-Tag: index, follow` on public routes; `/assets/projects/ashi-hack-2027/hero-400.webp` `200`; `/employee-login` & Vercel `noindex`; real `404` on unknown routes; `/api/v1/health` `200` |
+| **GitHub Actions CI/CD (`Official-Websites` & `ashivam-tecH`)** | `Ashivam Production CI` & `Deploy to Hostinger Production` | **`success` (all checks green)** | Verified green across releases (`8f3fd4c`/`3c9aa7b` on both repos; `26f4b53`, `70b1648`, `0d295bf` verified on `ashivam-tecH`) |
+| **Live Production HTTP & Headers** | `https://ashivam.com/` + `https://www.ashivam.com/` + `https://ashivam-tec-h.vercel.app/` | **Verified Live** | `www` -> `301` apex; `200` + `data-ashivam-critical-css` inline stylesheet + GA4 CSP + canonical + `X-Robots-Tag: index, follow` on public routes; `/employee-login` & Vercel `noindex`; real `404` on unknown routes; `/api/v1/health` `200` |
 | **Live PageSpeed Insights (`26f4b53`)** | `https://pagespeed.web.dev/` (`sfi9s7akyitd8val6d36yj`, Dec 20, 2026 `8:16:01 PM`) | **Mobile `100` / Desktop `100`** | **100** Performance, **100** Accessibility, **100** Best Practices, **100** SEO, **2/2** Agentic Browsing on **both** Mobile & Desktop (`TBT 30 ms` Mobile / `10 ms` Desktop, `CLS 0`, zero render-blocking requests, zero image-sizing warnings) |
-| **Live Search Console Inspection (`8f3fd4c`)** | Authenticated GSC Live Test (`/services`, `/careers`, `/sitemap.xml`) | **URLs available to Google** | `Breadcrumbs: 1 valid item detected`, `Page fetch: Successful`, `Indexing requested` queued cleanly once each for `/services` & `/careers`; `sitemap.xml` resubmitted `Dec 20, 2026` |
+| **Live Search Console & DNS (`2026-12-20`)** | `sc-domain:ashivam.com` + `https://ashivam.com/` + `/sitemap.xml` | **Verified & `22` URLs discovered** | Authoritative DNS `TXT` (`CaK4PNRx...`) live on `ns1.stableserver.net`; `sc-domain:ashivam.com` verified; `/sitemap.xml` re-read `Dec 20, 2026` (`Success`, `22` pages); `/services` & `/careers` live tests passed + indexing requested |
+| **Live Google Analytics 4 (`a421663931p571129675`)** | Web stream `Ashivam Technologies` (`G-3Q8CY0RSBE`) | **Active & Configured** | Event retention `14 months`, SPA history `page_view` dedupe saved, Email PII redaction active, Key events `inquiry_submitted`/`generate_lead`/`email_click` registered, Search Console linked, private paths & non-prod hosts excluded |
 | **External Rich Results Test** | `https://search.google.com/test/rich-results` | **Blocked by reCAPTCHA (`BOT_CHECK_HIT`)** | Anonymous Rich Results Test prompted reCAPTCHA; stopped immediately per policy without bypassing |
 
 ---

@@ -2,8 +2,8 @@
 
 **Inspection Date:** 2026-12-20 (Read-Only Live Extraction via Authenticated Session)  
 **Signed-In Account:** `ritik95061@gmail.com`  
-**Verified Property:** URL-Prefix `https://ashivam.com/` (`HTML file` method, added Dec 9, 2026)  
-**Domain Property (`sc-domain:ashivam.com`):** **Not verified** (`Oops, you don't have access to this property`) — see manual DNS TXT checklist below.
+**Verified Properties:** URL-Prefix `https://ashivam.com/` (`HTML file` method, added Dec 9, 2026) & Domain Property **`sc-domain:ashivam.com`** (verified Dec 20, 2026 via authoritative DNS `TXT` record `google-site-verification=CaK4PNRx25ZpNI8CvON1Vfyc0to0OOvC9T8blBgPNkI`)  
+**Domain Property Overview (`sc-domain:ashivam.com`):** Accessible — `56 total web search clicks`, `8` indexed pages, `0` Non-HTTPS URLs, `Enhancements -> Events: 1 Valid · 0 Invalid`.
 
 ---
 
@@ -49,18 +49,18 @@
 
 ## 3. Sitemaps, Experience & Security
 
-- **Sitemaps:** `/sitemap.xml` originally submitted `Dec 10, 2026` (`8` pages, last read `Dec 17, 2026`, Status: `Success`). After deploying `8f3fd4c` (`22` canonical URLs on live `/sitemap.xml`), `/sitemap.xml` was cleanly re-submitted on **Dec 20, 2026** (`Sitemap submitted successfully`; GSC still displays the `Dec 17, 2026` last-read count of `8` until Google's next scheduled fetch).
+- **Sitemaps:** `/sitemap.xml` originally submitted `Dec 10, 2026` (`8` pages, last read `Dec 17, 2026`). Re-submitted `Dec 20, 2026` after production deployment (`22` canonical URLs on live `/sitemap.xml`) and **re-read by Google on `Dec 20, 2026`** with **Status: `Success`** and **`22` discovered pages**.
 - **Post-Deploy Live URL Inspection (`Dec 20, 2026` on `8f3fd4c`):**
   - `https://ashivam.com/services` (`Tested Dec 20, 2026, 7:44:33 PM`): **URL is available to Google** (`Crawl allowed?: Yes`, `Page fetch: Successful`, `Indexing allowed?: Yes`, `User-declared canonical: https://ashivam.com/services`, `Breadcrumbs: 1 valid item detected`); **Indexing requested** once cleanly.
   - `https://ashivam.com/careers` (`Tested Dec 20, 2026, 7:45:43 PM`): **URL is available to Google** (`Crawl allowed?: Yes`, `Page fetch: Successful`, `Indexing allowed?: Yes`, `User-declared canonical: https://ashivam.com/careers`, `Breadcrumbs: 1 valid item detected`); **Indexing requested** once cleanly.
 - **Core Web Vitals (CrUX):** **No Data** ("Not enough usage data in the last 90 days" for Mobile and Desktop).
-- **HTTPS:** `7` HTTPS URLs, `0` Non-HTTPS URLs ("No issues detected").
+- **HTTPS (`Last update: 12/20/26`):** `7` HTTPS URLs (`https://ashivam.com/`), `8` HTTPS URLs (`sc-domain:ashivam.com`), `0` Non-HTTPS URLs ("Good job! No issues detected in the last 90 days").
 - **Manual Actions & Security Issues:** **No issues detected** on either report.
 
 ---
 
-## 4. Remaining Manual Owner Actions in GSC / DNS
+## 4. Verification & Post-Deploy Summary
 
-1. **Verify `sc-domain:ashivam.com` Domain Property:** Add the Google-issued DNS `TXT` record at Hostinger DNS zone for `ashivam.com` (do not delete existing MX/SPF/DKIM/DMARC records) so HTTP/HTTPS/www/subdomain telemetry is unified under one Domain property.
-2. **Optional Rich Results Test in Signed-In Browser:** External anonymous `https://search.google.com/test/rich-results` prompted a reCAPTCHA bot challenge; if additional Google Rich Results validation beyond GSC Live Test + local `JSON.parse()` is desired, run it manually in a signed-in browser.
-3. **Vercel Mirror Clean-Up:** Confirmed `https://ashivam-tec-h.vercel.app/` now returns `X-Robots-Tag: noindex, nofollow` so `site:vercel.app` entries drop on Google's next recrawl.
+1. **`sc-domain:ashivam.com` Domain Property Verified:** Authoritative DNS on `ns1.stableserver.net` serves `"google-site-verification=CaK4PNRx25ZpNI8CvON1Vfyc0to0OOvC9T8blBgPNkI"` alongside existing SPF/DKIM/DMARC records, and `sc-domain:ashivam.com` is accessible in Search Console.
+2. **Vercel Mirror Clean-Up:** Confirmed `https://ashivam-tec-h.vercel.app/` returns `X-Robots-Tag: noindex, nofollow` so `site:vercel.app` entries drop on Google's next recrawl.
+3. **Optional Rich Results Test in Signed-In Browser:** External anonymous `https://search.google.com/test/rich-results` prompted a reCAPTCHA bot challenge; if additional Google Rich Results validation beyond GSC Live Test + local `JSON.parse()` is desired, run it manually in a signed-in browser.

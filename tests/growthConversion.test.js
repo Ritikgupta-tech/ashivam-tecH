@@ -85,8 +85,8 @@ test('analytics.js defines initAnalytics and dispatches events via window.gtag',
   assert.ok(content.includes("trackEvent('generate_lead'"), 'trackInquirySubmit must emit GA4 generate_lead conversion');
 });
 
-test('analytics.js excludes private admin/employee routes from public GA4 telemetry', async () => {
-  const { isTrackablePublicPath } = await import('../src/utils/analytics.js');
+test('analytics.js excludes private admin/employee routes and non-production hosts from GA4 telemetry', async () => {
+  const { isTrackablePublicPath, isProductionAnalyticsHost } = await import('../src/utils/analytics.js');
   assert.equal(isTrackablePublicPath('/'), true);
   assert.equal(isTrackablePublicPath('/services/website-development'), true);
   assert.equal(isTrackablePublicPath('/contact'), true);
@@ -94,6 +94,11 @@ test('analytics.js excludes private admin/employee routes from public GA4 teleme
   assert.equal(isTrackablePublicPath('/employee-login'), false);
   assert.equal(isTrackablePublicPath('/employee-login/admin'), false);
   assert.equal(isTrackablePublicPath('/employee/dashboard'), false);
+  assert.equal(isProductionAnalyticsHost('ashivam.com'), true);
+  assert.equal(isProductionAnalyticsHost('www.ashivam.com'), true);
+  assert.equal(isProductionAnalyticsHost('ashivam-tec-h.vercel.app'), false);
+  assert.equal(isProductionAnalyticsHost('localhost'), false);
+  assert.equal(isProductionAnalyticsHost('127.0.0.1'), false);
 });
 
 // 7. Static Assets for Crawlers in Public Directory

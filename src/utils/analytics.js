@@ -23,11 +23,21 @@ export function isTrackablePublicPath(pathname) {
   );
 }
 
+export function isProductionAnalyticsHost(hostname) {
+  if (!hostname || typeof hostname !== 'string') return false;
+  const clean = hostname.trim().toLowerCase();
+  return clean === 'ashivam.com' || clean === 'www.ashivam.com';
+}
+
 /**
- * Initializes Google Analytics 4 (gtag.js) script dynamically if VITE_GA_ID is provided.
+ * Initializes Google Analytics 4 (gtag.js) script dynamically if VITE_GA_ID is provided
+ * on the canonical production host (preventing localhost/CI/preview mirrors from polluting GA4).
  */
 export function initAnalytics() {
   if (!IS_BROWSER) return false;
+  if (!isProductionAnalyticsHost(window.location?.hostname)) {
+    return false;
+  }
 
   const gaId = import.meta.env?.VITE_GA_ID;
   if (!gaId || typeof gaId !== 'string' || !/^G-[A-Za-z0-9]+$/.test(gaId.trim())) {
