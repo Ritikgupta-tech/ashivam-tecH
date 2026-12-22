@@ -88,8 +88,11 @@ test('SEO catalog ensures unique titles, canonical URLs, valid JSON-LD schemas, 
   const seenTitles = new Set();
   const seenCanonicals = new Set();
   for (const item of publicTargets) {
-    assert.ok(item.title && item.title.length >= 20, `${item.path} title must be descriptive`);
-    assert.ok(item.description && item.description.length >= 60, `${item.path} description must be meaningful`);
+    assert.ok(item.title && item.title.length >= 20 && item.title.length <= 60, `${item.path} title (${item.title?.length}) must be 20–60 chars`);
+    assert.ok(
+      item.description && item.description.length >= 70 && item.description.length <= 160,
+      `${item.path} description (${item.description?.length}) must be 70–160 chars`
+    );
     assert.ok(item.canonical.startsWith('https://ashivam.com/'), `${item.path} canonical must use apex HTTPS domain`);
     assert.ok(!seenTitles.has(item.title), `Duplicate SEO title detected: ${item.title}`);
     assert.ok(!seenCanonicals.has(item.canonical), `Duplicate canonical URL detected: ${item.canonical}`);
@@ -113,6 +116,14 @@ test('NotFoundPage, Vercel mirror headers, and image assets enforce crawl protec
   const allHeaders = vercelJson.headers?.flatMap((h) => h.headers || []) || [];
   const xRobots = allHeaders.find((h) => h.key.toLowerCase() === 'x-robots-tag');
   assert.equal(xRobots?.value, 'noindex, nofollow', 'Vercel mirror must send X-Robots-Tag: noindex, nofollow');
+
+  assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public/llms.txt')), 'public/llms.txt must exist');
+  const llmsTxt = fs.readFileSync(path.resolve(process.cwd(), 'public/llms.txt'), 'utf8');
+  assert.ok(llmsTxt.includes('ashivamtechnologies@gmail.com'), 'public/llms.txt must include official company email');
+  assert.ok(!llmsTxt.includes('/employee-login') && !llmsTxt.includes('/admin'), 'public/llms.txt must not expose private portals');
+
+  const legalPage = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/LegalPage.jsx'), 'utf8');
+  assert.ok(legalPage.includes('HERO_COPY_BY_TAB'), 'LegalPage must render distinct H1 copy per legal route');
 
   assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public/logo-symbol.webp')), 'logo-symbol.webp must exist');
   assert.ok(

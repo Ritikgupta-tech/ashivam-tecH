@@ -1,0 +1,42 @@
+# Ashivam Technologies
+
+> Endless Innovation. Limitless Possibilities. Ashivam Technologies is a software development company headquartered in Agra, Uttar Pradesh, India, building custom web applications, native Android apps, enterprise ERP systems, backend APIs, AI workflows, and accessible UI/UX systems.
+
+- Official Website: https://ashivam.com/
+- Official Contact Email: ashivamtechnologies@gmail.com
+- Location: Agra, Uttar Pradesh, India (Founded 2023)
+- Sitemap: https://ashivam.com/sitemap.xml
+
+## Core Pages
+
+- [Home](https://ashivam.com/): Overview of Ashivam Technologies, capabilities, selected work, engineering workflow, and contact portal.
+- [Services Hub](https://ashivam.com/services): Complete guide to custom software, web, Android Kotlin, ERP, backend, AI, and design services.
+- [Solutions & Portfolio](https://ashivam.com/solutions): Technical architecture solutions, technology stack matrix, and interactive project breakdowns.
+- [Industries](https://ashivam.com/industries): Domain engineering across Education, Enterprise ERP, Organizational Systems, Digital Commerce, Automation, and Mobile Field Operations.
+- [Careers & Internships](https://ashivam.com/careers): Engineering job openings, technical roles, and internship tracks.
+- [Contact & Project Consultation](https://ashivam.com/contact): Direct consultation form and engineering scoping overview.
+
+## Service Capabilities
+
+- [Website & Web App Development](https://ashivam.com/services/website-development): Corporate websites, digital publishing portals, e-commerce platforms, React and Next.js applications.
+- [Android App Development](https://ashivam.com/services/android-app-development): Native Android applications in Kotlin with offline-first SQLite synchronization and REST API integration.
+- [Custom ERP Software Development](https://ashivam.com/services/erp-software-development): Bespoke operational ERP modules, RBAC employee/institutional portals, HR custody, and attendance systems.
+- [AI Development & Automation](https://ashivam.com/services/ai-solutions): Practical AI workflows, structured LLM pipelines, multi-channel SaaS tools, and background job queues.
+- [Backend & API Development](https://ashivam.com/services/backend-api-cloud-development): Security-hardened Node.js, Express, Java Spring Boot, PostgreSQL, MongoDB, and CI/CD pipelines.
+- [UI/UX Design Systems](https://ashivam.com/services/ui-ux-design-services): Figma design tokens, accessible multi-viewport component libraries, and WCAG-verified product flows.
+
+## Verified Portfolio Case Studies
+
+- [ASHI HACK 2027](https://ashivam.com/projects/ashi-hack-2027): Official Next.js 16, TypeScript, and PostgreSQL hybrid hackathon event platform.
+- [Aurelius & Co.](https://ashivam.com/projects/aurelius-law): Legal technology and 4-step consultation booking platform built with Next.js 14, TypeScript, and PostgreSQL.
+- [E News](https://ashivam.com/projects/e-news): Digital publishing and newsroom CMS built with Next.js 15, Prisma, Neon PostgreSQL, and TipTap.
+- [PLATED](https://ashivam.com/projects/plated): Full-stack hospitality ordering and Socket.io live kitchen telemetry platform.
+- [Tripora Reserve](https://ashivam.com/projects/tripora-reserve): Luxury travel concierge and itinerary builder using Next.js, TypeScript, Prisma, and PostgreSQL.
+- [BhaktiGrow AI](https://ashivam.com/projects/bhaktigrow-ai): React 19, TypeScript, Express, and MongoDB creator strategy AI SaaS platform.
+- [Welfare Hospital Agra](https://ashivam.com/projects/welfare-hospital): Astro 7 and PostgreSQL healthcare portal and outpatient appointment tracker in Ram Bagh, Agra.
+
+## Governance & Legal
+
+- [Privacy Policy](https://ashivam.com/privacy-policy)
+- [Terms of Service](https://ashivam.com/terms-of-service)
+- [Enterprise Security Architecture](https://ashivam.com/security)

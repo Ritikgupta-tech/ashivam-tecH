@@ -26,7 +26,7 @@ export const SERVICE_PILLARS = [
     shortName: 'Web & E-Commerce Development',
     headline: 'Custom Website & Web Application Development',
     eyebrow: 'Web Platforms • E-Commerce • SaaS',
-    title: 'Website & Web App Development Company in India | Ashivam Technologies',
+    title: 'Website & Web App Development India | Ashivam Tech',
     description:
       'Custom website development, e-commerce platforms, and React/Next.js web applications built in Agra, India for fast Core Web Vitals, security, and SEO.',
     h1: 'Custom Website & E-Commerce Web Development',
@@ -77,7 +77,7 @@ export const SERVICE_PILLARS = [
     shortName: 'Android & Mobile Engineering',
     headline: 'Native Android & Mobile App Development',
     eyebrow: 'Android • Kotlin • Field Operations',
-    title: 'Android App Development Company in India | Ashivam Technologies',
+    title: 'Android App Development Company India | Ashivam Tech',
     description:
       'Native Android app development in Kotlin with offline-first SQLite sync, biometric authentication, and backend API integration from Agra, India.',
     h1: 'Native Android & Custom Mobile Application Development',
@@ -123,7 +123,7 @@ export const SERVICE_PILLARS = [
     shortName: 'ERP & Business Systems',
     headline: 'Custom ERP & Enterprise Software Development',
     eyebrow: 'Enterprise ERP • Operations • RBAC',
-    title: 'Custom ERP Software Development Company | Ashivam Technologies',
+    title: 'Custom ERP Software Development | Ashivam Tech',
     description:
       'Bespoke ERP software, institutional management portals, role-based access dashboards, and HR/operations workflows engineered by Ashivam Technologies.',
     h1: 'Custom ERP & Organizational Management Systems',
@@ -170,7 +170,7 @@ export const SERVICE_PILLARS = [
     shortName: 'AI Workflows & Automation',
     headline: 'AI Integration & Business Automation Solutions',
     eyebrow: 'AI Workflows • Automation • SaaS',
-    title: 'AI Development & Automation Solutions India | Ashivam Technologies',
+    title: 'AI Development & Automation India | Ashivam Tech',
     description:
       'Practical AI workflow integration, multi-channel content studios, intelligent itinerary planning, and automated backend pipelines built in India.',
     h1: 'AI-Powered Business Solutions & Process Automation',
@@ -216,7 +216,7 @@ export const SERVICE_PILLARS = [
     shortName: 'Backend, APIs & Cloud',
     headline: 'Backend Engineering, API & Cloud Development',
     eyebrow: 'REST APIs • Databases • Security',
-    title: 'Backend & API Development Services India | Ashivam Technologies',
+    title: 'Backend & API Development Services | Ashivam Tech',
     description:
       'Security-hardened REST APIs, Node.js, Spring Boot, PostgreSQL/MongoDB database architecture, and automated CI/CD deployment pipelines.',
     h1: 'Backend Systems, REST APIs & Cloud Infrastructure',
@@ -262,7 +262,7 @@ export const SERVICE_PILLARS = [
     shortName: 'UI/UX & Design Systems',
     headline: 'UI/UX Design & Design Systems Engineering',
     eyebrow: 'Figma • Design Tokens • WCAG',
-    title: 'UI/UX Design Services & Design Systems | Ashivam Technologies',
+    title: 'UI/UX Design Services & Systems | Ashivam Tech',
     description:
       'User-centered UI/UX prototyping, Figma design token systems, editorial typography, and WCAG-accessible responsive component libraries.',
     h1: 'UI/UX Design Systems & Product Ergonomics',
@@ -307,43 +307,43 @@ export const PROJECT_SEO_ITEMS = [
   {
     slug: 'ashi-hack-2027',
     name: 'ASHI HACK 2027',
-    title: 'ASHI HACK 2027 Case Study — Hybrid Hackathon Platform | Ashivam Technologies',
+    title: 'ASHI HACK 2027 — Event Platform | Ashivam Tech',
     description:
-      'Case study: Official Next.js 16, TypeScript, and PostgreSQL event operations platform engineered by Ashivam Technologies for hybrid hackathon registration and track orchestration.',
+      'Case study: Next.js 16, TypeScript, and PostgreSQL platform built by Ashivam Technologies for hybrid hackathon registration and track workflows.',
     previewImage: `${SITE_URL}/assets/projects/ashi-hack-2027/hero.webp`,
     serviceSlug: 'website-development',
   },
   {
     slug: 'aurelius-law',
     name: 'Aurelius & Co.',
-    title: 'Aurelius & Co. Case Study — Legal Tech Platform | Ashivam Technologies',
+    title: 'Aurelius & Co. — Legal Tech Platform | Ashivam Tech',
     description:
-      'Case study: Legal technology and 4-step consultation scheduling platform built with Next.js 14, TypeScript, and PostgreSQL featuring role-separated client and counsel portals.',
+      'Case study: Legal tech and 4-step consultation booking platform built with Next.js 14, TypeScript, and PostgreSQL with client and counsel portals.',
     previewImage: `${SITE_URL}/assets/projects/aurelius-law/hero.webp`,
     serviceSlug: 'erp-software-development',
   },
   {
     slug: 'e-news',
     name: 'E News',
-    title: 'E News Case Study — Digital Publishing & Newsroom CMS | Ashivam Technologies',
+    title: 'E News — Digital Newsroom CMS | Ashivam Tech',
     description:
-      'Case study: High-speed Next.js 15, Prisma, and Neon PostgreSQL digital newsroom platform with TipTap editorial workflows, market dispatches, and 128 automated tests.',
+      'Case study: Next.js 15, Prisma, and Neon PostgreSQL digital newsroom CMS featuring TipTap editorial workflows, market news, and automated tests.',
     previewImage: `${SITE_URL}/assets/projects/e-news/hero.webp`,
     serviceSlug: 'website-development',
   },
   {
     slug: 'plated',
     name: 'PLATED',
-    title: 'PLATED Case Study — Hospitality Ordering & Live Kitchen Telemetry | Ashivam Technologies',
+    title: 'PLATED — Hospitality Ordering App | Ashivam Tech',
     description:
-      'Case study: Full-stack React, Express, PostgreSQL, and Socket.io culinary ordering platform featuring dietary filtering and 5-stage real-time kitchen fulfillment tracking.',
+      'Case study: React, Express, PostgreSQL, and Socket.io ordering platform featuring dietary filters and 5-stage live kitchen fulfillment tracking.',
     previewImage: `${SITE_URL}/assets/projects/plated/hero.webp`,
     serviceSlug: 'backend-api-cloud-development',
   },
   {
     slug: 'tripora-reserve',
     name: 'Tripora Reserve',
-    title: 'Tripora Reserve Case Study — Luxury Travel Concierge | Ashivam Technologies',
+    title: 'Tripora Reserve — Travel Concierge | Ashivam Tech',
     description:
       'Case study: Open-source Next.js, TypeScript, Prisma, and PostgreSQL luxury travel concierge and mood-driven itinerary atelier built by Ashivam Technologies.',
     previewImage: `${SITE_URL}/assets/projects/tripora-reserve/hero.webp`,
@@ -352,16 +352,16 @@ export const PROJECT_SEO_ITEMS = [
   {
     slug: 'bhaktigrow-ai',
     name: 'BhaktiGrow AI',
-    title: 'BhaktiGrow AI Case Study — Multi-Channel Creator AI SaaS | Ashivam Technologies',
+    title: 'BhaktiGrow AI — Creator AI SaaS | Ashivam Tech',
     description:
-      'Case study: React 19, TypeScript, Express, and MongoDB AI workflow SaaS studio generating structured multi-platform creator strategies across YouTube, Instagram, and Facebook.',
+      'Case study: React 19, TypeScript, Express, and MongoDB AI workflow SaaS studio generating multi-platform creator strategies across social channels.',
     previewImage: `${SITE_URL}/assets/projects/bhaktigrow-ai/hero.webp`,
     serviceSlug: 'ai-solutions',
   },
   {
     slug: 'welfare-hospital',
     name: 'Welfare Hospital Portal',
-    title: 'Welfare Hospital Agra Case Study — Clinical Portal | Ashivam Technologies',
+    title: 'Welfare Hospital — Clinical Portal | Ashivam Tech',
     description:
       'Case study: Fast Astro 7 and PostgreSQL healthcare outpatient website and appointment status tracker built for Welfare Hospital in Ram Bagh, Agra.',
     previewImage: `${SITE_URL}/assets/projects/welfare-hospital/hero.webp`,
@@ -383,7 +383,7 @@ export const STATIC_PUBLIC_ROUTES = [
   },
   {
     path: '/services',
-    title: 'Software, Web, App & AI Development Services | Ashivam Technologies',
+    title: 'Software, Web, App & AI Services India | Ashivam Tech',
     description:
       'Explore custom website development, Android Kotlin apps, ERP business systems, AI workflows, backend REST APIs, and UI/UX design engineered in Agra, India.',
     canonical: `${SITE_URL}/services`,
@@ -397,7 +397,7 @@ export const STATIC_PUBLIC_ROUTES = [
   },
   {
     path: '/solutions',
-    title: 'Technology Solutions, Tech Stack & Live Products | Ashivam Technologies',
+    title: 'Technology Solutions & Live Products | Ashivam Tech',
     description:
       'Inspect Ashivam Technologies software capabilities, interactive frontend/backend/mobile tech stack, and verified live platforms across domains.',
     canonical: `${SITE_URL}/solutions`,
@@ -425,7 +425,7 @@ export const STATIC_PUBLIC_ROUTES = [
   },
   {
     path: '/careers',
-    title: 'Software Engineering Careers & Internships | Ashivam Technologies',
+    title: 'Software Engineering Careers & Internships | Ashivam',
     description:
       'Explore software developer, Android Kotlin, backend API, and UI/UX design roles and internships at Ashivam Technologies in Agra, Uttar Pradesh.',
     canonical: `${SITE_URL}/careers`,

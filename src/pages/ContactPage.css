@@ -106,3 +106,86 @@
     justify-content: center;
   }
 }
+
+/* ---------- Consultation Expectations & Service Links ---------- */
+.contact-guide {
+  padding: clamp(2.5rem, 5vw, 4rem) 0 clamp(3.5rem, 6vw, 5rem);
+  border-top: 1px solid var(--clr-border-subtle, #e2e8f0);
+  background: var(--clr-bg-soft, #f8fafc);
+}
+
+.contact-guide__header {
+  max-width: 760px;
+  margin-bottom: 2rem;
+}
+
+.contact-guide__title {
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  font-weight: 800;
+  color: var(--clr-navy);
+  margin-bottom: 0.65rem;
+}
+
+.contact-guide__intro {
+  color: var(--clr-text-muted);
+  line-height: 1.68;
+}
+
+.contact-guide__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.contact-guide__card {
+  background: #ffffff;
+  border: 1px solid var(--clr-border-subtle, #e2e8f0);
+  border-radius: 14px;
+  padding: 1.35rem;
+}
+
+.contact-guide__card h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--clr-navy);
+  margin-bottom: 0.5rem;
+}
+
+.contact-guide__card p {
+  font-size: 0.94rem;
+  color: var(--clr-text-muted);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.contact-guide__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.75rem;
+}
+
+.contact-guide__link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 0.9rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--clr-border-subtle, #cbd5e1);
+  background: #ffffff;
+  color: var(--clr-navy);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.contact-guide__link:hover {
+  border-color: var(--clr-gold, #c59b27);
+  background: rgba(197, 155, 39, 0.08);
+}
+
+@media (max-width: 900px) {
+  .contact-guide__grid {
+    grid-template-columns: 1fr;
+  }
+}

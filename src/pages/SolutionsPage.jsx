@@ -125,7 +125,7 @@ export default function SolutionsPage() {
     window.scrollTo(0, 0);
     const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === '/solutions');
     updatePageMeta({
-      title: meta?.title || 'Technology Solutions, Tech Stack & Live Products | Ashivam Technologies',
+      title: meta?.title || 'Technology Solutions & Live Products | Ashivam Tech',
       description:
         meta?.description ||
         'Comprehensive software engineering solutions: modern web application architecture, custom enterprise ERP, Android mobile development, and cloud backend engineering.',

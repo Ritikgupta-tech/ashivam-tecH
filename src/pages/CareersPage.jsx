@@ -16,7 +16,7 @@ export default function CareersPage() {
     window.scrollTo(0, 0);
     const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === '/careers');
     updatePageMeta({
-      title: meta?.title || 'Software Engineering Careers & Internships | Ashivam Technologies',
+      title: meta?.title || 'Software Engineering Careers & Internships | Ashivam',
       description:
         meta?.description ||
         'Explore engineering and technology careers at Ashivam Technologies. Join our team building scalable software architectures and innovative platforms.',

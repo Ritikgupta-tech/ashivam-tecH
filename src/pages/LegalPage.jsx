@@ -13,6 +13,24 @@ const TABS = [
   { id: 'security', label: 'Security Statement', path: '/security' },
 ];
 
+const HERO_COPY_BY_TAB = {
+  privacy: {
+    titleStart: 'Privacy Policy &',
+    titleAccent: 'Data Custody',
+    desc: 'How Ashivam Technologies handles contact inquiries, recruitment submissions, zero-sale data commitments, and statutory user privacy rights.',
+  },
+  terms: {
+    titleStart: 'Terms of Service &',
+    titleAccent: 'Client IP Ownership',
+    desc: 'Commercial delivery standards, 100% client intellectual property ownership, mutual confidentiality, and warranty commitments.',
+  },
+  security: {
+    titleStart: 'Enterprise Security &',
+    titleAccent: 'Application Hardening',
+    desc: 'Defense-in-depth engineering covering parameterized database access, RBAC, TLS transport encryption, CI audits, and vulnerability disclosure.',
+  },
+};
+
 export default function LegalPage({ initialTab = 'privacy' }) {
   const location = useLocation();
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -48,6 +66,8 @@ export default function LegalPage({ initialTab = 'privacy' }) {
     });
   }, [activeTab]);
 
+  const activeHero = HERO_COPY_BY_TAB[activeTab] || HERO_COPY_BY_TAB.privacy;
+
   return (
     <div className="legal-page">
       <Navbar />
@@ -61,12 +81,10 @@ export default function LegalPage({ initialTab = 'privacy' }) {
                 <span>Enterprise Governance & Compliance</span>
               </span>
               <h1 className="legal-hero__title">
-                Trust, Transparency &{' '}
-                <span className="gradient-text-gold">Engineering Integrity</span>
+                {activeHero.titleStart}{' '}
+                <span className="gradient-text-gold">{activeHero.titleAccent}</span>
               </h1>
-              <p className="legal-hero__desc">
-                Clear terms, strict data custody, and institutional security practices protecting every client engagement and application build.
-              </p>
+              <p className="legal-hero__desc">{activeHero.desc}</p>
 
               {/* Navigation Tabs */}
               <div className="legal-tabs" role="tablist" aria-label="Legal policies and documentation">

@@ -6,7 +6,7 @@ import Footer from '../components/Footer/Footer';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { ArrowRightIcon, ShieldIcon } from '../components/icons';
 import { updatePageMeta } from '../utils/seo';
-import { STATIC_PUBLIC_ROUTES, buildStaticRouteSchemaGraph } from '../seo/routeCatalog';
+import { SERVICE_PILLARS, STATIC_PUBLIC_ROUTES, buildStaticRouteSchemaGraph } from '../seo/routeCatalog';
 import { trackEmailClick } from '../utils/analytics';
 import './ContactPage.css';
 
@@ -67,6 +67,50 @@ export default function ContactPage() {
         </section>
 
         <Contact compact={true} />
+
+        <section className="contact-guide" aria-labelledby="contact-guide-heading">
+          <div className="container">
+            <div className="contact-guide__header">
+              <h2 id="contact-guide-heading" className="contact-guide__title">
+                What Happens After You Submit an Inquiry
+              </h2>
+              <p className="contact-guide__intro">
+                Every consultation request submitted from this page or sent directly to ashivamtechnologies@gmail.com goes straight to our engineering team in Agra, India for technical feasibility review—never automated sales scripts.
+              </p>
+            </div>
+
+            <div className="contact-guide__grid">
+              <article className="contact-guide__card">
+                <h3>1. Scope &amp; Architecture Review</h3>
+                <p>
+                  We evaluate your goals, target users (web, Android Kotlin mobile, custom ERP, or AI workflows), existing integrations, and deployment constraints so we can recommend practical technologies and realistic delivery milestones.
+                </p>
+              </article>
+
+              <article className="contact-guide__card">
+                <h3>2. Helpful Details to Include</h3>
+                <p>
+                  Share your primary business workflow, expected user roles (admin, staff, customers), existing systems or databases that need integration, and preferred launch timeframe. Brief summaries work well—detailed documents can follow under NDA.
+                </p>
+              </article>
+
+              <article className="contact-guide__card">
+                <h3>3. Clear Ownership &amp; Support</h3>
+                <p>
+                  All bespoke client codebases, database schemas, and documentation are delivered with 100% client IP ownership upon agreed milestones, backed by automated testing and post-release warranty support.
+                </p>
+              </article>
+            </div>
+
+            <div className="contact-guide__links" aria-label="Explore core engineering services">
+              {SERVICE_PILLARS.map((svc) => (
+                <Link key={svc.slug} to={`/services/${svc.slug}`} className="contact-guide__link">
+                  {svc.shortName}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
 
       <Footer />
