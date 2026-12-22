@@ -143,3 +143,59 @@ test('NotFoundPage, Vercel mirror headers, and image assets enforce crawl protec
     '640w responsive project thumbnail must exist'
   );
 });
+
+test('prerenderHtml serves rich semantic HTML, single H1, valid heading hierarchy, links, and images for all 22 sitemap routes', async () => {
+  const { getSitemapEntries, buildRouteSeoManifest } = await import('../src/seo/routeCatalog.js');
+  const { buildRoutePrerenderHtml, attachPrerenderHtml } = await import('../src/seo/prerenderHtml.js');
+
+  const entries = getSitemapEntries();
+  assert.equal(entries.length, 22, 'Expected 22 canonical sitemap entries');
+
+  for (const entry of entries) {
+    const routePath = entry.loc.replace(/^https:\/\/ashivam\.com/, '') || '/';
+    const html = buildRoutePrerenderHtml(routePath);
+    assert.ok(html, `${routePath} must emit prerenderHtml`);
+
+    const h1Matches = html.match(/<h1\b[^>]*>/gi) || [];
+    assert.equal(h1Matches.length, 1, `${routePath} must contain exactly 1 <h1>`);
+
+    const headingLevels = [...html.matchAll(/<h([1-6])\b[^>]*>/gi)].map((m) => Number(m[1]));
+    for (let i = 1; i < headingLevels.length; i += 1) {
+      assert.ok(
+        headingLevels[i] <= headingLevels[i - 1] + 1,
+        `${routePath} skipped heading level: H${headingLevels[i - 1]} -> H${headingLevels[i]}`
+      );
+    }
+
+    assert.ok(html.includes('<nav'), `${routePath} must contain <nav>`);
+    assert.ok(html.includes('<a href='), `${routePath} must contain navigation links`);
+    assert.ok(html.includes('<img '), `${routePath} must contain at least one <img>`);
+
+    const plainText = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const wordCount = plainText.split(' ').filter(Boolean).length;
+    assert.ok(wordCount >= 100, `${routePath} must contain >=100 readable words (got ${wordCount})`);
+  }
+
+  const { manifest, count } = attachPrerenderHtml(buildRouteSeoManifest());
+  assert.ok(count >= 22, `Expected >=22 prerendered entries including aliases (got ${count})`);
+  assert.equal(manifest.notFound.prerenderHtml, undefined, '404 entry must not include prerenderHtml');
+});
+
+test('prerenderHtml helpers neutralize XSS payloads, single quotes, and unsafe URL schemes', async () => {
+  const { safeHref, safeImgSrc, escapePrerenderText } = await import('../src/seo/prerenderHtml.js');
+
+  assert.equal(escapePrerenderText(`<img src="x" onerror='alert(1)'>`), '&lt;img src=&quot;x&quot; onerror=&#39;alert(1)&#39;&gt;');
+  assert.equal(safeHref('javascript:alert(1)'), '');
+  assert.equal(safeHref('vbscript:msgbox(1)'), '');
+  assert.equal(safeHref('data:text/html,<script>alert(1)</script>'), '');
+  assert.equal(safeHref('//evil.com/phish'), '');
+  assert.equal(safeHref('/services/website-development'), '/services/website-development');
+  assert.equal(safeHref('https://example.com/app'), 'https://example.com/app');
+  assert.equal(safeHref('mailto:ashivamtechnologies@gmail.com'), 'mailto:ashivamtechnologies@gmail.com');
+
+  assert.equal(safeImgSrc('http://insecure.example/a.png'), '');
+  assert.equal(safeImgSrc('javascript:alert(1)'), '');
+  assert.equal(safeImgSrc('//evil.com/tracker.png'), '');
+  assert.equal(safeImgSrc('/assets/projects/plated/hero-640.webp'), '/assets/projects/plated/hero-640.webp');
+  assert.equal(safeImgSrc('https://ashivam.com/logo-symbol.webp'), 'https://ashivam.com/logo-symbol.webp');
+});

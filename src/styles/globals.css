@@ -710,3 +710,90 @@ ul, ol {
 @media (min-width: 641px) {
   .show-mobile-only { display: none !important; }
 }
+
+/* ---------- Initial SSR Content Shell (replaced on React mount) ---------- */
+.ashivam-ssr-shell {
+  min-height: 100vh;
+  background: var(--clr-bg);
+  color: var(--clr-text);
+  font-family: var(--font-primary);
+  line-height: 1.65;
+}
+.ashivam-ssr-header,
+.ashivam-ssr-main,
+.ashivam-ssr-footer {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem;
+}
+.ashivam-ssr-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--clr-border);
+}
+.ashivam-ssr-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 800;
+  color: var(--clr-navy);
+  text-decoration: none;
+}
+.ashivam-ssr-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  font-size: 0.9375rem;
+}
+.ashivam-ssr-nav a {
+  color: var(--clr-text-secondary);
+  text-decoration: none;
+}
+.ashivam-ssr-main section {
+  margin-bottom: 2rem;
+}
+.ashivam-ssr-main h1 {
+  font-size: clamp(1.875rem, 4vw, 2.75rem);
+  color: var(--clr-navy);
+  line-height: 1.15;
+  margin-bottom: 0.75rem;
+}
+.ashivam-ssr-main h2 {
+  font-size: clamp(1.375rem, 2.5vw, 1.875rem);
+  color: var(--clr-navy);
+  margin: 1.25rem 0 0.5rem;
+}
+.ashivam-ssr-main h3 {
+  font-size: 1.125rem;
+  color: var(--clr-navy);
+  margin: 0.875rem 0 0.35rem;
+}
+.ashivam-ssr-main img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.ashivam-ssr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+.ashivam-ssr-card {
+  padding: 1rem;
+  border: 1px solid var(--clr-border);
+  border-radius: 12px;
+  background: var(--clr-surface);
+}
+.ashivam-ssr-crumbs {
+  font-size: 0.875rem;
+  color: var(--clr-text-subtle);
+  margin-bottom: 1rem;
+}
+.ashivam-ssr-footer {
+  border-top: 1px solid var(--clr-border);
+  color: var(--clr-text-muted);
+  font-size: 0.9rem;
+}

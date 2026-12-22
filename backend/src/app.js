@@ -332,6 +332,15 @@ const escapeHtmlText = (val) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
+const UNSAFE_PRERENDER_RE =
+  /<\s*(?:script|iframe|object|embed|style|svg)\b|\bon[a-z]+\s*=|javascript:|vbscript:|data\s*:\s*text\/html/i;
+
+const isSafePrerenderFragment = (html) =>
+  typeof html === "string" &&
+  html.trim().length > 0 &&
+  html.includes("ashivam-ssr-shell") &&
+  !UNSAFE_PRERENDER_RE.test(html);
+
 const normalizeSpaPath = (rawPath) => {
   const clean = String(rawPath || "/").split("?")[0].replace(/\/+$/, "");
   return clean || "/";
@@ -495,27 +504,62 @@ const renderSeoHtml = (baseHtml, meta) => {
       meta.description ||
         "Ashivam Technologies is a software development company in Agra, India building custom web applications, Android mobile apps, ERP systems, and AI solutions."
     );
-    const noscriptBlock = [
-      '    <noscript data-ashivam-noscript="true">',
-      "      <main>",
-      `        <h1>${headingText}</h1>`,
-      `        <p>${descText}</p>`,
-      '        <p>Ashivam Technologies — Endless Innovation. Limitless Possibilities. Agra, Uttar Pradesh, India. Contact: <a href="mailto:ashivamtechnologies@gmail.com">ashivamtechnologies@gmail.com</a></p>',
-      '        <nav aria-label="Core site navigation">',
-      '          <a href="/">Home</a> | ',
-      '          <a href="/services">Services</a> | ',
-      '          <a href="/solutions">Solutions &amp; Portfolio</a> | ',
-      '          <a href="/industries">Industries</a> | ',
-      '          <a href="/careers">Careers</a> | ',
-      '          <a href="/contact">Contact</a> | ',
-      '          <a href="/privacy-policy">Privacy Policy</a> | ',
-      '          <a href="/terms-of-service">Terms of Service</a> | ',
-      '          <a href="/security">Security</a>',
-      "        </nav>",
-      "      </main>",
-      "    </noscript>",
-    ].join("\n");
-    html = html.replace(/<\/body>/i, `${noscriptBlock}\n  </body>`);
+
+    const rootContainerMatch = html.match(/<div\s+id="root">\s*<\/div>/i);
+    if (rootContainerMatch) {
+      // Inject authentic, route-specific semantic HTML directly inside `#root` so
+      // non-JS crawlers and site audits see complete headings, prose, navigation, and images.
+      // React 18 `createRoot().render()` cleanly replaces this initial shell on mount.
+      const fallbackShellHtml = [
+        '<div class="ashivam-ssr-shell">',
+        '  <header class="ashivam-ssr-header">',
+        '    <a href="/" class="ashivam-ssr-brand"><img src="/logo-symbol.webp" alt="Ashivam Technologies" width="40" height="23" /><span>Ashivam Technologies</span></a>',
+        '    <nav aria-label="Primary navigation" class="ashivam-ssr-nav"><a href="/">Home</a> <a href="/services">Services</a> <a href="/solutions">Solutions</a> <a href="/industries">Industries</a> <a href="/careers">Careers</a> <a href="/contact">Contact</a></nav>',
+        "  </header>",
+        '  <main id="main-content" class="ashivam-ssr-main">',
+        `    <h1>${headingText}</h1>`,
+        `    <p>${descText}</p>`,
+        '    <p>Ashivam Technologies — Endless Innovation. Limitless Possibilities. Agra, Uttar Pradesh, India. Contact: <a href="mailto:ashivamtechnologies@gmail.com">ashivamtechnologies@gmail.com</a></p>',
+        "  </main>",
+        '  <footer class="ashivam-ssr-footer">',
+        '    <nav aria-label="Footer navigation" class="ashivam-ssr-nav"><a href="/services">Services</a> <a href="/solutions">Solutions &amp; Portfolio</a> <a href="/industries">Industries</a> <a href="/careers">Careers</a> <a href="/contact">Contact</a> <a href="/privacy-policy">Privacy Policy</a> <a href="/terms-of-service">Terms of Service</a> <a href="/security">Security</a></nav>',
+        "  </footer>",
+        "</div>",
+      ].join("\n");
+
+      const innerHtml = isSafePrerenderFragment(meta.prerenderHtml)
+        ? meta.prerenderHtml
+        : fallbackShellHtml;
+      html = html.replace(
+        rootContainerMatch[0],
+        () => `<div id="root">\n${innerHtml}\n</div>`
+      );
+      const compactNoscript =
+        '    <noscript data-ashivam-noscript="true"><p>Interactive features use JavaScript; core page content and navigation above are available without JavaScript.</p></noscript>';
+      html = html.replace(/<\/body>/i, `${compactNoscript}\n  </body>`);
+    } else {
+      const noscriptBlock = [
+        '    <noscript data-ashivam-noscript="true">',
+        "      <main>",
+        `        <h1>${headingText}</h1>`,
+        `        <p>${descText}</p>`,
+        '        <p>Ashivam Technologies — Endless Innovation. Limitless Possibilities. Agra, Uttar Pradesh, India. Contact: <a href="mailto:ashivamtechnologies@gmail.com">ashivamtechnologies@gmail.com</a></p>',
+        '        <nav aria-label="Core site navigation">',
+        '          <a href="/">Home</a> | ',
+        '          <a href="/services">Services</a> | ',
+        '          <a href="/solutions">Solutions &amp; Portfolio</a> | ',
+        '          <a href="/industries">Industries</a> | ',
+        '          <a href="/careers">Careers</a> | ',
+        '          <a href="/contact">Contact</a> | ',
+        '          <a href="/privacy-policy">Privacy Policy</a> | ',
+        '          <a href="/terms-of-service">Terms of Service</a> | ',
+        '          <a href="/security">Security</a>',
+        "        </nav>",
+        "      </main>",
+        "    </noscript>",
+      ].join("\n");
+      html = html.replace(/<\/body>/i, `${noscriptBlock}\n  </body>`);
+    }
   }
 
   return html;

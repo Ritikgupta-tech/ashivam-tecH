@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { buildRouteSeoManifest } from '../src/seo/routeCatalog.js';
+import { attachPrerenderHtml } from '../src/seo/prerenderHtml.js';
 
 const ROOT = process.cwd();
 const BACKEND_DIR = path.join(ROOT, 'backend');
@@ -47,8 +48,9 @@ if (fs.existsSync(distHtmlPath)) {
 }
 
 const manifestPath = path.join(ROOT, 'dist', 'seo-manifest.json');
-fs.writeFileSync(manifestPath, JSON.stringify(buildRouteSeoManifest(), null, 2), 'utf8');
-console.log('[Hostinger Build] Emitted dist/seo-manifest.json for server-side route metadata.');
+const { manifest, count: prerenderCount } = attachPrerenderHtml(buildRouteSeoManifest());
+fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
+console.log(`[Hostinger Build] Emitted dist/seo-manifest.json (${prerenderCount} prerendered public routes).`);
 
 let releaseSha = (process.env.RELEASE_SHA || process.env.GITHUB_SHA || '').trim();
 if (!releaseSha) {
