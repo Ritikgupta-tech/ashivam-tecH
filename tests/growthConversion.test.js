@@ -105,6 +105,13 @@ test('analytics.js excludes private admin/employee routes and non-production hos
   assert.equal(isProductionAnalyticsHost('127.0.0.1'), false);
 });
 
+test('RouteScrollWatcher skips initial hard-load duplicate page_view while tracking SPA transitions', () => {
+  const watcher = fs.readFileSync(path.resolve(process.cwd(), 'src/components/RouteScrollWatcher.jsx'), 'utf8');
+  assert.ok(watcher.includes('hasSkippedInitial'), 'RouteScrollWatcher must guard initial hard load against duplicate GA4 page_view');
+  assert.ok(watcher.includes('syncRobotsDirective(location.pathname)'), 'RouteScrollWatcher must still sync robots meta on initial load');
+  assert.ok(watcher.includes('trackPageView(location.pathname)'), 'RouteScrollWatcher must still track subsequent SPA transitions');
+});
+
 // 7. Static Assets for Crawlers in Public Directory
 test('public/ contains robots.txt and sitemap.xml for Vite production distribution', () => {
   const publicRobots = path.resolve(process.cwd(), 'public/robots.txt');

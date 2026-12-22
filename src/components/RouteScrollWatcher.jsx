@@ -35,11 +35,22 @@ function syncRobotsDirective(pathname) {
  */
 export default function RouteScrollWatcher() {
   const location = useLocation();
+  const hasSkippedInitial = useRef(false);
   const lastTracked = useRef('');
   useScrollReveal();
 
   useEffect(() => {
     syncRobotsDirective(location.pathname);
+
+    // Live GA4 container G-3Q8CY0RSBE automatically emits the single initial page_view
+    // (_s=1, _fv=1, _ss=1) on hard load even when send_page_view:false is passed to gtag('config').
+    // Skip only the initial mount to avoid double-counting page_view while tracking every SPA transition.
+    if (!hasSkippedInitial.current) {
+      hasSkippedInitial.current = true;
+      lastTracked.current = location.pathname;
+      return;
+    }
+
     if (lastTracked.current === location.pathname) return;
 
     // Defer by one animation frame so route page components finish updating document.title

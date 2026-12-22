@@ -102,9 +102,11 @@ jobs:
       - name: Build production Hostinger release bundle
         env:
           VITE_GA_ID: ${{ vars.VITE_GA_ID || 'G-3Q8CY0RSBE' }}
+          RELEASE_SHA: ${{ github.sha }}
         run: |
           npm run build
           mkdir -p release-bundle/backend release-bundle/scripts release-bundle/infra/hostinger
+          printf '%s\n' "${RELEASE_SHA}" > release-bundle/RELEASE_SHA
           cp package.json package-lock.json release-bundle/
           cp scripts/hostinger-build.mjs release-bundle/scripts/
           cp infra/hostinger/.htaccess release-bundle/infra/hostinger/
@@ -232,9 +234,10 @@ jobs:
             ln -sfn "$(cd "$SHARED_UPLOADS" && pwd)" "$STAGE_SRC/uploads"
 
             mkdir -p "$APP_DIR"
+            printf '%s\n' "$SHA" > "$STAGE_SRC/RELEASE_SHA"
             rsync -a --delete --exclude "node_modules/" --exclude "backend/node_modules/" "$STAGE_SRC/" "$APP_DIR/"
             (cd "$APP_DIR/backend" && npm ci --omit=dev --no-audit --no-fund)
-            rsync -a --delete --exclude ".htaccess" "$APP_DIR/dist/" "$PUBLIC_HTML/"
+            rsync -a --delete --exclude ".htaccess" --exclude "google*.html" "$APP_DIR/dist/" "$PUBLIC_HTML/"
             [ -f "$APP_DIR/infra/hostinger/.htaccess" ] && cp "$APP_DIR/infra/hostinger/.htaccess" "$PUBLIC_HTML/.htaccess"
 
             ls -1t "$BACKUP_DIR"/pre-*.tar.gz 2>/dev/null | tail -n +4 | xargs -r rm -f
@@ -261,7 +264,7 @@ jobs:
           else
             ssh -i ~/.ssh/id_hostinger -p "$HOSTINGER_SSH_PORT" -o StrictHostKeyChecking=yes \
               "$HOSTINGER_SSH_USER@$HOSTINGER_SSH_HOST" \
-              'NODE_PID=$(pgrep -f "backend/src/server.js" | head -n 1 || true); [ -n "$NODE_PID" ] && kill -TERM "$NODE_PID" || true'
+              'NODE_PID=$(ps -eo pid,comm,args | awk '\''$2 ~ /^node/ && /backend\/src\/server\.js/ {print $1; exit}'\''); [ -n "$NODE_PID" ] && kill -TERM "$NODE_PID" || true'
           fi
 
       - name: Post-Deploy Production Smoke Verification & Auto-Rollback on Failure
@@ -283,6 +286,13 @@ jobs:
               smoke_ok=0
             fi
           done
+          LIVE_SHA=$(curl -sS "${SITE_URL}/api/v1/health" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.release?.sha || '');" 2>/dev/null || true)
+          EXPECTED_SHORT=$(echo "$RELEASE_SHA" | cut -c1-12)
+          echo "Release SHA check: live='${LIVE_SHA}' expected-prefix='${EXPECTED_SHORT}'"
+          if [ -n "$LIVE_SHA" ] && [ "$LIVE_SHA" != "$EXPECTED_SHORT" ]; then
+            echo "::error::Deployed release SHA mismatch! Expected prefix $EXPECTED_SHORT, got $LIVE_SHA"
+            smoke_ok=0
+          fi
           if [ "$smoke_ok" -ne 1 ]; then
             echo "::error::Post-deploy smoke verification failed! Restoring previous backup pre-$RELEASE_SHA.tar.gz..."
             ssh -i ~/.ssh/id_hostinger -p "$HOSTINGER_SSH_PORT" -o StrictHostKeyChecking=yes \

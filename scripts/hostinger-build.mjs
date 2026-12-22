@@ -49,3 +49,21 @@ if (fs.existsSync(distHtmlPath)) {
 const manifestPath = path.join(ROOT, 'dist', 'seo-manifest.json');
 fs.writeFileSync(manifestPath, JSON.stringify(buildRouteSeoManifest(), null, 2), 'utf8');
 console.log('[Hostinger Build] Emitted dist/seo-manifest.json for server-side route metadata.');
+
+let releaseSha = (process.env.RELEASE_SHA || process.env.GITHUB_SHA || '').trim();
+if (!releaseSha) {
+  try {
+    releaseSha = execSync('git rev-parse --short HEAD', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString('utf8')
+      .trim();
+  } catch {
+    releaseSha = 'unknown';
+  }
+}
+const releaseMeta = {
+  sha: releaseSha.slice(0, 12),
+  builtAt: new Date().toISOString(),
+  targetDir: 'deploys/hostinger-stage',
+};
+fs.writeFileSync(path.join(ROOT, 'dist', 'release.json'), JSON.stringify(releaseMeta, null, 2), 'utf8');
+console.log(`[Hostinger Build] Emitted dist/release.json (sha=${releaseMeta.sha}).`);

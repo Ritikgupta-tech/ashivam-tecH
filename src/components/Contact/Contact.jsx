@@ -119,6 +119,7 @@ function SelectField({ id, name, label, value, onChange, error, required, option
 }
 
 export default function Contact({ compact = false }) {
+  const InfoHeading = compact ? 'h2' : 'h3';
   const [form, setForm] = useState({
     name: '', email: '', phone: '', company: '', projectType: '', budget: '', message: '', website: '',
   });
@@ -300,7 +301,7 @@ export default function Contact({ compact = false }) {
           {/* Info cards */}
           <div className="contact__info reveal reveal--right reveal--delay-3">
             <div className="contact__info-header">
-              <h3>Headquarters & Channels</h3>
+              <InfoHeading>Headquarters & Channels</InfoHeading>
               <p>Headquartered in Agra, Uttar Pradesh, India. Reach out directly through any of our verified communications channels.</p>
             </div>
             <div className="contact__info-cards">

@@ -168,6 +168,7 @@
   gap: 1.75rem;
 }
 
+.contact__info-header h2,
 .contact__info-header h3 {
   font-size: 1.35rem;
   margin-bottom: 0.5rem;
