@@ -83,6 +83,10 @@ test('analytics.js defines initAnalytics and dispatches events via window.gtag',
   assert.ok(content.includes("window.gtag('event', eventName, payload)"), 'analytics.js must dispatch events to gtag');
   assert.ok(content.includes('export function trackInquirySubmit'), 'analytics.js must export trackInquirySubmit');
   assert.ok(content.includes("trackEvent('generate_lead'"), 'trackInquirySubmit must emit GA4 generate_lead conversion');
+  assert.ok(content.includes("trackEvent('view_service'"), 'analytics.js must emit view_service');
+  assert.ok(content.includes("trackEvent('view_case_study'"), 'analytics.js must emit view_case_study');
+  assert.ok(content.includes("trackEvent('contact_click'"), 'analytics.js must emit contact_click');
+  assert.ok(content.includes("trackEvent('project_cta_click'"), 'analytics.js must emit project_cta_click');
 });
 
 test('analytics.js excludes private admin/employee routes and non-production hosts from GA4 telemetry', async () => {

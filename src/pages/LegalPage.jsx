@@ -143,7 +143,9 @@ export default function LegalPage({ initialTab = 'privacy' }) {
                   <div className="legal-block">
                     <h3>3. Data Custody & Storage</h3>
                     <p>
-                      All submissions are transmitted over encrypted TLS channels. Inquiries and candidate records are stored in managed database clusters with network firewall isolation, authentication protection, and role-based access control (RBAC).
+                      All submissions are transmitted over encrypted TLS channels. Inquiries and candidate records are stored in managed database clusters with network firewall isolation, authentication protection, and role-based access control (RBAC). Review our{' '}
+                      <Link to="/security">Enterprise Security Architecture</Link> for technical safeguards and our{' '}
+                      <Link to="/terms-of-service">Terms of Service</Link> for commercial governance.
                     </p>
                   </div>
 
@@ -212,7 +214,9 @@ export default function LegalPage({ initialTab = 'privacy' }) {
                   <div className="legal-block">
                     <h3>5. Governing Law & Dispute Resolution</h3>
                     <p>
-                      These terms and all commercial agreements are construed in accordance with the laws of India. Any disputes arising under these terms shall be subject to the exclusive jurisdiction of the competent courts in Agra, Uttar Pradesh, India.
+                      These terms and all commercial agreements are construed in accordance with the laws of India. Any disputes arising under these terms shall be subject to the exclusive jurisdiction of the competent courts in Agra, Uttar Pradesh, India. For personal data handling and defensive engineering controls, see our{' '}
+                      <Link to="/privacy-policy">Privacy Policy</Link> and{' '}
+                      <Link to="/security">Enterprise Security Architecture</Link>.
                     </p>
                   </div>
                 </div>
@@ -239,7 +243,9 @@ export default function LegalPage({ initialTab = 'privacy' }) {
                   <div className="legal-block">
                     <h3>2. Encryption in Transit & Cloud Infrastructure</h3>
                     <p>
-                      All production network traffic is served over encrypted TLS channels with security headers managed by our hosting platform. Database records and backups are maintained in managed cloud environments with isolated access controls.
+                      All production network traffic is served over encrypted TLS channels with security headers managed by our hosting platform. Database records and backups are maintained in managed cloud environments with isolated access controls. Read our{' '}
+                      <Link to="/privacy-policy">Privacy Policy</Link> and{' '}
+                      <Link to="/terms-of-service">Terms of Service</Link> for data custody and contractual terms.
                     </p>
                   </div>
 

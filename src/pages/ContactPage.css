@@ -158,6 +158,17 @@
   margin: 0;
 }
 
+.contact-guide__card p a {
+  color: var(--clr-gold-dark, #785200);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.contact-guide__card p a:hover {
+  color: var(--clr-navy, #0B1F3A);
+}
+
 .contact-guide__links {
   display: flex;
   flex-wrap: wrap;

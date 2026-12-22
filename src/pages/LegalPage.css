@@ -194,6 +194,17 @@
   margin-bottom: 1rem;
 }
 
+.legal-block p a {
+  color: var(--clr-gold-dark, #785200);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.legal-block p a:hover {
+  color: var(--clr-navy, #0B1F3A);
+}
+
 .legal-list {
   list-style: none;
   padding: 0;

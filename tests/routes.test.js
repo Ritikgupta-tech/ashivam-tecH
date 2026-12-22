@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 // 1. Navigation Specification Verification
-test('Navbar contains exactly Industries, Solutions, Careers in primary navigation in that order', () => {
+test('Navbar contains exactly Services, Industries, Solutions, Careers in primary navigation in that order', () => {
   const navbarPath = path.resolve(process.cwd(), 'src/components/Navbar/Navbar.jsx');
   assert.ok(fs.existsSync(navbarPath), 'Navbar.jsx must exist');
   const content = fs.readFileSync(navbarPath, 'utf8');
@@ -16,8 +16,8 @@ test('Navbar contains exactly Industries, Solutions, Careers in primary navigati
   const navItems = [...primaryNavMatch[1].matchAll(/label:\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
   assert.deepEqual(
     navItems,
-    ['Industries', 'Solutions', 'Careers'],
-    'Primary navigation must contain exactly Industries, Solutions, Careers in that exact order'
+    ['Services', 'Industries', 'Solutions', 'Careers'],
+    'Primary navigation must contain exactly Services, Industries, Solutions, Careers in that exact order'
   );
 });
 

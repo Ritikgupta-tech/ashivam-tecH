@@ -124,6 +124,14 @@ test('NotFoundPage, Vercel mirror headers, and image assets enforce crawl protec
 
   const legalPage = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/LegalPage.jsx'), 'utf8');
   assert.ok(legalPage.includes('HERO_COPY_BY_TAB'), 'LegalPage must render distinct H1 copy per legal route');
+  assert.ok(legalPage.includes('to="/privacy-policy"'), 'LegalPage must cross-link /privacy-policy in body prose');
+  assert.ok(legalPage.includes('to="/terms-of-service"'), 'LegalPage must cross-link /terms-of-service in body prose');
+  assert.ok(legalPage.includes('to="/security"'), 'LegalPage must cross-link /security in body prose');
+
+  const contactPage = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/ContactPage.jsx'), 'utf8');
+  assert.ok(contactPage.includes('to="/terms-of-service"'), 'ContactPage must link /terms-of-service in body prose');
+  assert.ok(contactPage.includes('to="/privacy-policy"'), 'ContactPage must link /privacy-policy in body prose');
+  assert.ok(contactPage.includes('to="/security"'), 'ContactPage must link /security in body prose');
 
   assert.ok(fs.existsSync(path.resolve(process.cwd(), 'public/logo-symbol.webp')), 'logo-symbol.webp must exist');
   assert.ok(

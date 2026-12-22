@@ -4,6 +4,7 @@ import { ShieldIcon, ArrowRightIcon, XMarkIcon } from '../icons';
 import './Navbar.css';
 
 const PRIMARY_NAV = [
+  { label: 'Services', path: '/services' },
   { label: 'Industries', path: '/industries' },
   { label: 'Solutions', path: '/solutions' },
   { label: 'Careers', path: '/careers' },
@@ -187,7 +188,7 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {/* Primary Navigation: Exactly Industries, Solutions, Careers */}
+          {/* Primary Navigation: Services, Industries, Solutions, Careers */}
           <nav className="navbar__nav" aria-label="Primary navigation">
             <ul className="navbar__links" role="menubar">
               {PRIMARY_NAV.map((item) => {

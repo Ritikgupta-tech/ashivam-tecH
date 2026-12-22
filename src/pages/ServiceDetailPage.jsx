@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar/Navbar';
 import Footer from '../components/Footer/Footer';
@@ -12,12 +12,13 @@ import {
   buildServiceSchemaGraph,
 } from '../seo/routeCatalog';
 import { updatePageMeta } from '../utils/seo';
-import { trackCtaClick, trackEmailClick } from '../utils/analytics';
+import { trackProjectCtaClick, trackEmailClick, trackServiceView } from '../utils/analytics';
 import './SeoLandingPages.css';
 
 export default function ServiceDetailPage() {
   const { slug } = useParams();
   const service = SERVICE_PILLARS.find((item) => item.slug === slug);
+  const trackedServiceSlug = useRef('');
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -29,6 +30,10 @@ export default function ServiceDetailPage() {
       robots: 'index, follow',
       schema: buildServiceSchemaGraph(service),
     });
+    if (trackedServiceSlug.current !== service.slug) {
+      trackedServiceSlug.current = service.slug;
+      trackServiceView(service.slug, service.shortName);
+    }
   }, [service]);
 
   if (!service) {
@@ -64,7 +69,7 @@ export default function ServiceDetailPage() {
               <Link
                 to="/contact"
                 className="btn btn-primary"
-                onClick={() => trackCtaClick(`Service CTA: ${service.slug}`, '/contact')}
+                onClick={() => trackProjectCtaClick(`Service CTA: ${service.slug}`, '/contact', 'service_hero')}
               >
                 <span>Discuss Your Project</span>
                 <ArrowRightIcon size={16} />

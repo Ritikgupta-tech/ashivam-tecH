@@ -97,7 +97,10 @@ export default function ContactPage() {
               <article className="contact-guide__card">
                 <h3>3. Clear Ownership &amp; Support</h3>
                 <p>
-                  All bespoke client codebases, database schemas, and documentation are delivered with 100% client IP ownership upon agreed milestones, backed by automated testing and post-release warranty support.
+                  All bespoke client codebases, database schemas, and documentation are delivered with 100% client IP ownership upon agreed milestones under our{' '}
+                  <Link to="/terms-of-service">Terms of Service</Link>, backed by automated testing, our{' '}
+                  <Link to="/security">Security Architecture</Link>, and strict data handling defined in our{' '}
+                  <Link to="/privacy-policy">Privacy Policy</Link>.
                 </p>
               </article>
             </div>

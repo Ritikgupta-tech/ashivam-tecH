@@ -483,6 +483,41 @@ const renderSeoHtml = (baseHtml, meta) => {
     );
   }
 
+  if (
+    meta.robots === "index, follow" &&
+    html.includes("</body>") &&
+    !html.includes("data-ashivam-noscript")
+  ) {
+    const headingText = escapeHtmlText(
+      (meta.title || "Ashivam Technologies").split("|")[0].trim()
+    );
+    const descText = escapeHtmlText(
+      meta.description ||
+        "Ashivam Technologies is a software development company in Agra, India building custom web applications, Android mobile apps, ERP systems, and AI solutions."
+    );
+    const noscriptBlock = [
+      '    <noscript data-ashivam-noscript="true">',
+      "      <main>",
+      `        <h1>${headingText}</h1>`,
+      `        <p>${descText}</p>`,
+      '        <p>Ashivam Technologies — Endless Innovation. Limitless Possibilities. Agra, Uttar Pradesh, India. Contact: <a href="mailto:ashivamtechnologies@gmail.com">ashivamtechnologies@gmail.com</a></p>',
+      '        <nav aria-label="Core site navigation">',
+      '          <a href="/">Home</a> | ',
+      '          <a href="/services">Services</a> | ',
+      '          <a href="/solutions">Solutions &amp; Portfolio</a> | ',
+      '          <a href="/industries">Industries</a> | ',
+      '          <a href="/careers">Careers</a> | ',
+      '          <a href="/contact">Contact</a> | ',
+      '          <a href="/privacy-policy">Privacy Policy</a> | ',
+      '          <a href="/terms-of-service">Terms of Service</a> | ',
+      '          <a href="/security">Security</a>',
+      "        </nav>",
+      "      </main>",
+      "    </noscript>",
+    ].join("\n");
+    html = html.replace(/<\/body>/i, `${noscriptBlock}\n  </body>`);
+  }
+
   return html;
 };
 
@@ -509,10 +544,14 @@ export const mountFrontendStatic = (targetApp, { distDir = env.frontendDistDir }
     }
   }
 
-  // Enforce canonical HTTPS apex domain (https://ashivam.com) in production when proxied
+  // Enforce canonical HTTPS apex domain (https://ashivam.com) & strip non-root trailing slashes in production
   if (env.isProduction) {
     targetApp.use((req, res, next) => {
-      if (req.method !== "GET" || req.path.startsWith("/api") || req.path === "/health") {
+      if (
+        (req.method !== "GET" && req.method !== "HEAD") ||
+        req.path.startsWith("/api") ||
+        req.path === "/health"
+      ) {
         return next();
       }
       const rawHost = String(req.get("x-forwarded-host") || req.get("host") || "")
@@ -530,6 +569,18 @@ export const mountFrontendStatic = (targetApp, { distDir = env.frontendDistDir }
       }
       if (hostname === "ashivam.com" && forwardedProto === "http") {
         return res.redirect(301, `https://ashivam.com${req.originalUrl}`);
+      }
+      if (
+        req.path.length > 1 &&
+        req.path.endsWith("/") &&
+        !req.path.startsWith("//") &&
+        !req.path.startsWith("/assets/") &&
+        !MISSING_STATIC_ASSET_EXT_RE.test(req.path.slice(0, -1))
+      ) {
+        const cleanPath = `/${req.path.replace(/^\/+|\/+$/g, "")}`;
+        const qIndex = req.originalUrl.indexOf("?");
+        const query = qIndex >= 0 ? req.originalUrl.slice(qIndex) : "";
+        return res.redirect(301, `${cleanPath}${query}`);
       }
       return next();
     });

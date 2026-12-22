@@ -151,10 +151,38 @@ export function trackCtaClick(label, destination) {
   });
 }
 
+export function trackProjectCtaClick(label, destination, context = 'project_section') {
+  trackEvent('project_cta_click', {
+    cta_label: label,
+    destination,
+    context,
+  });
+}
+
+export function trackServiceView(serviceSlug, serviceName) {
+  trackEvent('view_service', {
+    service_slug: serviceSlug,
+    service_name: serviceName,
+  });
+}
+
+export function trackCaseStudyView(projectSlug, projectName) {
+  trackEvent('view_case_study', {
+    project_slug: projectSlug,
+    project_name: projectName,
+  });
+}
+
+export function trackContactClick(channel = 'email', source = 'site_link') {
+  trackEvent('contact_click', { channel, source });
+}
+
 export function trackEmailClick(source = 'site_link') {
   trackEvent('email_click', { source });
+  trackContactClick('email', source);
 }
 
 export function trackPhoneClick(source = 'site_link') {
   trackEvent('phone_click', { source });
+  trackContactClick('phone', source);
 }

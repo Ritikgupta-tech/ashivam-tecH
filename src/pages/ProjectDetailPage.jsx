@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar/Navbar';
 import Footer from '../components/Footer/Footer';
@@ -12,13 +12,14 @@ import {
   buildProjectSchemaGraph,
 } from '../seo/routeCatalog';
 import { updatePageMeta } from '../utils/seo';
-import { trackCtaClick } from '../utils/analytics';
+import { trackProjectCtaClick, trackCaseStudyView } from '../utils/analytics';
 import './SeoLandingPages.css';
 
 export default function ProjectDetailPage() {
   const { slug } = useParams();
   const project = PROJECTS.find((p) => p.slug === slug);
   const seoMeta = PROJECT_SEO_ITEMS.find((p) => p.slug === slug);
+  const trackedProjectSlug = useRef('');
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -31,6 +32,10 @@ export default function ProjectDetailPage() {
       robots: 'index, follow',
       schema: buildProjectSchemaGraph(seoMeta),
     });
+    if (trackedProjectSlug.current !== project.slug) {
+      trackedProjectSlug.current = project.slug;
+      trackCaseStudyView(project.slug, project.name);
+    }
   }, [project, seoMeta]);
 
   if (!project || !seoMeta) {
@@ -82,7 +87,7 @@ export default function ProjectDetailPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-primary"
-                  onClick={() => trackCtaClick(`Project Live Site: ${project.slug}`, project.liveUrl)}
+                  onClick={() => trackProjectCtaClick(`Project Live Site: ${project.slug}`, project.liveUrl, 'case_study_hero')}
                 >
                   <span>Visit Live {project.name}</span>
                   <ArrowRightIcon size={16} />
@@ -98,7 +103,11 @@ export default function ProjectDetailPage() {
                   <span>Inspect Open-Source Code</span>
                 </a>
               )}
-              <Link to="/contact" className="btn btn-secondary">
+              <Link
+                to="/contact"
+                className="btn btn-secondary"
+                onClick={() => trackProjectCtaClick(`Build Similar: ${project.slug}`, '/contact', 'case_study_hero')}
+              >
                 <span>Build a Similar Platform</span>
               </Link>
             </div>

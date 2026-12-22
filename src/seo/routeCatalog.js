@@ -7,7 +7,7 @@
 export const SITE_URL = 'https://ashivam.com';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/logo-symbol.png`;
 export const COMPANY_EMAIL = 'ashivamtechnologies@gmail.com';
-export const LAST_VERIFIED_MOD_DATE = '2026-12-20';
+export const LAST_VERIFIED_MOD_DATE = '2026-12-22';
 
 export const PRIVATE_ROUTE_PREFIXES = [
   '/admin',
@@ -523,7 +523,12 @@ export function buildServiceSchemaGraph(service) {
       description: service.description,
       url,
       provider: { '@id': `${SITE_URL}/#organization` },
-      areaServed: { '@type': 'Country', name: 'India' },
+      areaServed: [
+        { '@type': 'Country', name: 'India' },
+        { '@type': 'Country', name: 'United States' },
+        { '@type': 'Country', name: 'United Kingdom' },
+        { '@type': 'Country', name: 'Canada' },
+      ],
     },
   ];
 

@@ -418,13 +418,35 @@ test("Hostinger SEO HTML Rendering: injects per-route meta/canonical/JSON-LD, X-
     assert.equal(wwwRedirect.status, 301);
     assert.equal(wwwRedirect.headers.location, "https://ashivam.com/services/website-development");
 
-    // 2. Canonical http -> https 301 redirect when proxied HTTP
+    // 2. Canonical http -> https 301 redirect when proxied HTTP (GET and HEAD)
     const httpRedirect = await request(seoApp)
       .get("/careers")
       .set("Host", "ashivam.com")
       .set("X-Forwarded-Proto", "http");
     assert.equal(httpRedirect.status, 301);
     assert.equal(httpRedirect.headers.location, "https://ashivam.com/careers");
+
+    const wwwHeadRedirect = await request(seoApp)
+      .head("/services")
+      .set("Host", "www.ashivam.com")
+      .set("X-Forwarded-Proto", "https");
+    assert.equal(wwwHeadRedirect.status, 301);
+    assert.equal(wwwHeadRedirect.headers.location, "https://ashivam.com/services");
+
+    // 2b. Non-root trailing slash normalization (301 -> clean canonical path, preserving query string)
+    const trailingSlashRedirect = await request(seoApp)
+      .get("/services/?utm_source=test")
+      .set("Host", "ashivam.com")
+      .set("X-Forwarded-Proto", "https");
+    assert.equal(trailingSlashRedirect.status, 301);
+    assert.equal(trailingSlashRedirect.headers.location, "/services?utm_source=test");
+
+    // 2c. Protocol-relative double-slash path must never become an open redirect
+    const openRedirectGuard = await request(seoApp)
+      .get("//evil.com/")
+      .set("Host", "ashivam.com")
+      .set("X-Forwarded-Proto", "https");
+    assert.notEqual(openRedirectGuard.headers.location, "//evil.com");
 
     // 3. Indexable service route injects route-specific title, canonical, X-Robots-Tag, and JSON-LD
     const svcRes = await request(seoApp)
@@ -436,6 +458,8 @@ test("Hostinger SEO HTML Rendering: injects per-route meta/canonical/JSON-LD, X-
     assert.ok(svcRes.text.includes("<title>Website &amp; Web App Development Company in India | Ashivam Technologies</title>"));
     assert.ok(svcRes.text.includes('<link rel="canonical" href="https://ashivam.com/services/website-development" />'));
     assert.ok(svcRes.text.includes('id="ashivam-route-schema"'));
+    assert.ok(svcRes.text.includes('data-ashivam-noscript="true"'));
+    assert.ok(svcRes.text.includes("<h1>Website &amp; Web App Development Company in India</h1>"));
 
     // 4. Private route returns 200 with X-Robots-Tag: noindex, nofollow and meta robots noindex
     const privRes = await request(seoApp)
@@ -445,6 +469,7 @@ test("Hostinger SEO HTML Rendering: injects per-route meta/canonical/JSON-LD, X-
     assert.equal(privRes.status, 200);
     assert.equal(privRes.headers["x-robots-tag"], "noindex, nofollow");
     assert.ok(privRes.text.includes('<meta name="robots" content="noindex, nofollow" />'));
+    assert.ok(!privRes.text.includes('data-ashivam-noscript="true"'));
 
     // 5. Unknown route returns genuine HTTP 404 + noindex, nofollow (zero Soft 404)
     const soft404Fix = await request(seoApp)
@@ -455,6 +480,7 @@ test("Hostinger SEO HTML Rendering: injects per-route meta/canonical/JSON-LD, X-
     assert.equal(soft404Fix.headers["x-robots-tag"], "noindex, nofollow");
     assert.ok(soft404Fix.text.includes('<meta name="robots" content="noindex, nofollow" />'));
     assert.ok(!soft404Fix.text.includes('rel="canonical"'));
+    assert.ok(!soft404Fix.text.includes('data-ashivam-noscript="true"'));
   } finally {
     env.isProduction = origProd;
     fs.rmSync(seoDistDir, { recursive: true, force: true });
