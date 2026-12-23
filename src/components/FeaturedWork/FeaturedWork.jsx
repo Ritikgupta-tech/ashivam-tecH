@@ -64,7 +64,7 @@ export default function FeaturedWork() {
                   <img
                     src={project.previewImage.replace('/hero.webp', '/hero-400.webp')}
                     srcSet={`${project.previewImage.replace('/hero.webp', '/hero-400.webp')} 400w, ${project.previewImage.replace('/hero.webp', '/hero-640.webp')} 640w, ${project.previewImage} 1280w`}
-                    sizes="(max-width: 768px) 340px, 370px"
+                    sizes="(max-width: 768px) 320px, 370px"
                     alt={project.previewAlt}
                     width="400"
                     height="250"

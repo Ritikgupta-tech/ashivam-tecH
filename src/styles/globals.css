@@ -711,7 +711,7 @@ ul, ol {
   .show-mobile-only { display: none !important; }
 }
 
-/* ---------- Initial SSR Content Shell (replaced on React mount) ---------- */
+/* ---------- Initial SSR Content Shell (reuses Navbar/Hero CSS for zero-flash handoff) ---------- */
 .ashivam-ssr-shell {
   min-height: 100vh;
   background: var(--clr-bg);
@@ -719,62 +719,57 @@ ul, ol {
   font-family: var(--font-primary);
   line-height: 1.65;
 }
-.ashivam-ssr-header,
-.ashivam-ssr-main,
-.ashivam-ssr-footer {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 1.25rem 1.25rem;
+.ashivam-ssr-subpage {
+  padding-top: var(--hero-offset-top, calc(7.5rem + env(safe-area-inset-top)));
+  padding-bottom: 3rem;
 }
-.ashivam-ssr-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border-bottom: 1px solid var(--clr-border);
+.ashivam-ssr-content {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
 }
-.ashivam-ssr-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
+.ashivam-ssr-section,
+.ashivam-ssr-subpage section {
+  margin-bottom: 2.25rem;
+}
+.ashivam-ssr-subpage h1 {
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+  color: var(--clr-navy);
+  margin: 0.5rem 0 0.85rem;
+  max-width: 860px;
+}
+.ashivam-ssr-content h2,
+.ashivam-ssr-subpage h2 {
+  font-size: clamp(1.375rem, 2.5vw, 1.875rem);
   font-weight: 800;
   color: var(--clr-navy);
-  text-decoration: none;
+  margin: 1.25rem 0 0.6rem;
+}
+.ashivam-ssr-content h3,
+.ashivam-ssr-subpage h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--clr-navy);
+  margin: 0.875rem 0 0.35rem;
+}
+.ashivam-ssr-content img,
+.ashivam-ssr-subpage img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
 }
 .ashivam-ssr-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 0.875rem;
   font-size: 0.9375rem;
+  margin: 0.5rem 0;
 }
 .ashivam-ssr-nav a {
   color: var(--clr-text-secondary);
   text-decoration: none;
-}
-.ashivam-ssr-main section {
-  margin-bottom: 2rem;
-}
-.ashivam-ssr-main h1 {
-  font-size: clamp(1.875rem, 4vw, 2.75rem);
-  color: var(--clr-navy);
-  line-height: 1.15;
-  margin-bottom: 0.75rem;
-}
-.ashivam-ssr-main h2 {
-  font-size: clamp(1.375rem, 2.5vw, 1.875rem);
-  color: var(--clr-navy);
-  margin: 1.25rem 0 0.5rem;
-}
-.ashivam-ssr-main h3 {
-  font-size: 1.125rem;
-  color: var(--clr-navy);
-  margin: 0.875rem 0 0.35rem;
-}
-.ashivam-ssr-main img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 10px;
 }
 .ashivam-ssr-grid {
   display: grid;
@@ -788,12 +783,13 @@ ul, ol {
   background: var(--clr-surface);
 }
 .ashivam-ssr-crumbs {
-  font-size: 0.875rem;
-  color: var(--clr-text-subtle);
+  font-size: 0.8125rem;
+  color: var(--clr-text-muted);
   margin-bottom: 1rem;
 }
 .ashivam-ssr-footer {
   border-top: 1px solid var(--clr-border);
+  padding: 2rem 0;
   color: var(--clr-text-muted);
   font-size: 0.9rem;
 }

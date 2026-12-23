@@ -65,10 +65,6 @@ export default function Hero() {
       }
     };
 
-    let initRafId = requestAnimationFrame(() => {
-      initParticles();
-    });
-
     const handleResize = () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(initParticles, 150);
@@ -176,21 +172,23 @@ export default function Hero() {
 
     let idleHandle;
     if (!isReduced) {
+      const startCanvas = () => {
+        initParticles();
+        if (isVisible && isTabVisible) {
+          animId = requestAnimationFrame(draw);
+        }
+      };
       if (typeof window.requestIdleCallback === 'function') {
-        idleHandle = window.requestIdleCallback(() => {
-          animId = requestAnimationFrame(draw);
-        }, { timeout: 1200 });
+        idleHandle = window.requestIdleCallback(startCanvas, { timeout: 1200 });
       } else {
-        idleHandle = window.setTimeout(() => {
-          animId = requestAnimationFrame(draw);
-        }, 700);
+        idleHandle = window.setTimeout(startCanvas, 700);
       }
     } else {
+      initParticles();
       draw(); // Single static render for reduced motion
     }
 
     return () => {
-      cancelAnimationFrame(initRafId);
       cancelAnimationFrame(animId);
       if (idleHandle !== undefined) {
         if (typeof window.cancelIdleCallback === 'function') {
@@ -262,29 +260,35 @@ export default function Hero() {
         })}
       </div>
 
-      {/* Main Content */}
+      {/* Main Content (static immediately for zero-shift handoff from initial HTML) */}
       <div className="hero__content container">
         {/* Large Headline */}
-        <h1 id="hero-heading" className="hero__headline page-load-2">
+        <h1 id="hero-heading" className="hero__headline">
           <span className="hero__headline-primary">Endless Innovation.</span>
           <br className="hero__headline-break" />
           <span className="hero__headline-accent gradient-text-gold">Limitless Possibilities.</span>
         </h1>
 
         {/* Supporting Text */}
-        <p className="hero__description page-load-3">
+        <p className="hero__description">
           We are a modern technology and software engineering company crafting scalable digital products,
           enterprise architectures, and innovative platforms that move ideas into reality.
         </p>
 
         {/* CTAs: Primary to Contact Consultation, Secondary to Solutions Portfolio */}
-        <div className="hero__ctas page-load-4">
+        <div className="hero__ctas">
           <a
             href="#contact"
             onClick={(e) => {
               e.preventDefault();
               trackCtaClick('Discuss Your Project', '#contact');
-              scrollToSection('contact');
+              window.dispatchEvent(new Event('ashivam:reveal-home'));
+              const el = document.getElementById('contact');
+              if (el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+              } else {
+                setTimeout(() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }), 180);
+              }
             }}
             className="btn btn-primary hero__cta-primary"
             id="hero-cta-contact"
@@ -303,7 +307,7 @@ export default function Hero() {
         </div>
 
         {/* Trust Badges */}
-        <div className="hero__trust page-load-5">
+        <div className="hero__trust">
           <div className="hero__trust-item">
             <span className="hero__trust-dot" aria-hidden="true" />
             <span>Modern Tech Stack</span>

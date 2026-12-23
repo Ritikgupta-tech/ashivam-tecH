@@ -1,4 +1,4 @@
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useCustomCursor } from '../hooks/useCursor';
 import Navbar from '../components/Navbar/Navbar';
@@ -9,7 +9,8 @@ import { updatePageMeta } from '../utils/seo';
 import { STATIC_PUBLIC_ROUTES } from '../seo/routeCatalog';
 import '../App.css';
 
-// Lazy-load all below-the-fold sections so first paint only ships Navbar + Hero + About
+// Lazy-load all below-the-fold sections and defer mounting until user approaches them
+// to keep initial JS execution and mobile TBT minimal.
 const Stats = lazy(() => import('../components/Stats/Stats'));
 const Services = lazy(() => import('../components/Services/Services'));
 const Solutions = lazy(() => import('../components/Solutions/Solutions'));
@@ -22,6 +23,9 @@ const Contact = lazy(() => import('../components/Contact/Contact'));
 export default function HomePage() {
   const { dotRef, ringRef } = useCustomCursor();
   const location = useLocation();
+  const sentinelRef = useRef(null);
+  const sectionTarget = location.pathname.replace(/^\//, '').toLowerCase() || location.hash.replace(/^#/, '').toLowerCase();
+  const [belowFoldReady, setBelowFoldReady] = useState(Boolean(sectionTarget));
 
   useEffect(() => {
     const homeMeta = STATIC_PUBLIC_ROUTES.find((r) => r.path === '/');
@@ -34,18 +38,47 @@ export default function HomePage() {
       robots: 'index, follow',
       schema: null,
     });
+  }, []);
 
-    const sectionName = location.pathname.replace(/^\//, '').toLowerCase();
-    if (sectionName) {
-      const el = document.getElementById(sectionName);
-      if (el) {
-        const timer = setTimeout(() => {
-          el.scrollIntoView({ behavior: 'smooth' });
-        }, 150);
-        return () => clearTimeout(timer);
-      }
+  useEffect(() => {
+    if (belowFoldReady) return undefined;
+
+    const reveal = () => setBelowFoldReady(true);
+    window.addEventListener('ashivam:reveal-home', reveal, { once: true });
+    window.addEventListener('hashchange', reveal, { once: true });
+
+    let observer;
+    if (typeof IntersectionObserver !== 'undefined' && sentinelRef.current) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            reveal();
+            observer.disconnect();
+          }
+        },
+        { rootMargin: '420px 0px' }
+      );
+      observer.observe(sentinelRef.current);
+    } else {
+      reveal();
     }
-  }, [location.pathname]);
+
+    return () => {
+      window.removeEventListener('ashivam:reveal-home', reveal);
+      window.removeEventListener('hashchange', reveal);
+      observer?.disconnect();
+    };
+  }, [belowFoldReady]);
+
+  useEffect(() => {
+    if (!sectionTarget) return undefined;
+    setBelowFoldReady(true);
+    const timer = setTimeout(() => {
+      const el = document.getElementById(sectionTarget);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [sectionTarget]);
 
   return (
     <>
@@ -62,16 +95,22 @@ export default function HomePage() {
         <main id="main-content">
           <Hero />
           <About />
-          <Suspense fallback={<div id="projects" style={{ minHeight: '420px' }} aria-hidden="true" />}>
-            <Stats />
-            <Services />
-            <Solutions />
-            <FeaturedWork />
-            <WhyAshivam />
-            <Process />
-            <CareersTeaser />
-            <Contact />
-          </Suspense>
+          <div ref={sentinelRef}>
+            {belowFoldReady ? (
+              <Suspense fallback={<div id="projects" style={{ minHeight: '420px' }} aria-hidden="true" />}>
+                <Stats />
+                <Services />
+                <Solutions />
+                <FeaturedWork />
+                <WhyAshivam />
+                <Process />
+                <CareersTeaser />
+                <Contact />
+              </Suspense>
+            ) : (
+              <div id="projects" style={{ minHeight: '360px' }} aria-hidden="true" />
+            )}
+          </div>
         </main>
         <Footer />
       </div>

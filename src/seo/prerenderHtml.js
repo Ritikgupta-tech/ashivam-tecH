@@ -67,41 +67,62 @@ export const safeImgSrc = (rawUrl) => {
 
 export { esc as escapePrerenderText };
 
-const renderHeader = () => `
-<header class="ashivam-ssr-header">
-  <a href="/" class="ashivam-ssr-brand">
-    <img src="/logo-symbol.webp" alt="Ashivam Technologies" width="40" height="23" />
-    <span>${esc(COMPANY.name)}</span>
-  </a>
-  <nav aria-label="Primary navigation" class="ashivam-ssr-nav">
-    <a href="/">Home</a>
-    <a href="/services">Services</a>
-    <a href="/solutions">Solutions</a>
-    <a href="/industries">Industries</a>
-    <a href="/careers">Careers</a>
-    <a href="/contact">Contact</a>
-  </nav>
-</header>`.trim();
+const renderHeader = (activePath = '/') => {
+  const navItems = [
+    { label: 'Services', path: '/services' },
+    { label: 'Industries', path: '/industries' },
+    { label: 'Solutions', path: '/solutions' },
+    { label: 'Careers', path: '/careers' },
+  ];
+  const linksHtml = navItems
+    .map((item) => {
+      const isActive =
+        activePath === item.path ||
+        (item.path !== '/' && activePath.startsWith(item.path));
+      return `<li role="none"><a href="${esc(item.path)}" class="navbar__link${isActive ? ' navbar__link--active' : ''}" role="menuitem"${isActive ? ' aria-current="page"' : ''}><span>${esc(item.label)}</span></a></li>`;
+    })
+    .join('');
 
-const renderFooter = () => `
-<footer class="ashivam-ssr-footer">
-  <p><strong>${esc(COMPANY.name)}</strong> — ${esc(COMPANY.tagline)}</p>
-  <p>${esc(COMPANY.location)} · <a href="mailto:${esc(COMPANY_EMAIL)}">${esc(COMPANY_EMAIL)}</a></p>
-  <nav aria-label="Footer navigation" class="ashivam-ssr-nav">
-    <a href="/services">Services</a>
-    <a href="/solutions">Solutions &amp; Portfolio</a>
-    <a href="/industries">Industries</a>
-    <a href="/careers">Careers</a>
-    <a href="/contact">Contact</a>
-    <a href="/privacy-policy">Privacy Policy</a>
-    <a href="/terms-of-service">Terms of Service</a>
-    <a href="/security">Security</a>
-  </nav>
-  <p>${esc(COMPANY.copyright)}</p>
-</footer>`.trim();
+  return `<header class="navbar">
+  <div class="navbar__container">
+    <a href="/" class="navbar__logo">
+      <div class="navbar__logo-mark">
+        <img src="/logo-symbol.webp" alt="Ashivam Technologies" class="navbar__logo-img" width="44" height="25" />
+      </div>
+      <div class="navbar__logo-text">
+        <span class="navbar__logo-name">Ashivam</span> <span class="navbar__logo-sub">Technologies</span>
+      </div>
+    </a>
+    <nav class="navbar__nav" aria-label="Primary navigation">
+      <ul class="navbar__links" role="menubar">${linksHtml}</ul>
+    </nav>
+    <div class="navbar__actions">
+      <a href="/employee-login" class="navbar__employee-btn" aria-label="Employee Login — Staff &amp; Administrative Gateway"><span>Employee Login</span></a>
+    </div>
+  </div>
+</header>`;
+};
 
-const wrapShell = (mainHtml) =>
-  `<div class="ashivam-ssr-shell">\n${renderHeader()}\n<main id="main-content" class="ashivam-ssr-main">\n${mainHtml}\n</main>\n${renderFooter()}\n</div>`;
+const renderFooter = () => `<footer class="ashivam-ssr-footer">
+  <div class="container">
+    <p><strong>${esc(COMPANY.name)}</strong> — ${esc(COMPANY.tagline)}</p>
+    <p>${esc(COMPANY.location)} · <a href="mailto:${esc(COMPANY_EMAIL)}">${esc(COMPANY_EMAIL)}</a></p>
+    <nav aria-label="Footer navigation" class="ashivam-ssr-nav">
+      <a href="/services">Services</a>
+      <a href="/solutions">Solutions &amp; Portfolio</a>
+      <a href="/industries">Industries</a>
+      <a href="/careers">Careers</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy-policy">Privacy Policy</a>
+      <a href="/terms-of-service">Terms of Service</a>
+      <a href="/security">Security</a>
+    </nav>
+    <p>${esc(COMPANY.copyright)}</p>
+  </div>
+</footer>`;
+
+const wrapShell = (mainHtml, activePath = '/') =>
+  `<div class="ashivam-ssr-shell app">\n${renderHeader(activePath)}\n<main id="main-content">\n${mainHtml}\n</main>\n${renderFooter()}\n</div>`;
 
 const renderBreadcrumbs = (items) =>
   `<nav aria-label="Breadcrumb" class="ashivam-ssr-crumbs">${items
@@ -120,10 +141,11 @@ const renderHomeMain = () => {
   ).join('\n');
 
   const projectsList = PROJECTS.map((proj) => {
-    const thumb = safeImgSrc(proj.previewImage.replace(/hero\.webp$/i, 'hero-640.webp'));
+    const thumb400 = safeImgSrc(proj.previewImage.replace(/hero\.webp$/i, 'hero-400.webp'));
+    const thumb640 = safeImgSrc(proj.previewImage.replace(/hero\.webp$/i, 'hero-640.webp'));
     const href = safeHref(`/projects/${proj.slug}`);
     return `<article class="ashivam-ssr-card">
-      ${thumb && href ? `<a href="${href}"><img src="${thumb}" alt="${esc(proj.previewAlt || proj.name)}" width="640" height="360" loading="lazy" decoding="async" /></a>` : ''}
+      ${thumb400 && thumb640 && href ? `<a href="${href}"><img src="${thumb400}" srcset="${thumb400} 400w, ${thumb640} 640w" sizes="(max-width: 768px) 320px, 370px" alt="${esc(proj.previewAlt || proj.name)}" width="400" height="250" loading="lazy" decoding="async" /></a>` : ''}
       <h3>${href ? `<a href="${href}">${esc(proj.name)}</a>` : esc(proj.name)}</h3>
       <p>${esc(proj.tagline)} — ${esc(proj.description)}</p>
     </article>`;
@@ -134,38 +156,57 @@ const renderHomeMain = () => {
   ).join('\n');
 
   const coreValues = ['Innovation', 'Quality First', 'User-Centric', 'Architectural Rigor', 'Scalability', 'Continuous Learning']
-    .map((v) => `<li>${esc(v)}</li>`)
+    .map((v) => `<span class="about__value-tag">${esc(v)}</span>`)
     .join('\n');
 
   return `
-<section aria-labelledby="ssr-home-h1">
-  <h1 id="ssr-home-h1">Endless Innovation. Limitless Possibilities.</h1>
-  <p>We are a modern technology and software engineering company crafting scalable digital products, enterprise architectures, and innovative platforms that move ideas into reality.</p>
-  <p>
-    <a href="/contact">Discuss Your Project</a> ·
-    <a href="/solutions">Explore Solutions</a> ·
-    <a href="/services">Explore Engineering Services</a>
-  </p>
+<section class="hero" id="home" aria-labelledby="hero-heading">
+  <div class="hero__bg" aria-hidden="true">
+    <div class="hero__orb hero__orb--gold"></div>
+    <div class="hero__orb hero__orb--ambient"></div>
+    <div class="hero__grid"></div>
+    <div class="hero__radial-glow"></div>
+  </div>
+  <div class="hero__content container">
+    <h1 id="hero-heading" class="hero__headline">
+      <span class="hero__headline-primary">Endless Innovation.</span>
+      <br class="hero__headline-break" />
+      <span class="hero__headline-accent gradient-text-gold">Limitless Possibilities.</span>
+    </h1>
+    <p class="hero__description">We are a modern technology and software engineering company crafting scalable digital products, enterprise architectures, and innovative platforms that move ideas into reality.</p>
+    <div class="hero__ctas">
+      <a href="/contact" class="btn btn-primary hero__cta-primary"><span>Discuss Your Project</span></a>
+      <a href="/solutions" class="btn btn-outline hero__cta-secondary"><span>Explore Solutions</span></a>
+    </div>
+    <div class="hero__trust">
+      <div class="hero__trust-item"><span class="hero__trust-dot" aria-hidden="true"></span><span>Modern Tech Stack</span></div>
+      <div class="hero__trust-item"><span class="hero__trust-dot" aria-hidden="true"></span><span>Clean Architecture</span></div>
+      <div class="hero__trust-item"><span class="hero__trust-dot" aria-hidden="true"></span><span>Future Ready Engineering</span></div>
+    </div>
+  </div>
 </section>
-<section>
-  <h2>Building Digital Experiences With Purpose</h2>
-  <p>Ashivam Technologies is a technology-driven company headquartered in Agra, India, focused on creating useful, scalable and modern digital solutions. We believe that great software is not just about writing code — it is about understanding people, solving real problems, and delivering experiences that truly matter.</p>
-  <p>From enterprise web applications to mobile experiences and backend architectures, we approach every project with craftsmanship, architectural rigor, and an uncompromising commitment to user satisfaction.</p>
-  <ul>${coreValues}</ul>
-</section>
-<section>
-  <h2>Engineering Services</h2>
-  <ul class="ashivam-ssr-list">${servicesList}</ul>
-</section>
-<section>
-  <h2>Verified Live Platforms &amp; Case Studies</h2>
-  <div class="ashivam-ssr-grid">${projectsList}</div>
-</section>
-<section>
-  <h2>Why Ashivam Technologies</h2>
-  <ul>${whyList}</ul>
-  <p>Start a consultation at <a href="/contact">our contact page</a> or email <a href="mailto:${esc(COMPANY_EMAIL)}">${esc(COMPANY_EMAIL)}</a>.</p>
-</section>`.trim();
+<div class="ashivam-ssr-content container">
+  <section class="about section ashivam-ssr-about">
+    <p class="section-label">Our Story</p>
+    <h2 class="about__heading">Building Digital Experiences <span class="gradient-text-gold">With Purpose</span></h2>
+    <p class="about__desc">Ashivam Technologies is a technology-driven company headquartered in Agra, India, focused on creating useful, scalable and modern digital solutions. We believe that great software is not just about writing code — it is about understanding people, solving real problems, and delivering experiences that truly matter.</p>
+    <p class="about__desc">From enterprise web applications to mobile experiences and backend architectures, we approach every project with craftsmanship, architectural rigor, and an uncompromising commitment to user satisfaction.</p>
+    <div class="about__values">${coreValues}</div>
+  </section>
+  <section class="ashivam-ssr-section">
+    <h2>Engineering Services</h2>
+    <ul class="ashivam-ssr-list">${servicesList}</ul>
+  </section>
+  <section class="ashivam-ssr-section">
+    <h2>Verified Live Platforms &amp; Case Studies</h2>
+    <div class="ashivam-ssr-grid">${projectsList}</div>
+  </section>
+  <section class="ashivam-ssr-section">
+    <h2>Why Ashivam Technologies</h2>
+    <ul>${whyList}</ul>
+    <p>Start a consultation at <a href="/contact">our contact page</a> or email <a href="mailto:${esc(COMPANY_EMAIL)}">${esc(COMPANY_EMAIL)}</a>.</p>
+  </section>
+</div>`.trim();
 };
 
 const renderServicesHubMain = () => {
@@ -275,10 +316,11 @@ const renderSolutionsMain = () => {
     .join('\n');
 
   const projHtml = PROJECTS.map((proj) => {
-    const thumb = safeImgSrc(proj.previewImage.replace(/hero\.webp$/i, 'hero-640.webp'));
+    const thumb400 = safeImgSrc(proj.previewImage.replace(/hero\.webp$/i, 'hero-400.webp'));
+    const thumb640 = safeImgSrc(proj.previewImage.replace(/hero\.webp$/i, 'hero-640.webp'));
     const href = safeHref(`/projects/${proj.slug}`);
     return `<article class="ashivam-ssr-card">
-      ${thumb && href ? `<a href="${href}"><img src="${thumb}" alt="${esc(proj.previewAlt || proj.name)}" width="640" height="360" loading="lazy" decoding="async" /></a>` : ''}
+      ${thumb400 && thumb640 && href ? `<a href="${href}"><img src="${thumb400}" srcset="${thumb400} 400w, ${thumb640} 640w" sizes="(max-width: 768px) 320px, 370px" alt="${esc(proj.previewAlt || proj.name)}" width="400" height="250" loading="lazy" decoding="async" /></a>` : ''}
       <h3>${href ? `<a href="${href}">${esc(proj.name)}</a>` : esc(proj.name)}</h3>
       <p>${esc(proj.tagline)} — ${esc(proj.description)}</p>
       <p>Stack: ${esc(proj.tags.join(', '))}</p>
@@ -516,26 +558,29 @@ ${renderBreadcrumbs([{ label: 'Home', href: '/' }, { label: 'Security' }])}
   <p>Report suspected security vulnerabilities directly to <a href="mailto:${esc(COMPANY_EMAIL)}">${esc(COMPANY_EMAIL)}</a>. Reports are acknowledged within 24 business hours.</p>
 </section>`.trim();
 
+const wrapSubpage = (innerHtml, routePath) =>
+  wrapShell(`<div class="ashivam-ssr-subpage container">\n${innerHtml}\n</div>`, routePath);
+
 export function buildRoutePrerenderHtml(routePath) {
   switch (routePath) {
     case '/':
-      return wrapShell(renderHomeMain());
+      return wrapShell(renderHomeMain(), '/');
     case '/services':
-      return wrapShell(renderServicesHubMain());
+      return wrapSubpage(renderServicesHubMain(), '/services');
     case '/solutions':
-      return wrapShell(renderSolutionsMain());
+      return wrapSubpage(renderSolutionsMain(), '/solutions');
     case '/industries':
-      return wrapShell(renderIndustriesMain());
+      return wrapSubpage(renderIndustriesMain(), '/industries');
     case '/careers':
-      return wrapShell(renderCareersMain());
+      return wrapSubpage(renderCareersMain(), '/careers');
     case '/contact':
-      return wrapShell(renderContactMain());
+      return wrapSubpage(renderContactMain(), '/contact');
     case '/privacy-policy':
-      return wrapShell(renderPrivacyMain());
+      return wrapSubpage(renderPrivacyMain(), '/privacy-policy');
     case '/terms-of-service':
-      return wrapShell(renderTermsMain());
+      return wrapSubpage(renderTermsMain(), '/terms-of-service');
     case '/security':
-      return wrapShell(renderSecurityMain());
+      return wrapSubpage(renderSecurityMain(), '/security');
     default:
       break;
   }
@@ -544,7 +589,7 @@ export function buildRoutePrerenderHtml(routePath) {
     const slug = routePath.slice('/services/'.length);
     const service = SERVICE_PILLARS.find((s) => s.slug === slug);
     if (service) {
-      return wrapShell(renderServiceDetailMain(service));
+      return wrapSubpage(renderServiceDetailMain(service), '/services');
     }
   }
 
@@ -553,7 +598,7 @@ export function buildRoutePrerenderHtml(routePath) {
     const proj = PROJECTS.find((p) => p.slug === slug);
     const seoMeta = PROJECT_SEO_ITEMS.find((p) => p.slug === slug);
     if (proj && seoMeta) {
-      return wrapShell(renderProjectDetailMain(proj, seoMeta));
+      return wrapSubpage(renderProjectDetailMain(proj, seoMeta), '/solutions');
     }
   }
 
